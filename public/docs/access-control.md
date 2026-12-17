@@ -1,6 +1,6 @@
 # Access control
 
-An `AccessPolicy` is a small set of **guardrails** you construct in Python and pass where you use GSAB — to a `SheetManager`, or to the MCP server. Save it as a small JSON profile to share the same config across the library, the MCP server and the TUI.
+An `AccessPolicy` is a small set of **guardrails** you construct in Python or JavaScript (`gsab-js`) and pass where you use GSAB — to a `SheetManager`, or to the MCP server. Save it as a small JSON profile to share the exact same config across Python, `gsab-js`, the MCP server, and the TUI.
 
 > **What it is, honestly.** `AccessPolicy` is a *client-side guardrail* for safety, control and visibility — **not** the security boundary. The real boundary stays your OAuth **scope** (`drive.file` = only the sheets GSAB created). A determined caller of the raw library can ignore the policy; Google still enforces the real permissions.
 
@@ -8,36 +8,60 @@ An `AccessPolicy` is a small set of **guardrails** you construct in Python and p
 from gsab import AccessPolicy, SheetConnection, SheetManager
 
 policy = AccessPolicy(
-    read_only=False,            # block every write / delete / share
+    read_only=False,            # block every write / delete / share / lifecycle op
     allowed_sheets=None,        # None = any the credential can reach; or ["<id>", ...]
     allow_share=True,           # permit public sharing at all
     default_share_role="reader",
     max_share_role="writer",    # cap; "reader" forbids public-edit
-    confirm_destructive=False,  # require confirm=True on delete
+    confirm_destructive=False,  # require confirm=True on delete / delete_sheet
     on_activity=print,          # one event per op — the feed a UI renders
 )
 
 db = SheetManager(SheetConnection(), schema, policy=policy)
 ```
 
+```js
+import { AccessPolicy, connect } from "gsab-js";
+
+const policy = new AccessPolicy({
+  readOnly: false,              // block every write / delete / share / lifecycle op
+  allowedSheets: null,          // null = any the credential can reach; or ["<id>", ...]
+  allowShare: true,             // permit public sharing at all
+  defaultShareRole: "reader",
+  maxShareRole: "writer",       // cap; "reader" forbids public-edit
+  confirmDestructive: false,    // require { confirm: true } on delete / deleteSheet
+  onActivity: console.log,      // one event per op
+});
+
+const db = connect({ spreadsheetId, auth, policy }).sheet(schema);
+```
+
 ## What it controls
 
 | Field | Effect |
 |---|---|
-| `read_only` | Blocks every mutation (create, insert, update, upsert, delete, share). |
-| `allowed_sheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. |
-| `allow_share` | Whether `share()` may make a sheet public at all. |
+| `read_only` / `readOnly` | Blocks every mutation (create, tab creation, insert, update, upsert, delete, share, unshare, chart, rename, delete_sheet). |
+| `allowed_sheets` / `allowedSheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None`/`null` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. |
+| `allow_share` / `allowShare` | Whether `share()` may make a sheet public at all. |
 | `default_share_role` / `max_share_role` | The role `share()` uses by default, and the highest it may grant. Set `max_share_role="reader"` to forbid public-edit. |
-| `confirm_destructive` | Requires `confirm=True` on `delete()`. |
-| `on_activity` | A callback fired with an event dict after each op — the activity feed. Never breaks an operation. |
+| `confirm_destructive` / `confirmDestructive` | Requires explicit confirmation (`confirm=True` / `{ confirm: true }`) on `delete()` and `delete_sheet()` / `deleteSheet()`. |
+| `on_activity` / `onActivity` | A callback fired with an event dict after each op — the activity feed. Never breaks an operation. |
 
-A blocked action raises **`PolicyError`** (part of the `gsab` error hierarchy).
+A blocked action raises **`PolicyError`** (part of both the Python and JS `GSABError` hierarchies).
 
 ## Share it as a profile
 
 ```python
 policy.save("team-policy.json")            # JSON; the on_activity hook isn't stored
 policy = AccessPolicy.load("team-policy.json")
+```
+
+```js
+import { loadAccessPolicy, saveAccessPolicy } from "gsab-js/node";
+
+// Reads and writes the exact same snake_case JSON profile Python uses:
+saveAccessPolicy(policy, "team-policy.json");
+const loaded = loadAccessPolicy("team-policy.json");
 ```
 
 ## In the MCP server

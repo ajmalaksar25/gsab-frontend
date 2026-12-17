@@ -14,16 +14,41 @@ await db.read({ plan: { $in: ["pro", "team"] } });
 await db.read({ email: { $contains: "@" } });
 ```
 
-For server-side power — filtering, sorting and aggregation that run on Google's side, not in Python — use `query()` with the Google Visualization query language. Columns are referenced by letter; `column()` maps a field name to its letter in Python. In JavaScript, count the schema's field order (first column is `A`).
+For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
 
 ```python
+# Injection-safe query builder (translates field names + escapes literals)
+rows = await (
+    db.select("id", "name", "plan")
+    .where("plan", "=", "pro")
+    .order_by("id", desc=True)
+    .limit(10)
+    .run()
+)
+
+# Or raw gviz SQL:
 rows = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10")
 db.column("plan")   # -> "D"
+
+# Client-side sorting, projection & pagination on read():
+page = await db.read({"plan": "pro"}, sort="-id", fields=["id", "name"], offset=0, limit=10)
 ```
 
 ```js
-const rows = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10");
-// fields { id, name, email, plan } => plan is column D
+// Injection-safe query builder (translates field names + escapes literals)
+const rows = await db
+  .select("id", "name", "plan")
+  .where("plan", "=", "pro")
+  .orderBy("id", true)
+  .limit(10)
+  .run();
+
+// Or raw gviz SQL:
+const raw = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10");
+db.column("plan");  // -> "D"
+
+// Client-side sorting, projection & pagination on read():
+const page = await db.read({ plan: "pro" }, { sort: "-id", fields: ["id", "name"], offset: 0, limit: 10 });
 ```
 
 `query()` returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching `read()`; aggregates like `SUM(D)` stay gviz-native. In JavaScript, public no-auth queries return the gviz-coerced values directly.

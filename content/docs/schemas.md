@@ -70,3 +70,41 @@ await db.insert({ id: 1, meta: { tags: ["a", "b"], count: 3 } });
 ## Required vs. optional
 
 A field is required by default. **Giving a field a `default` makes it optional** — if you omit it on insert, the default is written. So `Field("plan", FieldType.STRING, default="free")` never needs to be supplied.
+
+## Typed models & Standard Schema
+
+Skip defining models twice. In Python, build a `Schema` directly from a standard-library `@dataclass` or a Pydantic v2 `BaseModel` (no mandatory pydantic dependency). In TypeScript, use `defineSchema()` for end-to-end row inference — or plug any **Standard Schema v1** validator (Zod, Valibot, ArkType) straight into `.sheet()`.
+
+```python
+from dataclasses import dataclass
+from gsab import Schema
+
+@dataclass
+class User:
+    id: int
+    name: str
+    plan: str = "free"
+
+schema = Schema.from_dataclass(User, primary_key="id")
+# Or from a Pydantic v2 BaseModel (preserves min/max, pattern, defaults):
+# schema = Schema.from_pydantic(UserModel, primary_key="id")
+```
+
+```js
+import { connect, defineSchema } from "gsab-js";
+
+const usersSchema = defineSchema({
+  name: "users",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    name: { type: "string", required: true },
+    plan: { type: "string", default: "free" },
+  },
+});
+
+// End-to-end TypeScript inference — read(), insert(), watch(), useSheet() are all typed:
+const db = connect(url).sheet(usersSchema);
+
+// Or add a Standard Schema v1 validator (Zod / Valibot / ArkType):
+// const validated = connect(url).sheet(usersSchema, { validate: zodUserSchema });
+```

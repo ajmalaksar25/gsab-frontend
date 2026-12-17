@@ -324,11 +324,12 @@ export default function Home() {
                   <li>MCP server — use your sheets from any AI agent</li>
                   <li>Access control (AccessPolicy) + security CI</li>
                   <li>Access-control TUI (gsab tui) — manage access, watch live activity</li>
+                  <li>Multi-tab tables, typed schema builders &amp; safe select() query builder</li>
                   <li>pandas bridge + native in-sheet charts</li>
                   <li>LLM-friendly errors · installable agent skills</li>
                   <li>
                     JavaScript client — <Link href="/docs/javascript">gsab-js on npm</Link>:
-                    browser reads, React hook, Node CRUD (early)
+                    browser/Edge/Node CRUD, Web Crypto auth, React hooks, AccessPolicy &amp; Standard Schema
                   </li>
                 </ul>
               </Reveal>
@@ -336,10 +337,9 @@ export default function Home() {
                 <span className="mode__tag">On the way</span>
                 <h3>Coming next</h3>
                 <ul>
-                  <li>In-browser Google sign-in for the JS client</li>
-                  <li>Rate-aware batching</li>
-                  <li>Improved / pipe-friendly CLI</li>
-                  <li>One-click hosted sign-in</li>
+                  <li>Field-level encryption &amp; native charts in gsab-js</li>
+                  <li>Rate-aware write batching / pooling</li>
+                  <li>One-click hosted sign-in broker</li>
                 </ul>
               </Reveal>
             </div>

@@ -87,7 +87,37 @@ await db.upsert({ email: "ada@calc.org", plan: "pro" }, { key: "email" });
 
 A `primary_key` / `unique` field is **enforced**: a plain `insert()` of a key that already exists raises `DuplicateKeyError`. Use `upsert()` when you want insert-or-update instead.
 
-> **Heads-up — no conditional write.** Enforcement and upsert are a *read-check-write*: GSAB reads the tab, then writes. Google Sheets has no atomic conditional write, so two clients upserting the *same new key* at the same moment can both insert. Because `update()`/`upsert()` write only the cells you changed, concurrent edits to **different fields of the same row** are safe — only a true **same-cell** edit is last-write-wins. For single-client or low-contention use this is exactly what you want; for strict cross-client uniqueness, serialize the writes.
+> **Heads-up — no conditional write & row-index shifting.** Enforcement and upsert are a *read-check-write*: GSAB reads the tab, then writes. Google Sheets has no atomic conditional write, so two clients upserting the *same new key* at the same moment can both insert. Because `update()`/`upsert()` write only the cells you changed, concurrent edits to **different fields of the same row** don't clobber each other — only a true **same-cell** edit is last-write-wins — **provided no rows above were inserted or deleted in between**. A concurrent `delete()` or row insertion above shifts physical row indices, so serialize structural mutations on the same tab.
+
+## Lookups, multi-tab & batch upsert
+
+Both Python and JS support single-record lookups, counts, multi-tab tables in one spreadsheet, and batched upserts:
+
+```python
+# Lookups & counts
+ada   = await db.get(101)                         # by primary key
+first = await db.find_one({"plan": "pro"})
+total = await db.count({"plan": "pro"})
+
+# Multi-tab inside an existing spreadsheet
+orders = SheetManager(conn, orders_schema, sheet_id=sheet_id)
+await orders.ensure_tab()                         # adds the tab + headers if missing
+csv = await orders.get_csv_url()                  # includes &gid=<tab_id>
+```
+
+```js
+// Lookups & counts
+const ada   = await db.get(101);                  // by primary key
+const first = await db.findOne({ plan: "pro" });
+const total = await db.count({ plan: "pro" });
+
+// Batched upsert (1 read + chunked append + chunked per-cell batchUpdate)
+await db.bulkUpsert([{ id: 1, plan: "pro" }, { id: 3, name: "Eve" }]);
+
+// Multi-tab inside an existing spreadsheet
+const orders = connect({ spreadsheetId: sheetId, auth }).sheet(ordersSchema);
+await orders.ensureTab();                         // adds the tab + headers if missing
+```
 
 ## Publish a sheet (public link)
 
