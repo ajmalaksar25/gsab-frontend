@@ -120,7 +120,7 @@ test("DELETE catches its own validation response and does not map it to 502", as
   const res = await handlers.DELETE(demoRequest("DELETE", []));
   assert.equal(res.status, 400);
   assert.match((await res.json()).error, /JSON object/);
-  assert.equal(rateCalls.length, 0);
+  assert.equal(rateCalls.length, 1);
   assert.equal(db.calls.length, 0);
 });
 
