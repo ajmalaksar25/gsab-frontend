@@ -12,12 +12,14 @@ function scoreItem(item, q) {
   const description = (item.description ?? "").toLowerCase();
   const headings = headingText(item).toLowerCase();
   const excerpt = (item.excerpt ?? "").toLowerCase();
+  const searchable = (item.searchable ?? "").toLowerCase();
   if (!q) return 1;
   let score = 0;
   if (title.includes(q)) score += 8;
   if (headings.includes(q)) score += 5;
   if (description.includes(q)) score += 4;
   if (excerpt.includes(q)) score += 2;
+  else if (searchable.includes(q)) score += 1;
   return score;
 }
 

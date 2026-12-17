@@ -35,11 +35,57 @@ function normalizeSheetInput(value) {
   if (!/^[a-zA-Z0-9_-]{20,}$/.test(id)) {
     throw new Error("That does not look like a Google Sheets URL or id. Paste the full share link.");
   }
-  return id;
+  let gid = "";
+  try {
+    const parsed = new URL(trimmed);
+    const queryGid = parsed.searchParams.get("gid");
+    const hashMatch = parsed.hash.match(/(?:^|[#&])gid=(\d+)/);
+    const found = queryGid ?? hashMatch?.[1] ?? "";
+    if (/^\d+$/.test(found)) gid = found;
+  } catch {
+    // Plain spreadsheet id without URL syntax.
+  }
+  return { id, gid };
 }
 
-function sheetUrl(id) {
-  return `https://docs.google.com/spreadsheets/d/${id}/edit`;
+function sheetUrl(id, gid = "") {
+  return `https://docs.google.com/spreadsheets/d/${id}/edit${gid ? `#gid=${gid}` : ""}`;
+}
+
+async function fetchPublicGviz(id, sql, gid = "") {
+  let url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tq=${encodeURIComponent(sql)}&tqx=out:json&headers=1`;
+  if (gid) url += `&gid=${encodeURIComponent(gid)}`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`Google returned HTTP ${resp.status}.`);
+  const text = await resp.text();
+  if (text.trimStart().startsWith("<")) {
+    throw new Error("Google returned a sign-in page — share the sheet as “Anyone with the link” (Viewer).");
+  }
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end < start) throw new Error("Unexpected response from Google Sheets.");
+  const payload = JSON.parse(text.slice(start, end + 1));
+  if (payload.status === "error") {
+    const err = payload.errors?.[0] ?? {};
+    throw new Error(err.detailed_message || err.message || "Query rejected by Google.");
+  }
+  const table = payload.table ?? {};
+  const cols = (table.cols ?? []).map((c, i) => ({
+    id: c.id || columnLetter(i),
+    label: c.label || "",
+    labeled: Boolean(c.label),
+  }));
+  const labeledCols = cols.filter((c) => c.labeled);
+  const rows = (table.rows ?? []).map((r) => {
+    const cells = r.c ?? [];
+    const row = {};
+    cols.forEach((col, i) => {
+      if (!col.labeled) return;
+      row[col.label] = cells[i] ? (cells[i].v ?? null) : null;
+    });
+    return row;
+  });
+  return { rows, cols: labeledCols };
 }
 
 function formatCell(value) {
@@ -92,11 +138,11 @@ asyncio.run(main())
 `;
 }
 
-function makeJsSnippet(id, query) {
+function makeJsSnippet(id, query, gid = "") {
   return `// npm install gsab-js — public-sheet reads need no auth or API key
 import { connect } from "gsab-js";
 
-const db = connect(${JSON.stringify(sheetUrl(id))}).sheet();
+const db = connect(${JSON.stringify(sheetUrl(id, gid))}).sheet();
 
 const rows = await db.read();
 const result = await db.query(${JSON.stringify(query || "SELECT * LIMIT 10")});
@@ -177,6 +223,7 @@ function ResultTable({ rows, empty = "No rows returned." }) {
 export default function SheetPlayground() {
   const [input, setInput] = useState(DEMO_SHEET_URL);
   const [sheetId, setSheetId] = useState("");
+  const [sheetGid, setSheetGid] = useState("");
   const [rows, setRows] = useState([]);
   const [columns, setColumns] = useState([]);
   const [status, setStatus] = useState("idle");
@@ -197,14 +244,19 @@ export default function SheetPlayground() {
     setQueryStatus("idle");
     setQueryError("");
     try {
-      const id = normalizeSheetInput(value);
-      const data = await connect(id).sheet().read();
+      const { id, gid } = normalizeSheetInput(value);
+      // Fetch through Google's public gviz endpoint directly so linked ?gid/#gid tabs
+      // AND physical column letters (even across blank header columns) are preserved.
+      const { rows: data, cols } = await fetchPublicGviz(id, "SELECT *", gid);
       if (seq !== requestSeq.current) return;
-      const cols = columnsFromRows(data);
+      const columnMeta = cols.length
+        ? cols
+        : columnsFromRows(data).map((label, i) => ({ id: columnLetter(i), label }));
       setSheetId(id);
+      setSheetGid(gid);
       setRows(data);
-      setColumns(cols);
-      const selected = cols.slice(0, Math.min(4, cols.length)).map((_, i) => columnLetter(i)).join(", ");
+      setColumns(columnMeta);
+      const selected = columnMeta.slice(0, Math.min(4, columnMeta.length)).map((c) => c.id).join(", ");
       setQuery(selected ? `SELECT ${selected} LIMIT 10` : "SELECT * LIMIT 10");
       setStatus("ready");
     } catch (e) {
@@ -212,6 +264,7 @@ export default function SheetPlayground() {
       setRows([]);
       setColumns([]);
       setSheetId("");
+      setSheetGid("");
       setStatus("error");
       setError(e?.message ?? "The sheet could not be read.");
     }
@@ -222,9 +275,11 @@ export default function SheetPlayground() {
     setQueryStatus("loading");
     setQueryError("");
     try {
-      const id = normalizeSheetInput(input);
+      if (!sheetId) throw new Error("Load a public sheet first before running a query.");
       if (!query.trim()) throw new Error("Write a gviz query first — for example SELECT A, B LIMIT 10.");
-      const result = await connect(id).sheet().query(query.trim());
+      const result = sheetGid
+        ? (await fetchPublicGviz(sheetId, query.trim(), sheetGid)).rows
+        : await connect(sheetId).sheet().query(query.trim());
       if (seq !== querySeq.current) return;
       setQueryRows(result);
       setQueryStatus("ready");
@@ -243,10 +298,11 @@ export default function SheetPlayground() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const columnNames = columns.map((c) => c.label);
   const pythonSnippet = sheetId
-    ? makePythonSnippet(sheetId, columns, rows, sheetId === DEMO_SHEET_ID ? "team" : "Sheet1")
+    ? makePythonSnippet(sheetId, columnNames, rows, sheetId === DEMO_SHEET_ID ? "team" : "Sheet1")
     : "";
-  const jsSnippet = sheetId ? makeJsSnippet(sheetId, query) : "";
+  const jsSnippet = sheetId ? makeJsSnippet(sheetId, query, sheetGid) : "";
 
   return (
     <section className="playground" aria-labelledby="playground-title">
@@ -288,7 +344,7 @@ export default function SheetPlayground() {
             use the live demo sheet
           </button>
           {sheetId && (
-            <a href={sheetUrl(sheetId)} target="_blank" rel="noreferrer">
+            <a href={sheetUrl(sheetId, sheetGid)} target="_blank" rel="noreferrer">
               open this sheet ↗
             </a>
           )}
@@ -315,7 +371,7 @@ export default function SheetPlayground() {
             {columns.length > 0 && (
               <div className="playground__letters" aria-label="Column letter mapping">
                 {columns.map((column, i) => (
-                  <span key={`${column}-${i}`}><code>{columnLetter(i)}</code> {column}</span>
+                  <span key={`${column.id}-${column.label}-${i}`}><code>{column.id}</code> {column.label}</span>
                 ))}
               </div>
             )}

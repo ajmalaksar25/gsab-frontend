@@ -10,6 +10,10 @@ import InstallSwitcher from "../components/InstallSwitcher";
 import { RevenueChart, SignupsChart } from "../components/ShowcaseCharts";
 import { GITHUB, PY_VERSION } from "../lib/links";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 /* ---- feature tiles ---- */
 const TILES = [
   {

@@ -66,7 +66,7 @@ function demoRequest(method, body, headers = {}) {
   return new Request("https://gsab.ajmalaksar.com/api/demo", init);
 }
 
-test("malformed POST JSON returns 400 before consuming rate-limit tokens", async () => {
+test("malformed POST JSON is throttled before parsing and returns 400", async () => {
   const db = mockDb();
   const { handlers, rateCalls } = harness(db);
 
@@ -74,7 +74,8 @@ test("malformed POST JSON returns 400 before consuming rate-limit tokens", async
   assert.equal(res.status, 400);
   assert.match((await res.json()).error, /Malformed JSON/);
   assert.equal(res.headers.get("cache-control"), "no-store");
-  assert.equal(rateCalls.length, 0);
+  assert.equal(rateCalls.length, 1);
+  assert.equal(rateCalls[0].ip, "203.0.113.50:write");
   assert.equal(db.calls.length, 0);
 });
 
@@ -200,20 +201,23 @@ test("gsab errors map to honest statuses and demo responses are never cached", a
   assert.equal(malformedResponse.headers.get("cache-control"), "no-store");
 });
 
-test("PUT uses the stricter reset limit while writes use the general limit", async () => {
+test("PUT uses its own stricter reset bucket while writes use the write bucket", async () => {
   const db = mockDb();
   const { handlers, rateCalls } = harness(db, { factoryOptions: { resetCooldownMs: 0 } });
 
   await handlers.PUT(demoRequest("PUT"));
   await handlers.POST(demoRequest("POST", { name: "Ada", email: "ada@example.com" }));
   assert.deepEqual(
-    rateCalls.map((call) => call.max),
-    [3, 15],
+    rateCalls.map((call) => ({ ip: call.ip, max: call.max })),
+    [
+      { ip: "203.0.113.50:reset", max: 3 },
+      { ip: "203.0.113.50:write", max: 15 },
+    ],
   );
 });
 
-test("PUT resets with one multi-row delete call, handles an empty sheet, and enforces cooldown", async () => {
-  const db = mockDb([]);
+test("PUT resets with one multi-row delete call including negative IDs, handles an empty sheet, and enforces cooldown", async () => {
+  const db = mockDb([{ id: -1, name: "Neg", email: "neg@example.com" }]);
   const { handlers } = harness(db);
 
   const first = await handlers.PUT(demoRequest("PUT"));
@@ -223,7 +227,7 @@ test("PUT resets with one multi-row delete call, handles an empty sheet, and enf
 
   const deleteCalls = db.calls.filter(([name]) => name === "delete");
   assert.equal(deleteCalls.length, 1);
-  assert.deepEqual(deleteCalls[0][1], { id: { $gte: 0 } });
+  assert.deepEqual(deleteCalls[0][1], { id: { $ne: null } });
   assert.equal(db.calls.filter(([name]) => name === "read").length, 0);
   assert.deepEqual(db.calls.filter(([name]) => name === "bulkInsert")[0][1], SEED_ROWS);
 

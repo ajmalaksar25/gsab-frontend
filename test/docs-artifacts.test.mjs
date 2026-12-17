@@ -32,6 +32,8 @@ test("docs artifacts include a fresh search index and cover Python extras plus g
   assert.ok(intro.headings.some((h) => h.text === "Quickstart" && h.id === "quickstart"));
   assert.ok(intro.excerpt.length > 80);
   assert.ok(!intro.excerpt.includes("```"));
+  const cliEntry = index.find((item) => item.slug === "cli");
+  assert.ok(cliEntry.searchable.includes("gsab auth logout"), "search index includes documented CLI commands");
 
   const llms = fs.readFileSync(path.join(ROOT, "public", "llms.txt"), "utf8");
   for (const required of [

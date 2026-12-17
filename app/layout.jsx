@@ -31,7 +31,6 @@ export const metadata = {
     default: "GSAB — Google Sheets as a Backend",
     template: "%s — GSAB",
   },
-  alternates: { canonical: "/" },
   description:
     "A database-like interface for Google Sheets, with Python and JavaScript clients. Schemas, validation, encryption, CRUD, realtime reads, MCP and CLI tooling.",
   keywords: ["google sheets", "database", "backend", "python", "javascript", "typescript", "gsab", "gsab-js", "cli", "mcp"],

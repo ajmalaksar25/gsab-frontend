@@ -42,13 +42,26 @@ for (const entry of fs.readdirSync(outDocs)) {
 }
 for (const d of docs) fs.writeFileSync(path.join(outDocs, `${d.slug}.md`), `${d.content}\n`);
 
-// 2) client-side docs search index (kept small: no full page bodies, no code blocks)
+// 2) client-side docs search index: keep display excerpts short, and include a compact
+// searchable text field covering commands and body text so CLI/API searches always match.
+function searchableText(markdown) {
+  return markdown
+    .replace(/```[a-z0-9_-]*\n/gi, " ")
+    .replace(/```/g, " ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#>*_`~|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const searchIndex = docs.map((d) => ({
   slug: d.slug,
   title: d.title,
   description: d.summary,
   headings: d.headings,
   excerpt: d.excerpt,
+  searchable: searchableText(d.content),
 }));
 fs.writeFileSync(path.join(outDocs, "search-index.json"), `${JSON.stringify(searchIndex, null, 2)}\n`);
 

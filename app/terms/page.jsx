@@ -3,8 +3,9 @@ import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms of Service — GSAB",
+  title: "Terms of Service",
   description: "The terms governing use of the GSAB software and website.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function Terms() {

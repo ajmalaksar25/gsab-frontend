@@ -3,8 +3,9 @@ import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — GSAB",
+  title: "Privacy Policy",
   description: "How the GSAB software and website handle your data.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function Privacy() {
