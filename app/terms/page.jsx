@@ -1,5 +1,6 @@
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import Link from "next/link";
 
 export const metadata = {
   title: "Terms of Service — GSAB",
@@ -47,7 +48,7 @@ export default function Terms() {
           <section className="doc-sec">
             <h2>Shared demo acceptable use</h2>
             <p>
-              The <a href="/demo">live demo</a> writes to a public, shared Google Sheet. Use only
+              The <Link href="/demo">live demo</Link> writes to a public, shared Google Sheet. Use only
               fictional example names and email addresses. Do not submit real personal data,
               sensitive or confidential information, unlawful content, or spam, and do not
               automate abusive writes or attempts to disrupt the demo for other visitors.

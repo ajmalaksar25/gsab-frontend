@@ -8,7 +8,7 @@ summary: Reactive watch() — your sheet, live. Experimental polling, not push.
 
 > **Experimental.** Google Sheets has no change-stream, so `watch()` **polls and diffs** (~1–2s) — it is not push. See the [use-case envelope](#when-to-use-it) below.
 
-`watch()` turns a sheet into a live source. It's an async generator that polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from **anyone**: this library, another connection, or a person editing in the Google Sheets UI.
+`watch()` turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from **anyone**: this library, another connection, or a person editing in the Google Sheets UI.
 
 ```python
 async for change in db.watch(interval=2.0):
@@ -16,7 +16,14 @@ async for change in db.watch(interval=2.0):
     apply(change)
 ```
 
-`watch(*, interval=2.0, filters=None, key=None, emit_initial=True)` — `interval` is the poll cadence (seconds); `filters` watches a subset (same as `read()`); `key` is the diff key (defaults to the primary key); `emit_initial` yields the current rows once before watching.
+```js
+for await (const change of db.watch({ interval: 2000 })) {
+  // change = { added: [...], updated: [...], removed: [...] }
+  apply(change);
+}
+```
+
+Python: `watch(*, interval=2.0, filters=None, key=None, emit_initial=True)`. JavaScript: `watch({ interval, filters, key, emitInitial, signal })` — intervals are seconds in Python and milliseconds in JS. `key` is the diff key (defaults to the primary key); `emit_initial` / `emitInitial` yields the current rows once before watching.
 
 ## Drive many viewers — one poller, fan out
 
@@ -31,7 +38,18 @@ async def poller():
             q.put_nowait(change)
 ```
 
-A runnable side-by-side demo (the real sheet on the left, a `watch()`-driven table on the right) lives in `examples/realtime-demo/` in the repo — `python server.py`, then edit the sheet and watch the app update.
+```js
+// Node — one watcher, broadcast to all SSE clients.
+async function poller() {
+  for await (const change of db.watch({ interval: 2000 })) {
+    for (const send of subscribers) send(change); // one sender per connected browser
+  }
+}
+```
+
+In a browser, `createCache(db)` and the React `useSheet(db)` hook wrap the same polling idea in a small reactive cache — one poller can feed many components. See [JavaScript / TypeScript client](/docs/javascript).
+
+A runnable side-by-side Python demo (the real sheet on the left, a `watch()`-driven table on the right) lives in `examples/realtime-demo/` in the repo — `python server.py`, then edit the sheet and watch the app update.
 
 ## When to use it
 

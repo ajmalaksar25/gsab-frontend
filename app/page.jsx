@@ -1,15 +1,19 @@
+import Link from "next/link";
+
 import Reveal from "../components/Reveal";
-import CopyButton from "../components/CopyButton";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import HeroSheet from "../components/HeroSheet";
-import { GITHUB } from "../lib/links";
+import CodeTabs from "../components/CodeTabs";
+import CopyCodeButtons from "../components/CopyCodeButtons";
+import InstallSwitcher from "../components/InstallSwitcher";
+import { RevenueChart, SignupsChart } from "../components/ShowcaseCharts";
+import { GITHUB, PY_VERSION } from "../lib/links";
 
 /* ---- feature tiles ---- */
 const TILES = [
   {
     w: 2,
-    glyph: "↵",
     title: "Sign in once",
     desc: "Browser sign-in with the minimal drive.file scope — no Cloud project, no JSON keys to wrangle.",
     chips: ["gsab auth login", "--full", "service account"],
@@ -17,7 +21,6 @@ const TILES = [
   },
   {
     w: 1,
-    glyph: "▤",
     title: "Typed schemas",
     desc: "Fields, types, validation rules, primary keys and uniqueness — enforced on every write.",
     chips: ["Schema", "Field", "FieldType"],
@@ -25,7 +28,6 @@ const TILES = [
   },
   {
     w: 1,
-    glyph: "⇄",
     title: "Async CRUD",
     desc: "The verbs you expect, plus idempotent upsert on a primary key.",
     chips: ["insert()", "read()", "update()", "upsert()"],
@@ -33,7 +35,6 @@ const TILES = [
   },
   {
     w: 2,
-    glyph: "◆",
     title: "Field encryption",
     desc: "Flag a field as encrypted and GSAB seals it with Fernet before it ever reaches the sheet.",
     chips: ["Field(encrypted=True)"],
@@ -41,15 +42,13 @@ const TILES = [
   },
   {
     w: 2,
-    glyph: "❯",
     title: "Terminal-native CLI",
-    desc: "Manage auth and data straight from your shell — scriptable by design.",
-    chips: ["gsab auth login", "gsab auth status", "gsab version"],
+    desc: "Manage auth, MCP access and policy guardrails straight from your shell — scriptable by design.",
+    chips: ["gsab auth login", "gsab mcp", "gsab tui"],
     href: "/docs/cli",
   },
   {
     w: 1,
-    glyph: "✦",
     title: "Agent-native",
     desc: "Installable skills + an MCP server let any agent — Claude, Codex, Cursor — use your sheet.",
     chips: ["MCP", "skills", "watch()"],
@@ -57,7 +56,7 @@ const TILES = [
   },
 ];
 
-const codeHtml = `<span class="tok-com"># pip install gsab   ·   gsab auth login</span>
+const pythonCodeHtml = `<span class="tok-com"># pip install gsab   ·   gsab auth login</span>
 <span class="tok-key">import</span> asyncio
 <span class="tok-key">from</span> cryptography.fernet <span class="tok-key">import</span> Fernet
 <span class="tok-key">from</span> gsab <span class="tok-key">import</span> SheetConnection, Schema, Field, FieldType, SheetManager
@@ -77,6 +76,24 @@ key = Fernet.generate_key().decode()  <span class="tok-com"># demo only — keep
     <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"id"</span>: 101}))
 
 asyncio.<span class="tok-fn">run</span>(main())`;
+
+const jsCodeHtml = `<span class="tok-com">// npm install gsab-js   ·   reads public sheets with zero auth</span>
+<span class="tok-key">import</span> { connect } <span class="tok-key">from</span> <span class="tok-str">"gsab-js"</span>;
+<span class="tok-key">import</span> { loopbackAuth } <span class="tok-key">from</span> <span class="tok-str">"gsab-js/node"</span>;
+
+<span class="tok-key">const</span> schema = {
+  name: <span class="tok-str">"users"</span>,
+  fields: {
+    id: { type: <span class="tok-str">"integer"</span>, primaryKey: <span class="tok-key">true</span> },
+    email: { type: <span class="tok-str">"string"</span>, required: <span class="tok-key">true</span> },
+    plan: { type: <span class="tok-str">"string"</span>, default: <span class="tok-str">"free"</span> },
+  },
+};
+
+<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>({ auth: <span class="tok-key">await</span> <span class="tok-fn">loopbackAuth</span>() }).<span class="tok-fn">sheet</span>(schema);
+<span class="tok-key">await</span> db.<span class="tok-fn">createSheet</span>(<span class="tok-str">"My App DB"</span>);
+<span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({ id: 101, email: <span class="tok-str">"ada@calc.org"</span>, plan: <span class="tok-str">"pro"</span> });
+console.<span class="tok-fn">log</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({ id: 101 }));`;
 
 export default function Home() {
   return (
@@ -99,27 +116,28 @@ export default function Home() {
                 required.
               </p>
               <div className="hero__cta">
-                <a className="btn btn--primary" href="#start">
+                <Link className="btn btn--primary" href="#start">
                   Get started
                   <span className="btn__arrow" aria-hidden="true">
                     →
                   </span>
-                </a>
-                <a className="btn btn--ghost" href="/demo">
+                </Link>
+                <Link className="btn btn--ghost" href="/demo">
                   <span className="demo-live__dot" aria-hidden="true" />
                   See it live
-                </a>
-                <a className="btn btn--ghost hide-sm" href="/docs">
+                </Link>
+                <Link className="btn btn--ghost hide-sm" href="/docs">
                   Read the docs
-                </a>
+                </Link>
               </div>
+              <InstallSwitcher compact />
               <div className="hero__meta">
                 <a className="hero__ver" href={`${GITHUB}/releases`} target="_blank" rel="noreferrer">
                   <span className="hero__ver-dot" aria-hidden="true" />
-                  v0.10.0
+                  v{PY_VERSION}
                 </a>
                 <span>MIT licensed</span>
-                <span>Python 3.9+</span>
+                <span>Python 3.9+ · Node 18+</span>
               </div>
             </div>
 
@@ -142,7 +160,7 @@ export default function Home() {
             </Reveal>
             <Reveal className="tiles" delay={60}>
               {TILES.map((t) => (
-                <a className={`tile tile--w${t.w}`} key={t.title} href={t.href}>
+                <Link className={`tile tile--w${t.w}`} key={t.title} href={t.href}>
                   <div className="tile__body">
                     <h3>{t.title}</h3>
                     <p>{t.desc}</p>
@@ -157,7 +175,7 @@ export default function Home() {
                       Learn more <span aria-hidden="true">→</span>
                     </span>
                   </div>
-                </a>
+                </Link>
               ))}
             </Reveal>
           </div>
@@ -177,15 +195,16 @@ export default function Home() {
                 <span className="stepcard__n">01</span>
                 <h4>Install</h4>
                 <p>
-                  <code>pip install gsab</code> — one dependency-light package.
+                  <code>pip install gsab</code> or <code>npm install gsab-js</code> — pick the
+                  language you already use.
                 </p>
               </li>
               <li className="stepcard">
                 <span className="stepcard__n">02</span>
                 <h4>Sign in</h4>
                 <p>
-                  <code>gsab auth login</code> opens your browser. GSAB only touches the sheets
-                  it creates.
+                  <code>gsab auth login</code> opens your browser. Public sheets need no sign-in
+                  at all in JS.
                 </p>
               </li>
               <li className="stepcard">
@@ -195,38 +214,46 @@ export default function Home() {
               </li>
             </Reveal>
 
-            <Reveal className="editor editor--wide" delay={120}>
-              <div className="editor__bar">
-                <i />
-                <i />
-                <i />
-                <span className="editor__file">app.py</span>
-              </div>
-              <pre>
-                <code dangerouslySetInnerHTML={{ __html: codeHtml }} />
-              </pre>
-            </Reveal>
+            <CopyCodeButtons>
+              <Reveal delay={120}>
+                <CodeTabs
+                  chrome
+                  tabs={[
+                    { label: "Python", file: "app.py" },
+                    { label: "JavaScript", file: "app.js" },
+                  ]}
+                  panels={[
+                    <pre key="py">
+                      <code dangerouslySetInnerHTML={{ __html: pythonCodeHtml }} />
+                    </pre>,
+                    <pre key="js">
+                      <code dangerouslySetInnerHTML={{ __html: jsCodeHtml }} />
+                    </pre>,
+                  ]}
+                />
+              </Reveal>
+            </CopyCodeButtons>
           </div>
         </section>
 
-        {/* ---------------- showcase (live charts) ---------------- */}
+        {/* ---------------- showcase (lightweight charts) ---------------- */}
         <section className="band" id="showcase">
           <div className="wrap">
             <Reveal className="section-head">
               <span className="eyebrow">Proof of concept</span>
               <h2>Your data, charted live.</h2>
               <p>
-                Real, interactive charts — the data was written to a Google Sheet with GSAB,
-                read back with <code>to_dataframe()</code>, and plotted with Plotly. No database,
-                just a sheet.
+                These lightweight SVG charts visualize the same kind of sheet data GSAB reads
+                back with <code>read()</code> or <code>to_dataframe()</code>. No embedded runtime,
+                no database — just a sheet.
               </p>
             </Reveal>
             <div className="showcase__grid">
               <Reveal className="showcase__card">
-                <iframe src="/examples/revenue.html" title="Monthly revenue, charted from a Google Sheet" loading="lazy" />
+                <RevenueChart />
               </Reveal>
               <Reveal className="showcase__card" delay={100}>
-                <iframe src="/examples/signups.html" title="Signups by month, charted from a Google Sheet" loading="lazy" />
+                <SignupsChart />
               </Reveal>
             </div>
           </div>
@@ -280,11 +307,11 @@ export default function Home() {
             <Reveal className="section-head">
               <span className="eyebrow">Roadmap</span>
               <h2>Built in the open.</h2>
-              <p>What ships in 0.10.0 today, and what&apos;s coming next.</p>
+              <p>What ships in {PY_VERSION} today, and what&apos;s coming next.</p>
             </Reveal>
             <div className="modes">
               <Reveal className="mode mode--easy">
-                <span className="mode__tag">Shipped · v0.10.0</span>
+                <span className="mode__tag">Shipped · v{PY_VERSION}</span>
                 <h3>Available now</h3>
                 <ul className="rm-done">
                   <li>Friction-free auth (drive.file) + CLI</li>
@@ -300,8 +327,8 @@ export default function Home() {
                   <li>pandas bridge + native in-sheet charts</li>
                   <li>LLM-friendly errors · installable agent skills</li>
                   <li>
-                    JavaScript client — <a href="/docs/javascript">gsab-js on npm</a>: browser
-                    reads, React hook, Node CRUD (early)
+                    JavaScript client — <Link href="/docs/javascript">gsab-js on npm</Link>:
+                    browser reads, React hook, Node CRUD (early)
                   </li>
                 </ul>
               </Reveal>
@@ -332,13 +359,13 @@ export default function Home() {
                 database.
               </p>
               <div className="closing__cta">
-                <CopyButton text="pip install gsab" />
-                <a className="btn btn--primary" href="/docs">
+                <InstallSwitcher />
+                <Link className="btn btn--primary" href="/docs">
                   Read the docs
                   <span className="btn__arrow" aria-hidden="true">
                     →
                   </span>
-                </a>
+                </Link>
               </div>
             </Reveal>
           </div>

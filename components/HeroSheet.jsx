@@ -3,6 +3,7 @@
 // The hero "spreadsheet" is not a mock — it's the live demo sheet, read right here in the
 // visitor's browser with gsab-js (no auth: it's a public sheet). Falls back to the seed rows
 // while the first snapshot loads (and for the prerendered HTML), so it never renders empty.
+import Link from "next/link";
 import { connect } from "gsab-js";
 import { useSheet } from "gsab-js/react";
 
@@ -65,11 +66,11 @@ export default function HeroSheet() {
           ))}
         </div>
       </div>
-      <a className="gs__live" href="/demo">
+      <Link className="gs__live" href="/demo">
         <span className={`demo-live__dot${live ? "" : " gs__live-dot--warming"}`} />
         {live ? "a real Google Sheet, live" : "a real Google Sheet, connecting"} · {total}{" "}
         people · {active} active — play with it →
-      </a>
+      </Link>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import Link from "next/link";
 
 export const metadata = {
   title: "Privacy Policy — GSAB",
@@ -70,7 +71,7 @@ export default function Privacy() {
             <h2>This website</h2>
             <p>
               gsab.ajmalaksar.com is primarily an informational site and does not require an
-              account. Its <a href="/demo">live demo</a> is interactive: any name, email address,
+              account. Its <Link href="/demo">live demo</Link> is interactive: any name, email address,
               role or status you submit is written by <code>/api/demo</code> to a public,
               world-readable Google Sheet. Anyone can read that sheet, and entries in it may be
               edited, deleted or reset by anyone at any time. Do not enter a real personal email

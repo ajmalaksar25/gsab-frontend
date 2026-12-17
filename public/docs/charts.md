@@ -18,4 +18,4 @@ fig.show()                        # interactive window
 fig.write_html("chart.html")      # standalone HTML you can embed anywhere
 ```
 
-See [live examples on the homepage](/#showcase) — interactive Plotly charts whose data round-trips through a real Google Sheet. For a full dashboard UI over a sheet, `gsab cookbook show dashboard` (Streamlit).
+See [chart examples on the homepage](/#showcase) — lightweight SVG renderings of the same sheet-backed data. For Python-side interactive charts, use Plotly as above; for a full dashboard UI over a sheet, `gsab cookbook show dashboard` (Streamlit).

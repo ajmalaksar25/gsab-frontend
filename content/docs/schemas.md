@@ -21,7 +21,21 @@ schema = Schema("users", [
 ])
 ```
 
-**FieldType:** `STRING`, `INTEGER`, `FLOAT`, `BOOLEAN`, `DATE`, `DATETIME`, `JSON`. Values are converted and validated on write and coerced back on read (numbers as numbers, dates as `date`/`datetime`, etc.).
+```js
+const schema = {
+  name: "users",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    name: { type: "string", required: true, maxLength: 80 },
+    email: { type: "string", pattern: "[^@]+@[^@]+\\.[^@]+" },
+    age: { type: "integer", minValue: 0, maxValue: 150 },
+    plan: { type: "string", default: "free" },
+    // Field-level encryption is Python-only in gsab-js 0.2.x.
+  },
+};
+```
+
+**FieldType:** `STRING`, `INTEGER`, `FLOAT`, `BOOLEAN`, `DATE`, `DATETIME`, `JSON`. Values are converted and validated on write and coerced back on read (numbers as numbers, dates as `date`/`datetime`, etc.). In JavaScript the same types are lowercase strings (`"string"`, `"integer"`, …).
 
 A **`JSON`** field stores a `dict` or `list` and round-trips it as a structured object — it's serialized to JSON on write and parsed back on read:
 
@@ -34,12 +48,24 @@ await db.insert({"id": 1, "meta": {"tags": ["a", "b"], "count": 3}})
 (await db.read({"id": 1}))[0]["meta"]   # -> {"tags": ["a", "b"], "count": 3}  (a dict)
 ```
 
-**Field options:** `required`, `unique`, `primary_key`, `default`, `min_length` / `max_length`, `pattern`, `min_value` / `max_value`, `encrypted`, and custom `validation_rules` (each a `ValidationRule(condition, error_message)`). Validation runs on every write.
+```js
+const eventsSchema = {
+  name: "events",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    meta: { type: "json" },
+  },
+};
+await db.insert({ id: 1, meta: { tags: ["a", "b"], count: 3 } });
+(await db.read({ id: 1 }))[0].meta;      // -> { tags: ["a", "b"], count: 3 }
+```
+
+**Field options:** `required`, `unique`, `primary_key` (`primaryKey` in JS), `default`, `min_length` / `max_length` (`minLength` / `maxLength`), `pattern`, `min_value` / `max_value` (`minValue` / `maxValue`), `encrypted` (Python), and custom `validation_rules` in Python. Validation runs on every write.
 
 ## Keys & uniqueness
 
-- **`primary_key=True`** marks a field as the table's key. It implies `required` + `unique`, and is the default key [`upsert()`](/docs/crud) matches on. A schema may have at most one.
-- **`unique=True`** is enforced: inserting a value that already exists (or repeats within a `bulk_insert`) raises `DuplicateKeyError`. The check is a read-check-write — see the concurrency note in [CRUD](/docs/crud).
+- **`primary_key=True`** / **`primaryKey: true`** marks a field as the table's key. It implies `required` + `unique`, and is the default key [`upsert()`](/docs/crud) matches on. A schema may have at most one.
+- **`unique=True`** / **`unique: true`** is enforced: inserting a value that already exists (or repeats within a bulk insert) raises `DuplicateKeyError`. The check is a read-check-write — see the concurrency note in [CRUD](/docs/crud).
 
 ## Required vs. optional
 

@@ -18,6 +18,16 @@ await conn.connect()
 conn = SheetConnection(service_account_file="service-account.json")
 ```
 
+```js
+import { connect } from "gsab-js";
+import { loopbackAuth, refreshTokenAuth } from "gsab-js/node";
+
+const conn = connect({ auth: await loopbackAuth() }); // easy mode (cached/browser login)
+
+// servers / CI (GSAB_CREDENTIALS in the environment):
+const serverConn = connect({ auth: refreshTokenAuth() });
+```
+
 A `SheetManager` (see [CRUD](/docs/crud)) binds this connection to a [schema](/docs/schemas) and connects lazily on first use, so calling `connect()` yourself is optional.
 
 ## Use an existing spreadsheet
@@ -29,3 +39,13 @@ db = SheetManager(SheetConnection(), schema)
 db.sheet_id = "1AbC...your-spreadsheet-id"   # the tab must match schema.name
 rows = await db.read()
 ```
+
+```js
+const db = connect({
+  spreadsheetId: "1AbC...your-spreadsheet-id",
+  auth: await loopbackAuth(), // sign in with the broader scope first
+}).sheet(schema);             // schema.name selects the tab
+const rows = await db.read();
+```
+
+For a **public** sheet, the JavaScript client can skip auth entirely: `connect(urlOrId).sheet().read()` runs directly in a browser.

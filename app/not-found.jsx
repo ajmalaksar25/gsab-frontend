@@ -1,5 +1,6 @@
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
@@ -14,7 +15,7 @@ export default function NotFound() {
           </header>
           <section className="doc-sec">
             <p>
-              <a href="/">Return home</a> or <a href="/docs">read the documentation</a>.
+              <Link href="/">Return home</Link> or <Link href="/docs">read the documentation</Link>.
             </p>
           </section>
         </div>

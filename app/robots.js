@@ -1,4 +1,6 @@
-const BASE_URL = "https://gsab.ajmalaksar.com";
+import { SITE_URL } from "../lib/links";
+
+const BASE_URL = SITE_URL;
 
 export default function robots() {
   return {

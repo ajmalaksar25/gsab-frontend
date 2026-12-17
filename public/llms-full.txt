@@ -1,14 +1,14 @@
 # GSAB — Google Sheets as a Backend (complete documentation)
 
-Generated from the GSAB docs. Source: https://gsab.ajmalaksar.com/docs · PyPI: https://pypi.org/project/gsab/
+Generated from the GSAB docs. Source: https://gsab.ajmalaksar.com/docs · PyPI: https://pypi.org/project/gsab/ · npm: https://www.npmjs.com/package/gsab-js
 
 ---
 
 # Using GSAB
 
-GSAB is a Python library and CLI that treats a Google Spreadsheet like a database: a tab is a table, a `Schema` gives it types and validation, and async methods give you CRUD — including `upsert()` with enforced primary keys. It also offers server-side queries (the Google Visualization query language), field encryption, a pandas bridge, and native in-sheet charts.
+GSAB is a Python library and CLI — with a JavaScript/TypeScript companion client — that treats a Google Spreadsheet like a database: a tab is a table, a schema gives it types and validation, and async methods give you CRUD — including upsert with enforced primary keys. It also offers server-side queries (the Google Visualization query language), field encryption in Python, a pandas bridge, native in-sheet charts, an MCP server, and an access-control TUI.
 
-Sign in once with `gsab auth login` — no Google Cloud project required.
+Sign in once with `gsab auth login` — no Google Cloud project required. Samples are shown in Python and JavaScript ([gsab-js](/docs/javascript)); pick your language once and every paired block on the site follows.
 
 ## Quickstart
 
@@ -35,20 +35,55 @@ async def main():
 asyncio.run(main())
 ```
 
+```js
+import { connect } from "gsab-js";
+import { loopbackAuth } from "gsab-js/node";
+
+const schema = {
+  name: "users",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    name: { type: "string", required: true, maxLength: 80 },
+    plan: { type: "string", default: "free" },
+    price: { type: "float" },
+  },
+};
+
+const db = connect({ auth: await loopbackAuth() }).sheet(schema);
+await db.createSheet("My App DB");                 // creates the spreadsheet
+await db.insert({ id: 1, name: "Ada", plan: "pro", price: 9.5 });
+await db.upsert({ id: 1, plan: "free" });          // idempotent insert-or-update
+const rows = await db.read({ plan: "free" });      // client-side filter
+const hits = await db.query("SELECT A, D WHERE D > 5"); // server-side query
+console.log(rows, hits);
+```
+
 Start with [Install](/docs/install) and [Authentication](/docs/authentication), then define a [Schema](/docs/schemas) and read/write your sheet.
 
 ---
 
 # Install
 
+## Python
+
 GSAB requires Python 3.9+.
 
 ```bash
-pip install gsab              # core
+pip install gsab              # core library + CLI
 pip install "gsab[pandas]"    # + DataFrame support (to_dataframe / from_dataframe)
+pip install "gsab[mcp]"       # + the MCP server (gsab mcp)
+pip install "gsab[tui]"       # + the access-control TUI (gsab tui)
 ```
 
-That's the whole install. Next, sign in once — see [Authentication](/docs/authentication).
+## JavaScript / TypeScript
+
+The companion client requires Node 18+ for authenticated writes; browser reads of public sheets need no auth or API key.
+
+```bash
+npm install gsab-js
+```
+
+That's the whole install. Next, sign in once — see [Authentication](/docs/authentication) — or try a public sheet in the [live playground](/demo).
 
 ---
 
@@ -118,7 +153,21 @@ schema = Schema("users", [
 ])
 ```
 
-**FieldType:** `STRING`, `INTEGER`, `FLOAT`, `BOOLEAN`, `DATE`, `DATETIME`, `JSON`. Values are converted and validated on write and coerced back on read (numbers as numbers, dates as `date`/`datetime`, etc.).
+```js
+const schema = {
+  name: "users",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    name: { type: "string", required: true, maxLength: 80 },
+    email: { type: "string", pattern: "[^@]+@[^@]+\\.[^@]+" },
+    age: { type: "integer", minValue: 0, maxValue: 150 },
+    plan: { type: "string", default: "free" },
+    // Field-level encryption is Python-only in gsab-js 0.2.x.
+  },
+};
+```
+
+**FieldType:** `STRING`, `INTEGER`, `FLOAT`, `BOOLEAN`, `DATE`, `DATETIME`, `JSON`. Values are converted and validated on write and coerced back on read (numbers as numbers, dates as `date`/`datetime`, etc.). In JavaScript the same types are lowercase strings (`"string"`, `"integer"`, …).
 
 A **`JSON`** field stores a `dict` or `list` and round-trips it as a structured object — it's serialized to JSON on write and parsed back on read:
 
@@ -131,12 +180,24 @@ await db.insert({"id": 1, "meta": {"tags": ["a", "b"], "count": 3}})
 (await db.read({"id": 1}))[0]["meta"]   # -> {"tags": ["a", "b"], "count": 3}  (a dict)
 ```
 
-**Field options:** `required`, `unique`, `primary_key`, `default`, `min_length` / `max_length`, `pattern`, `min_value` / `max_value`, `encrypted`, and custom `validation_rules` (each a `ValidationRule(condition, error_message)`). Validation runs on every write.
+```js
+const eventsSchema = {
+  name: "events",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    meta: { type: "json" },
+  },
+};
+await db.insert({ id: 1, meta: { tags: ["a", "b"], count: 3 } });
+(await db.read({ id: 1 }))[0].meta;      // -> { tags: ["a", "b"], count: 3 }
+```
+
+**Field options:** `required`, `unique`, `primary_key` (`primaryKey` in JS), `default`, `min_length` / `max_length` (`minLength` / `maxLength`), `pattern`, `min_value` / `max_value` (`minValue` / `maxValue`), `encrypted` (Python), and custom `validation_rules` in Python. Validation runs on every write.
 
 ## Keys & uniqueness
 
-- **`primary_key=True`** marks a field as the table's key. It implies `required` + `unique`, and is the default key [`upsert()`](/docs/crud) matches on. A schema may have at most one.
-- **`unique=True`** is enforced: inserting a value that already exists (or repeats within a `bulk_insert`) raises `DuplicateKeyError`. The check is a read-check-write — see the concurrency note in [CRUD](/docs/crud).
+- **`primary_key=True`** / **`primaryKey: true`** marks a field as the table's key. It implies `required` + `unique`, and is the default key [`upsert()`](/docs/crud) matches on. A schema may have at most one.
+- **`unique=True`** / **`unique: true`** is enforced: inserting a value that already exists (or repeats within a bulk insert) raises `DuplicateKeyError`. The check is a read-check-write — see the concurrency note in [CRUD](/docs/crud).
 
 ## Required vs. optional
 
@@ -158,6 +219,16 @@ await conn.connect()
 conn = SheetConnection(service_account_file="service-account.json")
 ```
 
+```js
+import { connect } from "gsab-js";
+import { loopbackAuth, refreshTokenAuth } from "gsab-js/node";
+
+const conn = connect({ auth: await loopbackAuth() }); // easy mode (cached/browser login)
+
+// servers / CI (GSAB_CREDENTIALS in the environment):
+const serverConn = connect({ auth: refreshTokenAuth() });
+```
+
 A `SheetManager` (see [CRUD](/docs/crud)) binds this connection to a [schema](/docs/schemas) and connects lazily on first use, so calling `connect()` yourself is optional.
 
 ## Use an existing spreadsheet
@@ -169,6 +240,16 @@ db = SheetManager(SheetConnection(), schema)
 db.sheet_id = "1AbC...your-spreadsheet-id"   # the tab must match schema.name
 rows = await db.read()
 ```
+
+```js
+const db = connect({
+  spreadsheetId: "1AbC...your-spreadsheet-id",
+  auth: await loopbackAuth(), // sign in with the broader scope first
+}).sheet(schema);             // schema.name selects the tab
+const rows = await db.read();
+```
+
+For a **public** sheet, the JavaScript client can skip auth entirely: `connect(urlOrId).sheet().read()` runs directly in a browser.
 
 ---
 
@@ -297,14 +378,25 @@ await db.read({"plan": {"$in": ["pro", "team"]}})
 await db.read({"email": {"$contains": "@"}})
 ```
 
-For server-side power — filtering, sorting and aggregation that run on Google's side, not in Python — use `query()` with the Google Visualization query language. Columns are referenced by letter; `column()` maps a field name to its letter.
+```js
+await db.read({ age: { $gte: 18 } });
+await db.read({ plan: { $in: ["pro", "team"] } });
+await db.read({ email: { $contains: "@" } });
+```
+
+For server-side power — filtering, sorting and aggregation that run on Google's side, not in Python — use `query()` with the Google Visualization query language. Columns are referenced by letter; `column()` maps a field name to its letter in Python. In JavaScript, count the schema's field order (first column is `A`).
 
 ```python
 rows = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10")
 db.column("plan")   # -> "D"
 ```
 
-`query()` returns dicts keyed by the sheet's header labels. Columns that map to a schema field come back in that field's Python type (and decrypted), matching `read()`; aggregates like `SUM(D)` stay gviz-native.
+```js
+const rows = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10");
+// fields { id, name, email, plan } => plan is column D
+```
+
+`query()` returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching `read()`; aggregates like `SUM(D)` stay gviz-native. In JavaScript, public no-auth queries return the gviz-coerced values directly.
 
 ## How heavy can the filtering get?
 
@@ -321,13 +413,20 @@ await db.query(
 )
 ```
 
-So for read-heavy analytics — dashboards, leaderboards, reports — push the work into `query()` and let Google do it. Two honest limits: there are **no SQL joins** (Sheets has no relations — join in Python across sheets), and `query()` runs against one tab.
+```js
+await db.query(
+  "SELECT D, COUNT(A) WHERE C > 100 AND (B CONTAINS 'pro' OR B STARTS WITH 't') " +
+    "GROUP BY D ORDER BY COUNT(A) DESC LIMIT 5",
+);
+```
 
-**`read()` vs `query()`:** `read()` fetches the rows and filters in **Python**, so its operators (`$in`, `$regex`, `$contains`, …) are convenient but it pulls the whole tab first — fine for small/medium sheets. `query()` filters/sorts/aggregates **server-side** and returns only what matched — use it when the sheet is large or the filtering is heavy.
+So for read-heavy analytics — dashboards, leaderboards, reports — push the work into `query()` and let Google do it. Two honest limits: there are **no SQL joins** (Sheets has no relations — join across sheets in your app), and `query()` runs against one tab.
 
-> Server-side filtering on `DATE` columns isn't supported yet — filter dates in Python via `read()`.
+**`read()` vs `query()`:** `read()` fetches the rows and filters in **your process**, so its operators (`$in`, `$regex`, `$contains`, …) are convenient but it pulls the whole tab first — fine for small/medium sheets. `query()` filters/sorts/aggregates **server-side** and returns only what matched — use it when the sheet is large or the filtering is heavy.
 
-## pandas bridge
+> Server-side filtering on `DATE` columns isn't supported yet — filter dates locally via `read()`.
+
+## pandas bridge (Python)
 
 ```python
 await db.from_dataframe(df)            # insert every row in bulk; returns count
@@ -343,7 +442,7 @@ Requires `pip install "gsab[pandas]"`.
 
 > **Experimental.** Google Sheets has no change-stream, so `watch()` **polls and diffs** (~1–2s) — it is not push. See the [use-case envelope](#when-to-use-it) below.
 
-`watch()` turns a sheet into a live source. It's an async generator that polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from **anyone**: this library, another connection, or a person editing in the Google Sheets UI.
+`watch()` turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from **anyone**: this library, another connection, or a person editing in the Google Sheets UI.
 
 ```python
 async for change in db.watch(interval=2.0):
@@ -351,7 +450,14 @@ async for change in db.watch(interval=2.0):
     apply(change)
 ```
 
-`watch(*, interval=2.0, filters=None, key=None, emit_initial=True)` — `interval` is the poll cadence (seconds); `filters` watches a subset (same as `read()`); `key` is the diff key (defaults to the primary key); `emit_initial` yields the current rows once before watching.
+```js
+for await (const change of db.watch({ interval: 2000 })) {
+  // change = { added: [...], updated: [...], removed: [...] }
+  apply(change);
+}
+```
+
+Python: `watch(*, interval=2.0, filters=None, key=None, emit_initial=True)`. JavaScript: `watch({ interval, filters, key, emitInitial, signal })` — intervals are seconds in Python and milliseconds in JS. `key` is the diff key (defaults to the primary key); `emit_initial` / `emitInitial` yields the current rows once before watching.
 
 ## Drive many viewers — one poller, fan out
 
@@ -366,7 +472,18 @@ async def poller():
             q.put_nowait(change)
 ```
 
-A runnable side-by-side demo (the real sheet on the left, a `watch()`-driven table on the right) lives in `examples/realtime-demo/` in the repo — `python server.py`, then edit the sheet and watch the app update.
+```js
+// Node — one watcher, broadcast to all SSE clients.
+async function poller() {
+  for await (const change of db.watch({ interval: 2000 })) {
+    for (const send of subscribers) send(change); // one sender per connected browser
+  }
+}
+```
+
+In a browser, `createCache(db)` and the React `useSheet(db)` hook wrap the same polling idea in a small reactive cache — one poller can feed many components. See [JavaScript / TypeScript client](/docs/javascript).
+
+A runnable side-by-side Python demo (the real sheet on the left, a `watch()`-driven table on the right) lives in `examples/realtime-demo/` in the repo — `python server.py`, then edit the sheet and watch the app update.
 
 ## When to use it
 
@@ -400,7 +517,7 @@ fig.show()                        # interactive window
 fig.write_html("chart.html")      # standalone HTML you can embed anywhere
 ```
 
-See [live examples on the homepage](/#showcase) — interactive Plotly charts whose data round-trips through a real Google Sheet. For a full dashboard UI over a sheet, `gsab cookbook show dashboard` (Streamlit).
+See [chart examples on the homepage](/#showcase) — lightweight SVG renderings of the same sheet-backed data. For Python-side interactive charts, use Plotly as above; for a full dashboard UI over a sheet, `gsab cookbook show dashboard` (Streamlit).
 
 ---
 
@@ -437,6 +554,24 @@ except GSABError as e:
     ...        # anything else GSAB-related
 ```
 
+```js
+import { GSABError, AuthError, ValidationError } from "gsab-js";
+
+try {
+  await db.query("SELECT bogus");
+} catch (e) {
+  if (e instanceof ValidationError) {
+    // bad query / record / argument
+  } else if (e instanceof AuthError) {
+    // not signed in, or the saved session expired
+  } else if (e instanceof GSABError) {
+    // anything else GSAB-related
+  } else {
+    throw e;
+  }
+}
+```
+
 | Exception | Meaning / what to do |
 |---|---|
 | `AuthError` | Not authenticated, or the saved session expired/was revoked → run `gsab auth login`. |
@@ -444,15 +579,19 @@ except GSABError as e:
 | `NotFoundError` | The spreadsheet or tab does not exist. Check the id and tab name. |
 | `PermissionDeniedError` | The account may not access the spreadsheet, or the scope wasn't granted. |
 | `QuotaExceededError` | Rate limit / quota hit. GSAB retries 429/5xx with backoff; try again later. |
-| `ValidationError` | A record, filter, argument or query was rejected (also a `ValueError`). |
+| `ValidationError` | A record, filter, argument or query was rejected (also a `ValueError` in Python). |
 | `DuplicateKeyError` | A write would duplicate a `unique` / `primary_key` value. Use [`upsert()`](/docs/crud) to insert-or-update instead. |
+| `EncryptionError` | An encrypted field is missing its key, or ciphertext cannot be decrypted. Check the Fernet key/configuration. |
+| `PolicyError` | An [`AccessPolicy`](/docs/access-control) blocked the operation (read-only, sheet outside the allowlist, share role too high, or destructive op unconfirmed). |
 | `APIError` | An unexpected Google Sheets API error. |
 
-GSAB automatically retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff before raising.
+GSAB automatically retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff before raising. `EncryptionError` and `PolicyError` are part of the Python `gsab` hierarchy in 0.10.0; `gsab-js` 0.2.x shares the core CRUD/connection error types.
 
 ---
 
 # CLI reference
+
+The `gsab` command covers sign-in, diagnostics, project scaffolding, agent skills, the MCP server and the access-control TUI.
 
 ```bash
 gsab --help          # or: gsab help
@@ -463,6 +602,9 @@ gsab version
 gsab auth login   [--full] [--client-secrets PATH] [--no-browser]
 gsab auth status  [--json]
 gsab auth logout
+
+gsab mcp [--read-only] [--policy FILE]
+gsab tui [--policy FILE]
 
 gsab skill list
 gsab skill install [--project] [--portable] [--path DIR]
@@ -488,6 +630,30 @@ gsab cookbook show charts    # print a ready recipe (or write it with --out)
 - `gsab auth login` — browser sign-in; `--full` requests the broader scope, `-c/--client-secrets` uses your own OAuth client, `--no-browser` prints the URL instead of opening one.
 - `gsab auth status` — shows which credential sources are available (`--json` for machine output).
 - `gsab auth logout` — removes the cached token.
+
+## MCP server
+
+`gsab mcp` starts a Model Context Protocol server over stdio so Claude, Codex, Cursor, Zed and other MCP clients can use your sheets as a database. Install the extra first, then point your client at command `gsab`, args `["mcp"]`:
+
+```bash
+pip install "gsab[mcp]"
+gsab mcp --read-only                 # only read / query tools
+gsab mcp --policy team-policy.json   # allowlist + share-role cap + destructive confirms
+```
+
+The full tools table and client configuration snippets are in [MCP server](/docs/mcp).
+
+## Access-control TUI *(Experimental)*
+
+`gsab tui` opens a terminal cockpit for the same `AccessPolicy` model: edit guardrails, probe whether an operation would be allowed, and watch the live activity feed. Install the extra first:
+
+```bash
+pip install "gsab[tui]"
+gsab tui                             # start from a permissive policy
+gsab tui --policy team-policy.json   # open (and save back to) a profile
+```
+
+The same JSON profile can be passed to `gsab mcp --policy` — one policy across the library, MCP server and TUI. See [Access control](/docs/access-control).
 
 ## Skills for your coding agent
 

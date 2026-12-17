@@ -1,0 +1,360 @@
+[
+  {
+    "slug": "introduction",
+    "title": "Introduction",
+    "description": "What GSAB is and how it treats a Google Sheet like a database.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Using GSAB",
+        "id": "using-gsab"
+      },
+      {
+        "depth": 2,
+        "text": "Quickstart",
+        "id": "quickstart"
+      }
+    ],
+    "excerpt": "Using GSAB GSAB is a Python library and CLI — with a JavaScript/TypeScript companion client — that treats a Google Spreadsheet like a database: a tab is a table, a schema gives it types and validation, and async methods give you CRUD — including upsert with…"
+  },
+  {
+    "slug": "install",
+    "title": "Install",
+    "description": "Install the Python library, optional extras, or the JavaScript client.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Install",
+        "id": "install"
+      },
+      {
+        "depth": 2,
+        "text": "Python",
+        "id": "python"
+      },
+      {
+        "depth": 2,
+        "text": "JavaScript / TypeScript",
+        "id": "javascript--typescript"
+      }
+    ],
+    "excerpt": "Install Python GSAB requires Python 3.9+. JavaScript / TypeScript The companion client requires Node 18+ for authenticated writes; browser reads of public sheets need no auth or API key. That's the whole install. Next, sign in once — see Authentication — or…"
+  },
+  {
+    "slug": "authentication",
+    "title": "Authentication",
+    "description": "Sign in once with the minimal drive.file scope — no Cloud project needed. DIY and service-account modes too.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Authentication",
+        "id": "authentication"
+      }
+    ],
+    "excerpt": "Authentication Easy mode (default). One browser sign-in with the minimal, non-sensitive drive.file scope. GSAB can then create and manage the sheets it owns — no Google Cloud project required from your users. DIY mode. Reach your existing sheets, or bring your…"
+  },
+  {
+    "slug": "schemas",
+    "title": "Schemas",
+    "description": "Declare a tab's typed columns, validation rules, keys and uniqueness.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Defining a schema",
+        "id": "defining-a-schema"
+      },
+      {
+        "depth": 2,
+        "text": "Keys & uniqueness",
+        "id": "keys--uniqueness"
+      },
+      {
+        "depth": 2,
+        "text": "Required vs. optional",
+        "id": "required-vs-optional"
+      }
+    ],
+    "excerpt": "Defining a schema A schema names the tab and declares its fields. FieldType: STRING, INTEGER, FLOAT, BOOLEAN, DATE, DATETIME, JSON. Values are converted and validated on write and coerced back on read (numbers as numbers, dates as date/datetime, etc.). In…"
+  },
+  {
+    "slug": "connecting",
+    "title": "Connecting",
+    "description": "SheetConnection resolves credentials and builds the API client.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Connecting",
+        "id": "connecting"
+      },
+      {
+        "depth": 2,
+        "text": "Use an existing spreadsheet",
+        "id": "use-an-existing-spreadsheet"
+      }
+    ],
+    "excerpt": "Connecting SheetConnection resolves credentials and builds the API client. With no arguments it uses your cached login. A SheetManager (see CRUD) binds this connection to a schema and connects lazily on first use, so calling connect() yourself is optional. Use…"
+  },
+  {
+    "slug": "crud",
+    "title": "CRUD",
+    "description": "Async create, read, update, delete — plus bulk insert and upsert.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "CRUD",
+        "id": "crud"
+      },
+      {
+        "depth": 2,
+        "text": "Upsert — idempotent insert-or-update",
+        "id": "upsert--idempotent-insert-or-update"
+      },
+      {
+        "depth": 2,
+        "text": "Publish a sheet (public link)",
+        "id": "publish-a-sheet-public-link"
+      }
+    ],
+    "excerpt": "CRUD A SheetManager binds a connection to a schema and gives you async create / read / update / delete. Samples are shown in Python and JavaScript (gsab-js) — pick your language once and every block on the site follows. read() returns a list of dicts keyed by…"
+  },
+  {
+    "slug": "querying",
+    "title": "Querying",
+    "description": "Rich read() filters, plus server-side query() in the Google Visualization query language.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Querying",
+        "id": "querying"
+      },
+      {
+        "depth": 2,
+        "text": "How heavy can the filtering get?",
+        "id": "how-heavy-can-the-filtering-get"
+      },
+      {
+        "depth": 2,
+        "text": "pandas bridge (Python)",
+        "id": "pandas-bridge-python"
+      }
+    ],
+    "excerpt": "Querying read() filters support these operators: $eq $ne $gt $gte $lt $lte $in $nin $contains $regex. For server-side power — filtering, sorting and aggregation that run on Google's side, not in Python — use query() with the Google Visualization query…"
+  },
+  {
+    "slug": "realtime",
+    "title": "Realtime",
+    "description": "Reactive watch() — your sheet, live. Experimental polling, not push.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Realtime — watch()",
+        "id": "realtime--watch"
+      },
+      {
+        "depth": 2,
+        "text": "Drive many viewers — one poller, fan out",
+        "id": "drive-many-viewers--one-poller-fan-out"
+      },
+      {
+        "depth": 2,
+        "text": "When to use it",
+        "id": "when-to-use-it"
+      }
+    ],
+    "excerpt": "Realtime — watch() Experimental. Google Sheets has no change-stream, so watch() polls and diffs (~1–2s) — it is not push. See the use-case envelope below. watch() turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields…"
+  },
+  {
+    "slug": "charts",
+    "title": "Charts",
+    "description": "Embed native Google charts in the sheet, or plot with matplotlib/Plotly via to_dataframe().",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Charts",
+        "id": "charts"
+      }
+    ],
+    "excerpt": "Charts chart() embeds a native Google chart in the spreadsheet — no extra dependencies. For Python-side plots, hand todataframe() to matplotlib or Plotly. kind: COLUMN, BAR, LINE, AREA, SCATTER, COMBO, STEPPEDAREA, PIE. y may be a single field or a list.…"
+  },
+  {
+    "slug": "encryption",
+    "title": "Field encryption",
+    "description": "Seal sensitive fields with Fernet before they reach the sheet.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Field encryption",
+        "id": "field-encryption"
+      }
+    ],
+    "excerpt": "Field encryption Fields flagged encrypted=True are sealed with Fernet before they reach the sheet and decrypted on read. Pass an encryption_key to the manager. Without a key, encrypted fields are written as-is — so keep the key out of source control and stable…"
+  },
+  {
+    "slug": "errors",
+    "title": "Errors & exceptions",
+    "description": "One exception hierarchy with clear, actionable messages for people and LLM agents.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Errors & exceptions",
+        "id": "errors--exceptions"
+      }
+    ],
+    "excerpt": "Errors & exceptions Every GSAB exception subclasses GSABError, so you can catch one type and read a plain-language, actionable message. Exception | Meaning / what to do AuthError | Not authenticated, or the saved session expired/was revoked → run gsab auth…"
+  },
+  {
+    "slug": "cli",
+    "title": "CLI reference",
+    "description": "The gsab command — auth, MCP, TUI, scaffolding and utilities from your shell.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "CLI reference",
+        "id": "cli-reference"
+      },
+      {
+        "depth": 2,
+        "text": "Get productive fast",
+        "id": "get-productive-fast"
+      },
+      {
+        "depth": 2,
+        "text": "MCP server",
+        "id": "mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "Access-control TUI (Experimental)",
+        "id": "access-control-tui-experimental"
+      },
+      {
+        "depth": 2,
+        "text": "Skills for your coding agent",
+        "id": "skills-for-your-coding-agent"
+      }
+    ],
+    "excerpt": "CLI reference The gsab command covers sign-in, diagnostics, project scaffolding, agent skills, the MCP server and the access-control TUI. Get productive fast gsab init won't overwrite existing files. gsab doctor --live cleans up the throwaway sheet it makes.…"
+  },
+  {
+    "slug": "mcp",
+    "title": "MCP server",
+    "description": "Use your Google Sheet as a database from any MCP client — Claude, Codex, Cursor, Zed and more.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "MCP server",
+        "id": "mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "Configure your client",
+        "id": "configure-your-client"
+      },
+      {
+        "depth": 2,
+        "text": "Tools",
+        "id": "tools"
+      },
+      {
+        "depth": 2,
+        "text": "Access control",
+        "id": "access-control"
+      }
+    ],
+    "excerpt": "MCP server gsab mcp runs a Model Context Protocol server so any MCP client can use a Google Sheet as a database directly, with your existing GSAB sign-in. MCP is an open standard — GSAB works the same with Claude (Desktop/Code), Codex, Cursor, Zed, Cline,…"
+  },
+  {
+    "slug": "access-control",
+    "title": "Access control",
+    "description": "AccessPolicy — guardrails for what the library, the MCP server, the TUI, or an AI agent may do.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Access control",
+        "id": "access-control"
+      },
+      {
+        "depth": 2,
+        "text": "What it controls",
+        "id": "what-it-controls"
+      },
+      {
+        "depth": 2,
+        "text": "Share it as a profile",
+        "id": "share-it-as-a-profile"
+      },
+      {
+        "depth": 2,
+        "text": "In the MCP server",
+        "id": "in-the-mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "In the TUI (Experimental)",
+        "id": "in-the-tui-experimental"
+      }
+    ],
+    "excerpt": "Access control An AccessPolicy is a small set of guardrails you construct in Python and pass where you use GSAB — to a SheetManager, or to the MCP server. Save it as a small JSON profile to share the same config across the library, the MCP server and the TUI.…"
+  },
+  {
+    "slug": "servers",
+    "title": "Servers & CI",
+    "description": "Use a service account for headless environments.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Servers & CI",
+        "id": "servers--ci"
+      }
+    ],
+    "excerpt": "Servers & CI For headless environments, use a service account. Create one in Google Cloud, download its key, and share the target spreadsheet with the service account's email so it can edit. GOOGLEAPPLICATIONCREDENTIALS is also honoured, so GSAB works out of…"
+  },
+  {
+    "slug": "javascript",
+    "title": "JavaScript / TypeScript client",
+    "description": "gsab-js on npm — no-auth browser reads, Node CRUD, a reactive cache, and a React hook.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "JavaScript / TypeScript client",
+        "id": "javascript--typescript-client"
+      },
+      {
+        "depth": 2,
+        "text": "Read a public sheet — no auth, no API key",
+        "id": "read-a-public-sheet--no-auth-no-api-key"
+      },
+      {
+        "depth": 2,
+        "text": "Reactive cache",
+        "id": "reactive-cache"
+      },
+      {
+        "depth": 2,
+        "text": "React",
+        "id": "react"
+      },
+      {
+        "depth": 2,
+        "text": "Writes (Node)",
+        "id": "writes-node"
+      },
+      {
+        "depth": 2,
+        "text": "Deploying (Vercel / serverless / CI)",
+        "id": "deploying-vercel--serverless--ci"
+      },
+      {
+        "depth": 2,
+        "text": "Browser sign-in",
+        "id": "browser-sign-in"
+      },
+      {
+        "depth": 2,
+        "text": "Links",
+        "id": "links"
+      }
+    ],
+    "excerpt": "JavaScript / TypeScript client gsab-js brings GSAB to the JS ecosystem — same ideas as the Python library (schemas, validation, CRUD, server-side queries, realtime-style watch), shipped as one small package that runs in the browser and Node. TypeScript types…"
+  }
+]
