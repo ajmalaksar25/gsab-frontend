@@ -5,9 +5,9 @@
 > server-side queries, an MCP server and an access-control TUI. Sign in once with
 > `gsab auth login` — no Google Cloud project required.
 
-Python 0.10.0: `pip install gsab` (extras: `pip install "gsab[mcp]"`,
+Python 0.11.0: `pip install gsab` (extras: `pip install "gsab[mcp]"`,
 `pip install "gsab[tui]"`, `pip install "gsab[pandas]"`). Python 3.9+.
-JavaScript/TypeScript 0.2.0: `npm install gsab-js` — browser reads/queries on
+JavaScript/TypeScript 0.3.0: `npm install gsab-js` — browser reads/queries on
 public sheets, authenticated CRUD in Node, React bindings.
 
 ## Docs
