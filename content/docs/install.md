@@ -1,16 +1,28 @@
 ---
 title: Install
 order: 1
-summary: Install GSAB from PyPI. Python 3.9+.
+summary: Install the Python library, optional extras, or the JavaScript client.
 ---
 
 # Install
 
+## Python
+
 GSAB requires Python 3.9+.
 
 ```bash
-pip install gsab              # core
+pip install gsab              # core library + CLI
 pip install "gsab[pandas]"    # + DataFrame support (to_dataframe / from_dataframe)
+pip install "gsab[mcp]"       # + the MCP server (gsab mcp)
+pip install "gsab[tui]"       # + the access-control TUI (gsab tui)
 ```
 
-That's the whole install. Next, sign in once — see [Authentication](/docs/authentication).
+## JavaScript / TypeScript
+
+The companion client requires Node 18+ for authenticated writes; browser reads of public sheets need no auth or API key.
+
+```bash
+npm install gsab-js
+```
+
+That's the whole install. Next, sign in once — see [Authentication](/docs/authentication) — or try a public sheet in the [live playground](/demo).

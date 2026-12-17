@@ -14,13 +14,15 @@ that runs in the **browser and Node**. TypeScript types included.
 npm install gsab-js
 ```
 
-> **Work in progress — the core is here, the rest is coming.** gsab-js (`0.2.x`) focuses on
-> the main functionality first: no-auth reads and queries, `watch()`, Node CRUD, the reactive
-> cache, React bindings and serverless deploy auth — enough to build and ship a real app
-> (like [the live demo](/demo), which runs entirely on it). Python-parity features are on the
-> way next: field **encryption**, **charts**, **access policies** and the **MCP server**.
-> `watch()`, `createCache()` and `useSheet()` are Experimental — the API may change.
-> You're not building blind meanwhile: there's a bundled
+> **Core & Edge ready.** `gsab-js` delivers no-auth browser reads and queries, `watch()`,
+> the reactive cache, React hooks (`useSheet` + `useQuery`), Node & Edge CRUD, zero-dependency
+> Web Crypto auth (`serviceAccountAuth` + `refreshTokenAuth` + `gisAuth`), end-to-end
+> TypeScript inference (`defineSchema` + Standard Schema v1), `AccessPolicy`, `bulkUpsert`,
+> multi-tab (`addTab` / `ensureTab`), and the injection-safe `select()` query builder.
+> Field-level **encryption** and native **charts** remain Python-only for now (declaring
+> `encrypted: true` in `gsab-js` throws `ValidationError` rather than writing plaintext).
+> `watch()`, `createCache()`, `useSheet()` and `useQuery()` are Experimental — the API may change.
+> There's also a bundled
 > [agent skill](https://github.com/ajmalaksar25/gsab-js#teach-your-coding-agent) for your
 > coding agent, and this page has a [raw-markdown twin](/docs/javascript.md) and lives in
 > [llms.txt](/llms.txt) for easy reference.
@@ -137,10 +139,26 @@ myaccount.google.com → Security → Third-party access. This is exactly how
 [the live demo](/demo) runs: public no-auth reads in the visitor's browser, and
 `refreshTokenAuth()` writes inside Next.js route handlers.
 
-## Browser sign-in
+## Edge runtimes & browser sign-in
 
-Direct in-browser Google sign-in (Google Identity Services) is **Planned** — today the
-browser tier is read-only on public sheets, and writes go through your server as above.
+`gsab-js/auth` ships zero-dependency Web-standard credentials (`fetch` + `crypto.subtle`) that run on **Cloudflare Workers, Vercel Edge, Deno Deploy, Bun, browsers, and Node** without pulling Google's Node auth packages:
+
+```js
+import { connect } from "gsab-js";
+import { serviceAccountAuth, gisAuth } from "gsab-js/auth";
+
+// Edge / serverless service account (Web Crypto RS256 JWT — zero Node deps):
+const serverDb = connect({
+  spreadsheetId,
+  auth: serviceAccountAuth(), // reads GSAB_SERVICE_ACCOUNT_JSON or { key }
+}).sheet(schema);
+
+// Browser writes via Google Identity Services (GIS):
+const browserDb = connect({
+  spreadsheetId,
+  auth: gisAuth({ clientId: "<YOUR_CLIENT_ID>" }),
+}).sheet(schema);
+```
 
 ## Links
 

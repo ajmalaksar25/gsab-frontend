@@ -2,7 +2,11 @@ import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import TeamDirectory from "../../components/TeamDirectory";
 import CodeTabs from "../../components/CodeTabs";
+import CopyButton from "../../components/CopyButton";
+import CopyCodeButtons from "../../components/CopyCodeButtons";
+import SheetPlayground from "../../components/SheetPlayground";
 import { DEMO_SHEET_URL } from "../../lib/demo-shared";
+import { GITHUB_JS, JS_VERSION, NPM_JS, PYPI, SITE_URL } from "../../lib/links";
 
 const jsCode = `<span class="tok-com">// in your browser — no auth, it's a public sheet</span>
 <span class="tok-key">import</span> { connect } <span class="tok-key">from</span> <span class="tok-str">"gsab-js"</span>;
@@ -33,18 +37,32 @@ schema = <span class="tok-fn">Schema</span>(<span class="tok-str">"team"</span>,
 
 asyncio.<span class="tok-fn">run</span>(main())`;
 
+const description =
+  "A user-management table backed by a real, public Google Sheet — browser reads with gsab-js, writes through the Sheets API, plus a live public-sheet query playground.";
+
 export const metadata = {
-  title: "Live demo — GSAB",
-  description:
-    "A user-management table backed by a real, public Google Sheet — reads happen in your browser with gsab-js, writes go through the Sheets API. Edit it and watch it sync.",
+  title: "Live demo",
+  description,
+  alternates: { canonical: "/demo" },
+  openGraph: {
+    title: "Live demo — GSAB",
+    description,
+    url: `${SITE_URL}/demo`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Live demo — GSAB",
+    description,
+  },
 };
 
 export default function Demo() {
   return (
     <>
       <SiteHeader />
-      <main className="docs">
-        <div className="wrap" style={{ maxWidth: 880 }}>
+      <main className="docs demo-page" id="main-content">
+        <div className="wrap demo-page__wrap">
           <header className="docs__hero">
             <span className="eyebrow">Live demo · Experimental</span>
             <h1 className="display">A team directory, running on a spreadsheet</h1>
@@ -53,48 +71,62 @@ export default function Demo() {
               <a href={DEMO_SHEET_URL} target="_blank" rel="noreferrer">
                 public Google Sheet
               </a>
-              . Your browser reads it directly with the <code>gsab</code> JS client — no auth, no
+              . Your browser reads it directly with the <code>gsab-js</code> client — no auth, no
               API key — and polls for changes, so edits made by anyone (including directly in the
               sheet) show up here within a few seconds. Writes go through this site's server using
               the same library in Node. It's a shared toy: capped at 30 rows, rate-limited, and
-              reset periodically.
+              can be reset by any visitor.
             </p>
           </header>
 
           <TeamDirectory />
 
+          <SheetPlayground />
+
           <section className="doc-sec">
             <h2>What this page actually runs</h2>
-            <CodeTabs
-              chrome
-              tabs={[
-                { label: "JavaScript", file: "TeamDirectory.jsx" },
-                { label: "Python", file: "team_directory.py" },
-              ]}
-              panels={[
-                <pre key="js">
-                  <code dangerouslySetInnerHTML={{ __html: jsCode }} />
-                </pre>,
-                <pre key="py">
-                  <code dangerouslySetInnerHTML={{ __html: pyCode }} />
-                </pre>,
-              ]}
-            />
+            <CopyCodeButtons>
+              <CodeTabs
+                chrome
+                tabs={[
+                  { label: "JavaScript", file: "TeamDirectory.jsx" },
+                  { label: "Python", file: "team_directory.py" },
+                ]}
+                panels={[
+                  <pre key="js">
+                    <code dangerouslySetInnerHTML={{ __html: jsCode }} />
+                  </pre>,
+                  <pre key="py">
+                    <code dangerouslySetInnerHTML={{ __html: pyCode }} />
+                  </pre>,
+                ]}
+              />
+            </CopyCodeButtons>
             <p>
               Try it yourself: <code>npm install gsab-js</code> —{" "}
-              <a href="https://www.npmjs.com/package/gsab-js" target="_blank" rel="noreferrer">
+              <a href={NPM_JS} target="_blank" rel="noreferrer">
                 npm
               </a>{" "}
               ·{" "}
-              <a href="https://github.com/ajmalaksar25/gsab-js" target="_blank" rel="noreferrer">
+              <a href={GITHUB_JS} target="_blank" rel="noreferrer">
                 GitHub
               </a>
-              . Early (0.2.x) and moving fast. The Python library it mirrors is{" "}
-              <a href="https://pypi.org/project/gsab/" target="_blank" rel="noreferrer">
+              . Early ({JS_VERSION}) and moving fast. The Python library it mirrors is{" "}
+              <a href={PYPI} target="_blank" rel="noreferrer">
                 on PyPI
               </a>
               .
             </p>
+          </section>
+
+          <section className="doc-sec mcp-snippet">
+            <span className="eyebrow">Agent setup</span>
+            <h2>Use the same sheet from your AI agent</h2>
+            <p>
+              Install the MCP extra, sign in once, then point any MCP client at command{" "}
+              <code>gsab</code> with args <code>["mcp"]</code>.
+            </p>
+            <CopyButton text='pip install "gsab[mcp]" && gsab mcp' />
           </section>
         </div>
       </main>

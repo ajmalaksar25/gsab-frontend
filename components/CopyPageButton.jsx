@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const SITE = "https://gsab.ajmalaksar.com";
+import { SITE_URL } from "../lib/links";
 
 /** Split button: copy this page's Markdown, or open it in an LLM / as raw .md.
  *  Mirrors the familiar "Copy page" control on modern docs sites. */
@@ -11,7 +11,7 @@ export default function CopyPageButton({ slug, title, markdown }) {
   const [copied, setCopied] = useState(false);
   const ref = useRef(null);
 
-  const mdUrl = `${SITE}/docs/${slug}.md`;
+  const mdUrl = `${SITE_URL}/docs/${slug}.md`;
   const prompt = `Read ${mdUrl} — the GSAB "${title}" documentation — and help me use it.`;
 
   useEffect(() => {

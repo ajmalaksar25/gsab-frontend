@@ -1,0 +1,386 @@
+[
+  {
+    "slug": "introduction",
+    "title": "Introduction",
+    "description": "What GSAB is and how it treats a Google Sheet like a database.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Using GSAB",
+        "id": "using-gsab"
+      },
+      {
+        "depth": 2,
+        "text": "Quickstart",
+        "id": "quickstart"
+      }
+    ],
+    "excerpt": "Using GSAB GSAB is a Python library and CLI — with a JavaScript/TypeScript companion client — that treats a Google Spreadsheet like a database: a tab is a table, a schema gives it types and validation, and async methods give you CRUD — including upsert with…",
+    "searchable": "Using GSAB GSAB is a Python library and CLI — with a JavaScript/TypeScript companion client — that treats a Google Spreadsheet like a database: a tab is a table, a schema gives it types and validation, and async methods give you CRUD — including upsert with enforced primary keys. It also offers server-side queries (the Google Visualization query language), field encryption in Python, a pandas bridge, native in-sheet charts, an MCP server, and an access-control TUI. Sign in once with gsab auth login — no Google Cloud project required. Samples are shown in Python and JavaScript (gsab-js); pick your language once and every paired block on the site follows. Quickstart import asyncio from gsab import SheetConnection, SheetManager, Schema, Field, FieldType schema = Schema(\"users\", [ Field(\"id\", FieldType.INTEGER, primary key=True), Field(\"name\", FieldType.STRING, required=True, max length=80), Field(\"plan\", FieldType.STRING, default=\"free\"), Field(\"price\", FieldType.FLOAT), ]) async def main(): db = SheetManager(SheetConnection(), schema) await db.create sheet(\"My App DB\") creates the spreadsheet await db.insert({\"id\": 1, \"name\": \"Ada\", \"plan\": \"pro\", \"price\": 9.5}) await db.upsert({\"id\": 1, \"plan\": \"free\"}) idempotent insert-or-update rows = await db.read({\"plan\": \"free\"}) Python-side filter hits = await db.query(\"SELECT A, D WHERE D 5\") server-side query (D = price) print(rows, hits) asyncio.run(main()) import { connect } from \"gsab-js\"; import { loopbackAuth } from \"gsab-js/node\"; const schema = { name: \"users\", fields: { id: { type: \"integer\", primaryKey: true }, name: { type: \"string\", required: true, maxLength: 80 }, plan: { type: \"string\", default: \"free\" }, price: { type: \"float\" }, }, }; const db = connect({ auth: await loopbackAuth() }).sheet(schema); await db.createSheet(\"My App DB\"); // creates the spreadsheet await db.insert({ id: 1, name: \"Ada\", plan: \"pro\", price: 9.5 }); await db.upsert({ id: 1, plan: \"free\" }); // idempotent insert-or-update const rows = await db.read({ plan: \"free\" }); // client-side filter const hits = await db.query(\"SELECT A, D WHERE D 5\"); // server-side query console.log(rows, hits); Start with Install and Authentication, then define a Schema and read/write your sheet."
+  },
+  {
+    "slug": "install",
+    "title": "Install",
+    "description": "Install the Python library, optional extras, or the JavaScript client.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Install",
+        "id": "install"
+      },
+      {
+        "depth": 2,
+        "text": "Python",
+        "id": "python"
+      },
+      {
+        "depth": 2,
+        "text": "JavaScript / TypeScript",
+        "id": "javascript--typescript"
+      }
+    ],
+    "excerpt": "Install Python GSAB requires Python 3.9+. JavaScript / TypeScript The companion client requires Node 18+ for authenticated writes; browser reads of public sheets need no auth or API key. That's the whole install. Next, sign in once — see Authentication — or…",
+    "searchable": "Install Python GSAB requires Python 3.9+. pip install gsab core library + CLI pip install \"gsab[pandas]\" + DataFrame support (to dataframe / from dataframe) pip install \"gsab[mcp]\" + the MCP server (gsab mcp) pip install \"gsab[tui]\" + the access-control TUI (gsab tui) JavaScript / TypeScript The companion client requires Node 18+ for authenticated writes; browser reads of public sheets need no auth or API key. npm install gsab-js That's the whole install. Next, sign in once — see Authentication — or try a public sheet in the live playground."
+  },
+  {
+    "slug": "authentication",
+    "title": "Authentication",
+    "description": "Sign in once with the minimal drive.file scope — no Cloud project needed. DIY and service-account modes too.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Authentication",
+        "id": "authentication"
+      }
+    ],
+    "excerpt": "Authentication Easy mode (default). One browser sign-in with the minimal, non-sensitive drive.file scope. GSAB can then create and manage the sheets it owns — no Google Cloud project required from your users. DIY mode. Reach your existing sheets, or bring your…",
+    "searchable": "Authentication Easy mode (default). One browser sign-in with the minimal, non-sensitive drive.file scope. GSAB can then create and manage the sheets it owns — no Google Cloud project required from your users. gsab auth login DIY mode. Reach your existing sheets, or bring your own OAuth client. gsab auth login --full access ALL your sheets (broader scope) gsab auth login -c client secret.json use your own OAuth client Check or clear the cached token: gsab auth status which credential sources are available gsab auth logout remove the cached token Non-interactive. The resolver auto-detects, in order: a cached login token → gcloud ADC → a service account. Point at a service account with an environment variable: export GSAB SERVICE ACCOUNT=/path/to/service-account.json (GOOGLE APPLICATION CREDENTIALS is also honoured) In code, credentials resolve automatically — or do it yourself: from gsab import resolve credentials creds = resolve credentials() cached token / ADC / service account Tokens are stored in your OS keychain (keyring), with a 0600-file fallback. macOS: stop the Keychain password prompt. If every gsab command re-asks for your Keychain password, that's macOS prompting because the CLI binary isn't in the keychain item's ACL. Either click \"Always Allow\" when prompted, or skip the keychain entirely and use the token file: export GSAB NO KEYRING=1 store the token in a 0600 file instead of the Keychain Staying up to date. The CLI prints a one-line notice (to stderr) when a newer gsab is on PyPI — checked at most once a day, cached, and never blocking. Silence it with GSAB NO UPDATE CHECK=1 ."
+  },
+  {
+    "slug": "schemas",
+    "title": "Schemas",
+    "description": "Declare a tab's typed columns, validation rules, keys and uniqueness.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Defining a schema",
+        "id": "defining-a-schema"
+      },
+      {
+        "depth": 2,
+        "text": "Keys & uniqueness",
+        "id": "keys--uniqueness"
+      },
+      {
+        "depth": 2,
+        "text": "Required vs. optional",
+        "id": "required-vs-optional"
+      },
+      {
+        "depth": 2,
+        "text": "Typed models & Standard Schema",
+        "id": "typed-models--standard-schema"
+      }
+    ],
+    "excerpt": "Defining a schema A schema names the tab and declares its fields. FieldType: STRING, INTEGER, FLOAT, BOOLEAN, DATE, DATETIME, JSON. Values are converted and validated on write and coerced back on read (numbers as numbers, dates as date/datetime, etc.). In…",
+    "searchable": "Defining a schema A schema names the tab and declares its fields. from gsab import Schema, Field, FieldType schema = Schema(\"users\", [ Field(\"id\", FieldType.INTEGER, primary key=True), Field(\"name\", FieldType.STRING, required=True, max length=80), Field(\"email\", FieldType.STRING, pattern=r\"[^@]+@[^@]+\\.[^@]+\"), Field(\"age\", FieldType.INTEGER, min value=0, max value=150), Field(\"plan\", FieldType.STRING, default=\"free\"), Field(\"secret\", FieldType.STRING, encrypted=True), ]) const schema = { name: \"users\", fields: { id: { type: \"integer\", primaryKey: true }, name: { type: \"string\", required: true, maxLength: 80 }, email: { type: \"string\", pattern: \"[^@]+@[^@]+\\\\.[^@]+\" }, age: { type: \"integer\", minValue: 0, maxValue: 150 }, plan: { type: \"string\", default: \"free\" }, // Field-level encryption is Python-only in gsab-js 0.2.x. }, }; FieldType: STRING , INTEGER , FLOAT , BOOLEAN , DATE , DATETIME , JSON . Values are converted and validated on write and coerced back on read (numbers as numbers, dates as date / datetime , etc.). In JavaScript the same types are lowercase strings ( \"string\" , \"integer\" , …). A JSON field stores a dict or list and round-trips it as a structured object — it's serialized to JSON on write and parsed back on read: schema = Schema(\"events\", [ Field(\"id\", FieldType.INTEGER, primary key=True), Field(\"meta\", FieldType.JSON), ]) await db.insert({\"id\": 1, \"meta\": {\"tags\": [\"a\", \"b\"], \"count\": 3}}) (await db.read({\"id\": 1}))[0][\"meta\"] - {\"tags\": [\"a\", \"b\"], \"count\": 3} (a dict) const eventsSchema = { name: \"events\", fields: { id: { type: \"integer\", primaryKey: true }, meta: { type: \"json\" }, }, }; await db.insert({ id: 1, meta: { tags: [\"a\", \"b\"], count: 3 } }); (await db.read({ id: 1 }))[0].meta; // - { tags: [\"a\", \"b\"], count: 3 } Field options: required , unique , primary key ( primaryKey in JS), default , min length / max length ( minLength / maxLength ), pattern , min value / max value ( minValue / maxValue ), encrypted (Python), and custom validation rules in Python. Validation runs on every write. Keys & uniqueness - primary key=True / primaryKey: true marks a field as the table's key. It implies required + unique , and is the default key upsert() matches on. A schema may have at most one. - unique=True / unique: true is enforced: inserting a value that already exists (or repeats within a bulk insert) raises DuplicateKeyError . The check is a read-check-write — see the concurrency note in CRUD. Required vs. optional A field is required by default. Giving a field a default makes it optional — if you omit it on insert, the default is written. So Field(\"plan\", FieldType.STRING, default=\"free\") never needs to be supplied. Typed models & Standard Schema Skip defining models twice. In Python, build a Schema directly from a standard-library @dataclass or a Pydantic v2 BaseModel (no mandatory pydantic dependency). In TypeScript, use defineSchema() for end-to-end row inference — or plug any Standard Schema v1 validator (Zod, Valibot, ArkType) straight into .sheet() . from dataclasses import dataclass from gsab import Schema @dataclass class User: id: int name: str plan: str = \"free\" schema = Schema.from dataclass(User, primary key=\"id\") Or from a Pydantic v2 BaseModel (preserves min/max, pattern, defaults): schema = Schema.from pydantic(UserModel, primary key=\"id\") import { connect, defineSchema } from \"gsab-js\"; const usersSchema = defineSchema({ name: \"users\", fields: { id: { type: \"integer\", primaryKey: true }, name: { type: \"string\", required: true }, plan: { type: \"string\", default: \"free\" }, }, }); // End-to-end TypeScript inference — read(), insert(), watch(), useSheet() are all typed: const db = connect(url).sheet(usersSchema); // Or add a Standard Schema v1 validator (Zod / Valibot / ArkType): // const validated = connect(url).sheet(usersSchema, { validate: zodUserSchema });"
+  },
+  {
+    "slug": "connecting",
+    "title": "Connecting",
+    "description": "SheetConnection resolves credentials and builds the API client.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Connecting",
+        "id": "connecting"
+      },
+      {
+        "depth": 2,
+        "text": "Use an existing spreadsheet",
+        "id": "use-an-existing-spreadsheet"
+      }
+    ],
+    "excerpt": "Connecting SheetConnection resolves credentials and builds the API client. With no arguments it uses your cached login. A SheetManager (see CRUD) binds this connection to a schema and connects lazily on first use, so calling connect() yourself is optional. Use…",
+    "searchable": "Connecting SheetConnection resolves credentials and builds the API client. With no arguments it uses your cached login. from gsab import SheetConnection conn = SheetConnection() easy mode (cached login) await conn.connect() servers / CI: conn = SheetConnection(service account file=\"service-account.json\") import { connect } from \"gsab-js\"; import { loopbackAuth, refreshTokenAuth } from \"gsab-js/node\"; const conn = connect({ auth: await loopbackAuth() }); // easy mode (cached/browser login) // servers / CI (GSAB CREDENTIALS in the environment): const serverConn = connect({ auth: refreshTokenAuth() }); A SheetManager (see CRUD) binds this connection to a schema and connects lazily on first use, so calling connect() yourself is optional. Use an existing spreadsheet Easy mode ( drive.file ) covers sheets GSAB created. To work with a spreadsheet you already have, set its id directly — and use DIY auth ( gsab auth login --full , or your own OAuth client with -c ) so the broader scope can reach it. See Authentication. db = SheetManager(SheetConnection(), schema) db.sheet id = \"1AbC...your-spreadsheet-id\" the tab must match schema.name rows = await db.read() const db = connect({ spreadsheetId: \"1AbC...your-spreadsheet-id\", auth: await loopbackAuth(), // sign in with the broader scope first }).sheet(schema); // schema.name selects the tab const rows = await db.read(); For a public sheet, the JavaScript client can skip auth entirely: connect(urlOrId).sheet().read() runs directly in a browser."
+  },
+  {
+    "slug": "crud",
+    "title": "CRUD",
+    "description": "Async create, read, update, delete — plus bulk insert and upsert.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "CRUD",
+        "id": "crud"
+      },
+      {
+        "depth": 2,
+        "text": "Upsert — idempotent insert-or-update",
+        "id": "upsert--idempotent-insert-or-update"
+      },
+      {
+        "depth": 2,
+        "text": "Lookups, multi-tab & batch upsert",
+        "id": "lookups-multi-tab--batch-upsert"
+      },
+      {
+        "depth": 2,
+        "text": "Publish a sheet (public link)",
+        "id": "publish-a-sheet-public-link"
+      }
+    ],
+    "excerpt": "CRUD A SheetManager binds a connection to a schema and gives you async create / read / update / delete. Samples are shown in Python and JavaScript (gsab-js) — pick your language once and every block on the site follows. read() returns a list of dicts keyed by…",
+    "searchable": "CRUD A SheetManager binds a connection to a schema and gives you async create / read / update / delete. Samples are shown in Python and JavaScript (gsab-js) — pick your language once and every block on the site follows. from gsab import SheetManager db = SheetManager(conn, schema) sheet id = await db.create sheet(\"My App DB\") creates the spreadsheet, returns its id await db.insert({\"id\": 101, \"name\": \"Ada\", \"email\": \"ada@calc.org\"}) await db.bulk insert([{...}, {...}]) many rows in one append; returns count read everything, or filter: rows = await db.read() rows = await db.read({\"plan\": \"pro\"}) equality rows = await db.read({\"name\": {\"$regex\": \"Ada\"}}) operator await db.update({\"id\": 101}, {\"plan\": \"team\"}) returns rows changed await db.delete({\"plan\": \"free\"}) returns rows deleted await db.rename sheet(\"New title\") await db.delete sheet() remove the whole spreadsheet import { connect } from \"gsab-js\"; import { loopbackAuth } from \"gsab-js/node\"; const db = connect({ auth: await loopbackAuth() }).sheet(schema); const sheetId = await db.createSheet(\"My App DB\"); // creates the spreadsheet, returns its id await db.insert({ id: 101, name: \"Ada\", email: \"ada@calc.org\" }); await db.bulkInsert([{ / … / }, { / … / }]); // many rows in one append; returns count // read everything, or filter: let rows = await db.read(); rows = await db.read({ plan: \"pro\" }); // equality rows = await db.read({ name: { $regex: \"Ada\" } }); // operator await db.update({ id: 101 }, { plan: \"team\" }); // returns rows changed await db.delete({ plan: \"free\" }); // returns rows deleted read() returns a list of dicts keyed by field name, with values in their schema types (no internal bookkeeping fields leak out). update() and delete() return how many rows matched; delete() uses each row's true sheet index, so duplicate rows are handled correctly. update() writes only the cells you changed (not the whole row), so a concurrent edit to a different field of the same row isn't clobbered. Upsert — idempotent insert-or-update If your schema has a primary key, upsert() inserts a row, or updates the existing one with the same key. Fields you omit keep their current value. It's the idempotent write you want for syncing or \"create if missing\" flows. schema = Schema(\"users\", [ Field(\"id\", FieldType.INTEGER, primary key=True), the key upsert matches on Field(\"name\", FieldType.STRING), Field(\"plan\", FieldType.STRING, default=\"free\"), ]) db = SheetManager(conn, schema) await db.insert({\"id\": 1, \"name\": \"Ada\", \"plan\": \"pro\"}) await db.upsert({\"id\": 1, \"plan\": \"free\"}) - \"updated\" (name \"Ada\" is kept) await db.upsert({\"id\": 2, \"name\": \"Lin\"}) - \"inserted\" Batch — one append + one batched update; last entry wins per key: await db.bulk upsert([{\"id\": 1, \"plan\": \"pro\"}, {\"id\": 3, \"name\": \"Eve\"}]) - {\"inserted\": 1, \"updated\": 1} const schema = { name: \"users\", fields: { id: { type: \"integer\", primaryKey: true }, // the key upsert matches on name: { type: \"string\" }, plan: { type: \"string\", default: \"free\" }, }, }; const db = connect({ auth }).sheet(schema); await db.insert({ id: 1, name: \"Ada\", plan: \"pro\" }); await db.upsert({ id: 1, plan: \"free\" }); // - \"updated\" (name \"Ada\" is kept) await db.upsert({ id: 2, name: \"Lin\" }); // - \"inserted\" // match on another column instead of the primary key: await db.upsert({ email: \"ada@calc.org\", plan: \"pro\" }, { key: \"email\" }); upsert() returns \"inserted\" or \"updated\" ; bulk upsert() returns {\"inserted\": n, \"updated\": m} . Both default to the schema's primary key — pass key=\"field\" to match on another column instead. A primary key / unique field is enforced : a plain insert() of a key that already exists raises DuplicateKeyError . Use upsert() when you want insert-or-update instead. Heads-up — no conditional write & row-index shifting. Enforcement and upsert are a read-check-write : GSAB reads the tab, then writes. Google Sheets has no atomic conditional write, so two clients upserting the same new key at the same moment can both insert. Because update() / upsert() write only the cells you changed, concurrent edits to different fields of the same row don't clobber each other — only a true same-cell edit is last-write-wins — provided no rows above were inserted or deleted in between . A concurrent delete() or row insertion above shifts physical row indices, so serialize structural mutations on the same tab. Lookups, multi-tab & batch upsert Both Python and JS support single-record lookups, counts, multi-tab tables in one spreadsheet, and batched upserts: Lookups & counts ada = await db.get(101) by primary key first = await db.find one({\"plan\": \"pro\"}) total = await db.count({\"plan\": \"pro\"}) Multi-tab inside an existing spreadsheet orders = SheetManager(conn, orders schema, sheet id=sheet id) await orders.ensure tab() adds the tab + headers if missing csv = await orders.get csv url() includes &gid=<tab id // Lookups & counts const ada = await db.get(101); // by primary key const first = await db.findOne({ plan: \"pro\" }); const total = await db.count({ plan: \"pro\" }); // Batched upsert (1 read + chunked append + chunked per-cell batchUpdate) await db.bulkUpsert([{ id: 1, plan: \"pro\" }, { id: 3, name: \"Eve\" }]); // Multi-tab inside an existing spreadsheet const orders = connect({ spreadsheetId: sheetId, auth }).sheet(ordersSchema); await orders.ensureTab(); // adds the tab + headers if missing Publish a sheet (public link) Turn a sheet you created into a read-only public link with one call — handy for sharing data, embedding, or pointing a dashboard at it. This stays on the default drive.file scope because GSAB owns the sheets it creates. url = await db.share() anyone with the link can view; returns the URL db.csv url CSV-export URL — pandas.read csv(db.csv url) once shared await db.unshare() revoke public access const url = await db.share(); // anyone with the link can view; returns the URL await db.unshare(); // revoke public access // once shared, ANY browser can read it with zero auth: const publicDb = connect(url).sheet(); const rows = await publicDb.read(); share(role=...) takes reader (default), commenter or writer — writer lets anyone with the link edit, so use it with care (the Sheets UI term editor is an alias). An AccessPolicy can cap how high the role may go. Sharing only works for sheets GSAB created , not a user's pre-existing sheets; revocation is immediate at the permission level, though Google's public export cache can lag for a short while. For filter operators and server-side queries, see Querying."
+  },
+  {
+    "slug": "querying",
+    "title": "Querying",
+    "description": "Rich read() filters, plus server-side query() in the Google Visualization query language.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Querying",
+        "id": "querying"
+      },
+      {
+        "depth": 2,
+        "text": "How heavy can the filtering get?",
+        "id": "how-heavy-can-the-filtering-get"
+      },
+      {
+        "depth": 2,
+        "text": "pandas bridge (Python)",
+        "id": "pandas-bridge-python"
+      }
+    ],
+    "excerpt": "Querying read() filters support these operators: $eq $ne $gt $gte $lt $lte $in $nin $contains $regex. For server-side power — filtering, sorting and aggregation that run on Google's side — use either the injection-safe select() query builder (translates field…",
+    "searchable": "Querying read() filters support these operators: $eq $ne $gt $gte $lt $lte $in $nin $contains $regex . await db.read({\"age\": {\"$gte\": 18}}) await db.read({\"plan\": {\"$in\": [\"pro\", \"team\"]}}) await db.read({\"email\": {\"$contains\": \"@\"}}) await db.read({ age: { $gte: 18 } }); await db.read({ plan: { $in: [\"pro\", \"team\"] } }); await db.read({ email: { $contains: \"@\" } }); For server-side power — filtering, sorting and aggregation that run on Google's side — use either the injection-safe select() query builder (translates field names to column letters and escapes literals for you) or raw query() in the Google Visualization query language ( db.column(\"field\") maps a field name to its letter in both Python and JS): Injection-safe query builder (translates field names + escapes literals) rows = await ( db.select(\"id\", \"name\", \"plan\") .where(\"plan\", \"=\", \"pro\") .order by(\"id\", desc=True) .limit(10) .run() ) Or raw gviz SQL: rows = await db.query(\"SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10\") db.column(\"plan\") - \"D\" Client-side sorting, projection & pagination on read(): page = await db.read({\"plan\": \"pro\"}, sort=\"-id\", fields=[\"id\", \"name\"], offset=0, limit=10) // Injection-safe query builder (translates field names + escapes literals) const rows = await db .select(\"id\", \"name\", \"plan\") .where(\"plan\", \"=\", \"pro\") .orderBy(\"id\", true) .limit(10) .run(); // Or raw gviz SQL: const raw = await db.query(\"SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10\"); db.column(\"plan\"); // - \"D\" // Client-side sorting, projection & pagination on read(): const page = await db.read({ plan: \"pro\" }, { sort: \"-id\", fields: [\"id\", \"name\"], offset: 0, limit: 10 }); query() returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching read() ; aggregates like SUM(D) stay gviz-native. In JavaScript, public no-auth queries return the gviz-coerced values directly. How heavy can the filtering get? query() exposes the full Google Visualization query language — close to SQL, run on Google's servers: - WHERE with AND / OR / NOT , the comparisons = != < <= = , IS NULL / IS NOT NULL , and the text matchers CONTAINS , STARTS WITH , ENDS WITH , MATCHES (regex), LIKE . - GROUP BY with the aggregates SUM AVG COUNT MAX MIN , plus PIVOT . - ORDER BY ... ASC DESC , LIMIT , OFFSET , and LABEL / FORMAT . await db.query( \"SELECT D, COUNT(A) WHERE C 100 AND (B CONTAINS 'pro' OR B STARTS WITH 't') \" \"GROUP BY D ORDER BY COUNT(A) DESC LIMIT 5\" ) await db.query( \"SELECT D, COUNT(A) WHERE C 100 AND (B CONTAINS 'pro' OR B STARTS WITH 't') \" + \"GROUP BY D ORDER BY COUNT(A) DESC LIMIT 5\", ); So for read-heavy analytics — dashboards, leaderboards, reports — push the work into query() and let Google do it. Two honest limits: there are no SQL joins (Sheets has no relations — join across sheets in your app), and query() runs against one tab. read() vs query() : read() fetches the rows and filters in your process , so its operators ( $in , $regex , $contains , …) are convenient but it pulls the whole tab first — fine for small/medium sheets. query() filters/sorts/aggregates server-side and returns only what matched — use it when the sheet is large or the filtering is heavy. Server-side filtering on DATE columns isn't supported yet — filter dates locally via read() . pandas bridge (Python) await db.from dataframe(df) insert every row in bulk; returns count out = await db.to dataframe() read into a DataFrame out = await db.to dataframe({\"plan\": \"pro\"}) Requires pip install \"gsab[pandas]\" ."
+  },
+  {
+    "slug": "realtime",
+    "title": "Realtime",
+    "description": "Reactive watch() — your sheet, live. Experimental polling, not push.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Realtime — watch()",
+        "id": "realtime--watch"
+      },
+      {
+        "depth": 2,
+        "text": "Drive many viewers — one poller, fan out",
+        "id": "drive-many-viewers--one-poller-fan-out"
+      },
+      {
+        "depth": 2,
+        "text": "When to use it",
+        "id": "when-to-use-it"
+      }
+    ],
+    "excerpt": "Realtime — watch() Experimental. Google Sheets has no change-stream, so watch() polls and diffs (~1–2s) — it is not push. See the use-case envelope below. watch() turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields…",
+    "searchable": "Realtime — watch() Experimental. Google Sheets has no change-stream, so watch() polls and diffs ( 1–2s) — it is not push. See the use-case envelope below. watch() turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from anyone : this library, another connection, or a person editing in the Google Sheets UI. async for change in db.watch(interval=2.0): change = {\"added\": [...], \"updated\": [...], \"removed\": [...]} (rows keyed on the primary key) apply(change) for await (const change of db.watch({ interval: 2000 })) { // change = { added: [...], updated: [...], removed: [...] } apply(change); } Python: watch( , interval=2.0, filters=None, key=None, emit initial=True) . JavaScript: watch({ interval, filters, key, emitInitial, signal }) — intervals are seconds in Python and milliseconds in JS. key is the diff key (defaults to the primary key); emit initial / emitInitial yields the current rows once before watching. Drive many viewers — one poller, fan out Don't make each browser poll Google (N× the rate cost). Run one watch() loop on the server and broadcast its events to every client over Server-Sent Events or a WebSocket. Five viewers cost one poll loop — comfortably under the rate limit. FastAPI — one watcher, broadcast to all SSE clients. Full recipe: gsab cookbook show realtime api async def poller(): async for change in db.watch(interval=2.0): for q in subscribers: one queue per connected browser q.put nowait(change) // Node — one watcher, broadcast to all SSE clients. async function poller() { for await (const change of db.watch({ interval: 2000 })) { for (const send of subscribers) send(change); // one sender per connected browser } } In a browser, createCache(db) and the React useSheet(db) hook wrap the same polling idea in a small reactive cache — one poller can feed many components. See JavaScript / TypeScript client. A runnable side-by-side Python demo (the real sheet on the left, a watch() -driven table on the right) lives in examples/realtime-demo/ in the repo — python server.py , then edit the sheet and watch the app update. When to use it A clear envelope — and inside it, no compromise: Great fit: live dashboards · internal tools & admin panels · small-team collaborative apps (a few edit, others watch) · forms / submission feeds · config or content a non-dev edits in the Sheet · prototypes and MVPs. Read-heavy, human-speed writes. Wrong tool: high-frequency writes (chat, games, IoT/financial ticks) · strict transactions or oversold-inventory protection · sub-second SLAs · very large or hot, high-QPS tables · many writers hammering the same rows. GSAB gives a Convex- feel for that envelope — a sheet that updates live for everyone watching — not a database replacement. It's honest polling, clearly labeled."
+  },
+  {
+    "slug": "charts",
+    "title": "Charts",
+    "description": "Embed native Google charts in the sheet, or plot with matplotlib/Plotly via to_dataframe().",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Charts",
+        "id": "charts"
+      }
+    ],
+    "excerpt": "Charts chart() embeds a native Google chart in the spreadsheet — no extra dependencies. For Python-side plots, hand todataframe() to matplotlib or Plotly. kind: COLUMN, BAR, LINE, AREA, SCATTER, COMBO, STEPPEDAREA, PIE. y may be a single field or a list.…",
+    "searchable": "Charts chart() embeds a native Google chart in the spreadsheet — no extra dependencies. For Python-side plots, hand to dataframe() to matplotlib or Plotly. chart id = await db.chart(x=\"brand\", y=\"price eur\", kind=\"COLUMN\", title=\"Price by brand\") chart id = await db.chart(x=\"month\", y=[\"revenue\", \"cost\"], kind=\"LINE\") kind : COLUMN , BAR , LINE , AREA , SCATTER , COMBO , STEPPED AREA , PIE . y may be a single field or a list. Returns the new chart's id. import plotly.express as px df = await db.to dataframe() fig = px.bar(df, x=\"brand\", y=\"price eur\") fig.show() interactive window fig.write html(\"chart.html\") standalone HTML you can embed anywhere See chart examples on the homepage — lightweight SVG renderings of the same sheet-backed data. For Python-side interactive charts, use Plotly as above; for a full dashboard UI over a sheet, gsab cookbook show dashboard (Streamlit)."
+  },
+  {
+    "slug": "encryption",
+    "title": "Field encryption",
+    "description": "Seal sensitive fields with Fernet before they reach the sheet.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Field encryption",
+        "id": "field-encryption"
+      }
+    ],
+    "excerpt": "Field encryption Fields flagged encrypted=True are sealed with Fernet before they reach the sheet and decrypted on read. Pass an encryption_key to the manager. Without a key, encrypted fields are written as-is — so keep the key out of source control and stable…",
+    "searchable": "Field encryption Fields flagged encrypted=True are sealed with Fernet before they reach the sheet and decrypted on read. Pass an encryption key to the manager. from cryptography.fernet import Fernet key = Fernet.generate key().decode() store this safely, e.g. in an env var db = SheetManager(conn, schema, encryption key=key) Without a key, encrypted fields are written as-is — so keep the key out of source control and stable across runs, or you won't be able to decrypt old rows."
+  },
+  {
+    "slug": "errors",
+    "title": "Errors & exceptions",
+    "description": "One exception hierarchy with clear, actionable messages for people and LLM agents.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Errors & exceptions",
+        "id": "errors--exceptions"
+      }
+    ],
+    "excerpt": "Errors & exceptions Every GSAB exception subclasses GSABError, so you can catch one type and read a plain-language, actionable message. Exception | Meaning / what to do AuthError | Not authenticated, or the saved session expired/was revoked → run gsab auth…",
+    "searchable": "Errors & exceptions Every GSAB exception subclasses GSABError , so you can catch one type and read a plain-language, actionable message. from gsab import GSABError, AuthError, NotFoundError, ValidationError try: await db.query(\"SELECT bogus\") except ValidationError as e: ... bad query / record / argument (also a ValueError) except AuthError as e: ... not signed in; message says: run gsab auth login except GSABError as e: ... anything else GSAB-related import { GSABError, AuthError, ValidationError } from \"gsab-js\"; try { await db.query(\"SELECT bogus\"); } catch (e) { if (e instanceof ValidationError) { // bad query / record / argument } else if (e instanceof AuthError) { // not signed in, or the saved session expired } else if (e instanceof GSABError) { // anything else GSAB-related } else { throw e; } } Exception Meaning / what to do --- --- AuthError Not authenticated, or the saved session expired/was revoked → run gsab auth login . ConnectionError Could not reach Google (network drop/timeout). Check your connection. NotFoundError The spreadsheet or tab does not exist. Check the id and tab name. PermissionDeniedError The account may not access the spreadsheet, or the scope wasn't granted. QuotaExceededError Rate limit / quota hit. GSAB retries 429/5xx with backoff; try again later. ValidationError A record, filter, argument or query was rejected (also a ValueError in Python). DuplicateKeyError A write would duplicate a unique / primary key value. Use upsert() to insert-or-update instead. EncryptionError An encrypted field is missing its key, or ciphertext cannot be decrypted. Check the Fernet key/configuration. PolicyError An AccessPolicy blocked the operation (read-only, sheet outside the allowlist, share role too high, or destructive op unconfirmed). APIError An unexpected Google Sheets API error. GSAB automatically retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff before raising. EncryptionError and PolicyError are part of the Python gsab hierarchy in 0.10.0; gsab-js 0.2.x shares the core CRUD/connection error types."
+  },
+  {
+    "slug": "cli",
+    "title": "CLI reference",
+    "description": "The gsab command — auth, MCP, TUI, scaffolding and utilities from your shell.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "CLI reference",
+        "id": "cli-reference"
+      },
+      {
+        "depth": 2,
+        "text": "Get productive fast",
+        "id": "get-productive-fast"
+      },
+      {
+        "depth": 2,
+        "text": "MCP server",
+        "id": "mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "Access-control TUI (Experimental)",
+        "id": "access-control-tui-experimental"
+      },
+      {
+        "depth": 2,
+        "text": "Skills for your coding agent",
+        "id": "skills-for-your-coding-agent"
+      }
+    ],
+    "excerpt": "CLI reference The gsab command covers sign-in, diagnostics, project scaffolding, agent skills, the MCP server and the access-control TUI. Get productive fast gsab init won't overwrite existing files. gsab doctor --live cleans up the throwaway sheet it makes.…",
+    "searchable": "CLI reference The gsab command covers sign-in, diagnostics, project scaffolding, agent skills, the MCP server and the access-control TUI. gsab --help or: gsab help gsab help auth help for a specific command gsab version gsab auth login [--full] [--client-secrets PATH] [--no-browser] gsab auth status [--json] gsab auth logout gsab mcp [--read-only] [--policy FILE] gsab tui [--policy FILE] gsab skill list gsab skill install [--project] [--portable] [--path DIR] gsab doctor [--live] gsab init [PATH] [--fastapi] gsab import <CSV [--title TITLE] gsab cookbook list gsab cookbook show <name [--out FILE] Get productive fast gsab init my-app --fastapi scaffold schema.py, app.py, README + a FastAPI api.py gsab doctor --live check setup + a real create/write/read/query/delete round-trip gsab import data.csv infer a schema and load a CSV into a new sheet (pandas extra) gsab cookbook show charts print a ready recipe (or write it with --out) gsab init won't overwrite existing files. gsab doctor --live cleans up the throwaway sheet it makes. - gsab auth login — browser sign-in; --full requests the broader scope, -c/--client-secrets uses your own OAuth client, --no-browser prints the URL instead of opening one. - gsab auth status — shows which credential sources are available ( --json for machine output). - gsab auth logout — removes the cached token. MCP server gsab mcp starts a Model Context Protocol server over stdio so Claude, Codex, Cursor, Zed and other MCP clients can use your sheets as a database. Install the extra first, then point your client at command gsab , args [\"mcp\"] : pip install \"gsab[mcp]\" gsab mcp --read-only only read / query tools gsab mcp --policy team-policy.json allowlist + share-role cap + destructive confirms The full tools table and client configuration snippets are in MCP server. Access-control TUI (Experimental) gsab tui opens a terminal cockpit for the same AccessPolicy model: edit guardrails, probe whether an operation would be allowed, and watch the live activity feed. Install the extra first: pip install \"gsab[tui]\" gsab tui start from a permissive policy gsab tui --policy team-policy.json open (and save back to) a profile The same JSON profile can be passed to gsab mcp --policy — one policy across the library, MCP server and TUI. See Access control. Skills for your coding agent gsab skill install drops GSAB skills where coding agents look for them, so Claude Code (and others) know the real GSAB API: gsab skill install → /.claude/skills (all your projects) gsab skill install --project → ./.claude/skills (this repo only) gsab skill install --portable also writes GSAB LLMS.md to paste into ChatGPT, Codex, Cursor or any LLM It ships two skills: gsab (core usage, API reference, recipes) and gsab-fastapi (a working FastAPI-on-GSAB CRUD pattern). gsab skill list shows what's available."
+  },
+  {
+    "slug": "mcp",
+    "title": "MCP server",
+    "description": "Use your Google Sheet as a database from any MCP client — Claude, Codex, Cursor, Zed and more.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "MCP server",
+        "id": "mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "Configure your client",
+        "id": "configure-your-client"
+      },
+      {
+        "depth": 2,
+        "text": "Tools",
+        "id": "tools"
+      },
+      {
+        "depth": 2,
+        "text": "Access control",
+        "id": "access-control"
+      }
+    ],
+    "excerpt": "MCP server gsab mcp runs a Model Context Protocol server so any MCP client can use a Google Sheet as a database directly, with your existing GSAB sign-in. MCP is an open standard — GSAB works the same with Claude (Desktop/Code), Codex, Cursor, Zed, Cline,…",
+    "searchable": "MCP server gsab mcp runs a Model Context Protocol server so any MCP client can use a Google Sheet as a database directly, with your existing GSAB sign-in. MCP is an open standard — GSAB works the same with Claude (Desktop/Code), Codex, Cursor, Zed, Cline, OpenCode, Continue, and anything else that speaks MCP. pip install \"gsab[mcp]\" gsab auth login one-time (or set GSAB SERVICE ACCOUNT for headless) gsab mcp runs the server over stdio Configure your client Every MCP client needs the same thing — a stdio server launched with command gsab , args [\"mcp\"] . The config format differs per client; most use a JSON block like this: { \"mcpServers\": { \"gsab\": { \"command\": \"gsab\", \"args\": [\"mcp\"] } } } - Claude Desktop → claude desktop config.json (the block above). - Claude Code → claude mcp add gsab -- gsab mcp . - Codex / Cursor / Zed / Cline / Continue / OpenCode → add a stdio MCP server with the same command + args in that client's MCP settings. If gsab isn't on the client's PATH, use the absolute path to the gsab executable (e.g. from your venv) as command . Tools Tool What it does --- --- create sheet(title, columns, primary key?) Create a sheet; returns its id + URL. A primary key enables enforced uniqueness + upsert . columns(sheet id) List the column names. insert(sheet id, row) Add a row. read(sheet id, filters?, limit?) Read rows; filter by {col: value} or {col: {op: value}} . update(sheet id, filters, changes) Update matching rows. delete(sheet id, filters) Delete matching rows ( destructive — permanent). upsert(sheet id, row, key?) Insert or update on the key (default: the primary key). query(sheet id, sql) Server-side query (columns are letters: SELECT A, B WHERE C = 'x' ). share(sheet id, role?) Make it public ( reader / commenter / writer ); returns the link + CSV URL. Columns are treated as text. The server reuses your GSAB credentials, so it only ever touches the sheets you've authorized ( drive.file easy mode, or your DIY scope). Useful env vars: GSAB NO KEYRING=1 (skip the macOS Keychain prompt), GSAB SERVICE ACCOUNT (headless auth). Access control Run the server under an AccessPolicy to bound what an agent can do — safe defaults, control as flags, not env-var soup: gsab mcp --read-only only the read / query tools (no writes, deletes, sharing) gsab mcp --policy team-policy.json allowed sheets, share-role cap, destructive-confirm With allowed sheets set, the server refuses any sheet outside the list before it makes a network call . The delete tool is labeled destructive and returns a clear \"permanent, cannot be undone\" warning."
+  },
+  {
+    "slug": "access-control",
+    "title": "Access control",
+    "description": "AccessPolicy — guardrails for what the library, the MCP server, the TUI, or an AI agent may do.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Access control",
+        "id": "access-control"
+      },
+      {
+        "depth": 2,
+        "text": "What it controls",
+        "id": "what-it-controls"
+      },
+      {
+        "depth": 2,
+        "text": "Share it as a profile",
+        "id": "share-it-as-a-profile"
+      },
+      {
+        "depth": 2,
+        "text": "In the MCP server",
+        "id": "in-the-mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "In the TUI (Experimental)",
+        "id": "in-the-tui-experimental"
+      }
+    ],
+    "excerpt": "Access control An AccessPolicy is a small set of guardrails you construct in Python or JavaScript (gsab-js) and pass where you use GSAB — to a SheetManager, or to the MCP server. Save it as a small JSON profile to share the exact same config across Python,…",
+    "searchable": "Access control An AccessPolicy is a small set of guardrails you construct in Python or JavaScript ( gsab-js ) and pass where you use GSAB — to a SheetManager , or to the MCP server. Save it as a small JSON profile to share the exact same config across Python, gsab-js , the MCP server, and the TUI. What it is, honestly. AccessPolicy is a client-side guardrail for safety, control and visibility — not the security boundary. The real boundary stays your OAuth scope ( drive.file = only the sheets GSAB created). A determined caller of the raw library can ignore the policy; Google still enforces the real permissions. from gsab import AccessPolicy, SheetConnection, SheetManager policy = AccessPolicy( read only=False, block every write / delete / share / lifecycle op allowed sheets=None, None = any the credential can reach; or [\"<id \", ...] allow share=True, permit public sharing at all default share role=\"reader\", max share role=\"writer\", cap; \"reader\" forbids public-edit confirm destructive=False, require confirm=True on delete / delete sheet on activity=print, one event per op — the feed a UI renders ) db = SheetManager(SheetConnection(), schema, policy=policy) import { AccessPolicy, connect } from \"gsab-js\"; const policy = new AccessPolicy({ readOnly: false, // block every write / delete / share / lifecycle op allowedSheets: null, // null = any the credential can reach; or [\"<id \", ...] allowShare: true, // permit public sharing at all defaultShareRole: \"reader\", maxShareRole: \"writer\", // cap; \"reader\" forbids public-edit confirmDestructive: false, // require { confirm: true } on delete / deleteSheet onActivity: console.log, // one event per op }); const db = connect({ spreadsheetId, auth, policy }).sheet(schema); What it controls Field Effect --- --- read only / readOnly Blocks every mutation (create, tab creation, insert, update, upsert, delete, share, unshare, chart, rename, delete sheet). allowed sheets / allowedSheets An optional id allowlist on top of the drive.file scope floor. None / null = no extra restriction. A sheet GSAB created in this manager is always allowed. allow share / allowShare Whether share() may make a sheet public at all. default share role / max share role The role share() uses by default, and the highest it may grant. Set max share role=\"reader\" to forbid public-edit. confirm destructive / confirmDestructive Requires explicit confirmation ( confirm=True / { confirm: true } ) on delete() and delete sheet() / deleteSheet() . on activity / onActivity A callback fired with an event dict after each op — the activity feed. Never breaks an operation. A blocked action raises PolicyError (part of both the Python and JS GSABError hierarchies). Share it as a profile policy.save(\"team-policy.json\") JSON; the on activity hook isn't stored policy = AccessPolicy.load(\"team-policy.json\") import { loadAccessPolicy, saveAccessPolicy } from \"gsab-js/node\"; // Reads and writes the exact same snake case JSON profile Python uses: saveAccessPolicy(policy, \"team-policy.json\"); const loaded = loadAccessPolicy(\"team-policy.json\"); In the MCP server The same profile guards an MCP agent — see MCP server: gsab mcp --read-only only the read / query tools gsab mcp --policy team-policy.json allowed sheets, share-role cap, destructive-confirm With an allowlist, the server refuses to touch a sheet outside it before any network call . In the TUI (Experimental) gsab tui opens a terminal cockpit over the same AccessPolicy — the sibling front-end to the MCP server, over the same core. Install the extra and launch it, optionally pointing at a profile: pip install \"gsab[tui]\" gsab tui start from a permissive policy gsab tui --policy team-policy.json open (and save back to) a profile You get three panes: - Policy editor — toggle read only / allow share / confirm destructive , pick the default + max share role, and manage the allowed-sheets allowlist. - Probe — pick an op (read, query, insert, upsert, update, delete, share, create) and a sheet id, and see whether it would be allowed or blocked — running the exact guardrail checks the library and MCP server apply. - Live activity feed — the policy's on activity events stream here as ops run. The policy on screen is a real AccessPolicy , so a SheetManager sharing it streams into the feed too. Save from the TUI and the JSON profile is the same one gsab mcp --policy reads — one profile, three surfaces. (Experimental — the API may still change; the TUI ships in the gsab[tui] extra.)"
+  },
+  {
+    "slug": "servers",
+    "title": "Servers & CI",
+    "description": "Use a service account for headless environments.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "Servers & CI",
+        "id": "servers--ci"
+      }
+    ],
+    "excerpt": "Servers & CI For headless environments, use a service account. Create one in Google Cloud, download its key, and share the target spreadsheet with the service account's email so it can edit. GOOGLEAPPLICATIONCREDENTIALS is also honoured, so GSAB works out of…",
+    "searchable": "Servers & CI For headless environments, use a service account. Create one in Google Cloud, download its key, and share the target spreadsheet with the service account's email so it can edit. export GSAB SERVICE ACCOUNT=/path/to/service-account.json python your app.py SheetConnection() picks it up automatically GOOGLE APPLICATION CREDENTIALS is also honoured, so GSAB works out of the box wherever Google application-default credentials are already configured."
+  },
+  {
+    "slug": "javascript",
+    "title": "JavaScript / TypeScript client",
+    "description": "gsab-js on npm — no-auth browser reads, Node CRUD, a reactive cache, and a React hook.",
+    "headings": [
+      {
+        "depth": 1,
+        "text": "JavaScript / TypeScript client",
+        "id": "javascript--typescript-client"
+      },
+      {
+        "depth": 2,
+        "text": "Read a public sheet — no auth, no API key",
+        "id": "read-a-public-sheet--no-auth-no-api-key"
+      },
+      {
+        "depth": 2,
+        "text": "Reactive cache",
+        "id": "reactive-cache"
+      },
+      {
+        "depth": 2,
+        "text": "React",
+        "id": "react"
+      },
+      {
+        "depth": 2,
+        "text": "Writes (Node)",
+        "id": "writes-node"
+      },
+      {
+        "depth": 2,
+        "text": "Deploying (Vercel / serverless / CI)",
+        "id": "deploying-vercel--serverless--ci"
+      },
+      {
+        "depth": 2,
+        "text": "Edge runtimes & browser sign-in",
+        "id": "edge-runtimes--browser-sign-in"
+      },
+      {
+        "depth": 2,
+        "text": "Links",
+        "id": "links"
+      }
+    ],
+    "excerpt": "JavaScript / TypeScript client gsab-js brings GSAB to the JS ecosystem — same ideas as the Python library (schemas, validation, CRUD, server-side queries, realtime-style watch), shipped as one small package that runs in the browser and Node. TypeScript types…",
+    "searchable": "JavaScript / TypeScript client gsab-js brings GSAB to the JS ecosystem — same ideas as the Python library (schemas, validation, CRUD, server-side queries, realtime-style watch), shipped as one small package that runs in the browser and Node . TypeScript types included. npm install gsab-js Core & Edge ready. gsab-js delivers no-auth browser reads and queries, watch() , the reactive cache, React hooks ( useSheet + useQuery ), Node & Edge CRUD, zero-dependency Web Crypto auth ( serviceAccountAuth + refreshTokenAuth + gisAuth ), end-to-end TypeScript inference ( defineSchema + Standard Schema v1), AccessPolicy , bulkUpsert , multi-tab ( addTab / ensureTab ), and the injection-safe select() query builder. Field-level encryption and native charts remain Python-only for now (declaring encrypted: true in gsab-js throws ValidationError rather than writing plaintext). watch() , createCache() , useSheet() and useQuery() are Experimental — the API may change. There's also a bundled agent skill for your coding agent, and this page has a raw-markdown twin and lives in llms.txt for easy reference. Read a public sheet — no auth, no API key Reading a sheet shared as \"anyone with the link\" works straight from a browser tab or a Node script, with zero setup: import { connect } from \"gsab-js\"; const db = connect(\"https://docs.google.com/spreadsheets/d/<ID /edit\").sheet(); const rows = await db.read(); // every row, typed by header const pro = await db.read({ plan: \"pro\" }); // client-side filters const top = await db.query(\"SELECT A, D ORDER BY D DESC LIMIT 10\"); // server-side (gviz) for await (const change of db.watch({ interval: 2000 })) { console.log(change); // { added, updated, removed } — includes edits made in the Sheet UI } Reactive cache One poller, one in-memory snapshot, granular events — many views can share it instead of each re-reading the sheet: import { connect, createCache } from \"gsab-js\"; const cache = createCache(connect(\"<url \").sheet(), { key: \"id\", interval: 2000 }); cache.on(\"insert\", (row) = console.log(\"added\", row)); cache.on(\"update\", (row, prev) = console.log(\"changed\", prev, \"→\", row)); cache.on(\"delete\", (row) = console.log(\"removed\", row)); await cache.start(); // resolves once the initial snapshot loads cache.all(); // current rows; also cache.get(key), cache.size, cache.running React useSheet turns a sheet into live component state: import { connect } from \"gsab-js\"; import { useSheet } from \"gsab-js/react\"; const db = connect(\"<url \").sheet(); // module scope function Users() { const { rows, loading, error } = useSheet(db, { key: \"id\" }); if (loading) return <p Loading…</p ; return <ul {rows.map((r) = <li key={String(r.id)} {String(r.name)}</li )}</ul ; } Pass a shared createCache(...) instead of a manager and any number of components ride one poller. React ≥18 is an optional peer dependency — the core entry never loads it. Writes (Node) Writes need a Google sign-in. loopbackAuth() reuses the same sign-in as the Python CLI ( gsab auth login ) — a browser opens once, the token is cached after: import { connect } from \"gsab-js\"; import { loopbackAuth } from \"gsab-js/node\"; const schema = { name: \"users\", fields: { id: { type: \"integer\", primaryKey: true }, name: { type: \"string\", required: true }, plan: { type: \"string\", default: \"free\" }, }, }; const db = connect({ auth: await loopbackAuth() }).sheet(schema); const id = await db.createSheet(\"My App DB\"); await db.insert({ id: 1, name: \"Ada\", plan: \"pro\" }); await db.upsert({ id: 1, plan: \"team\" }); await db.update({ id: 1 }, { plan: \"free\" }); // writes ONLY the changed cells await db.delete({ id: 1 }); const url = await db.share(\"reader\"); Validation, primary keys, defaults and the GSABError hierarchy match the Python library, and update() / upsert() are cell-targeted — concurrent edits to different fields of the same row don't clobber each other. Deploying (Vercel / serverless / CI) A server can't open a browser, so it uses a long-lived refresh token. One command on your own machine, one env var on the host: npx gsab-js env GSAB CREDENTIALS=… ← set this single value in your host's secret store import { refreshTokenAuth } from \"gsab-js/node\"; const db = connect({ spreadsheetId, auth: refreshTokenAuth() }).sheet(schema); Debugging a deployment? Run npx gsab-js doctor in that environment — it names anything missing and performs a real token refresh. Prefer separate variables? npx gsab-js env --split prints the GSAB CLIENT ID / GSAB CLIENT SECRET / GSAB REFRESH TOKEN trio, which refreshTokenAuth() also accepts. If the credential leaks: its scope is drive.file — it can only touch sheets gsab created, never the rest of your Drive — and you can revoke it any time at myaccount.google.com → Security → Third-party access. This is exactly how the live demo runs: public no-auth reads in the visitor's browser, and refreshTokenAuth() writes inside Next.js route handlers. Edge runtimes & browser sign-in gsab-js/auth ships zero-dependency Web-standard credentials ( fetch + crypto.subtle ) that run on Cloudflare Workers, Vercel Edge, Deno Deploy, Bun, browsers, and Node without pulling Google's Node auth packages: import { connect } from \"gsab-js\"; import { serviceAccountAuth, gisAuth } from \"gsab-js/auth\"; // Edge / serverless service account (Web Crypto RS256 JWT — zero Node deps): const serverDb = connect({ spreadsheetId, auth: serviceAccountAuth(), // reads GSAB SERVICE ACCOUNT JSON or { key } }).sheet(schema); // Browser writes via Google Identity Services (GIS): const browserDb = connect({ spreadsheetId, auth: gisAuth({ clientId: \"<YOUR CLIENT ID \" }), }).sheet(schema); Links - npm: npmjs.com/package/gsab-js - Source: github.com/ajmalaksar25/gsab-js - Live demo: /demo"
+  }
+]

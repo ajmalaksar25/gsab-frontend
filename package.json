@@ -2,15 +2,18 @@
   "name": "gsab-frontend",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Landing page for GSAB — Google Sheets as a Backend.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "docs": "node scripts/build-docs-artifacts.mjs",
+    "test": "node --test test/*.test.mjs",
     "prebuild": "node scripts/build-docs-artifacts.mjs"
   },
   "dependencies": {
+    "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "gsab-js": "^0.2.0",
     "next": "^15.1.6",
@@ -18,6 +21,7 @@
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
+    "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1"
   }

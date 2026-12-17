@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { JS_VERSION, PY_VERSION, SITE_URL } from "../lib/links";
+
 export const alt = "GSAB — Google Sheets as a Backend";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -64,8 +66,8 @@ export default function Image() {
             color: "#4d4a40",
           }}
         >
-          <div style={{ display: "flex" }}>pip install gsab</div>
-          <div style={{ display: "flex" }}>gsab.ajmalaksar.com</div>
+          <div style={{ display: "flex" }}>pip install gsab · npm install gsab-js</div>
+          <div style={{ display: "flex" }}>v{PY_VERSION} / js {JS_VERSION} · {new URL(SITE_URL).host}</div>
         </div>
       </div>
     ),

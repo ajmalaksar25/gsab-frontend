@@ -8,11 +8,17 @@ import { connect } from "gsab-js";
 import { useSheet } from "gsab-js/react";
 
 import { DEMO_SHEET_ID, DEMO_SHEET_URL, ROLES, STATUSES } from "../lib/demo-shared";
+import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
 
 const db = connect(DEMO_SHEET_ID).sheet(); // public no-auth read, module scope
 
+function rowLabel(row) {
+  return String(row.name || `row ${row.id}`);
+}
+
 export default function TeamDirectory() {
-  const { rows, loading, error, refresh } = useSheet(db, { key: "id", interval: 2500 });
+  const { rows, loading, error, refresh, cache } = useSheet(db, { key: "id", interval: 2500 });
+  usePauseWhenHidden(cache);
   const [busy, setBusy] = useState(false);
   const [writeError, setWriteError] = useState(null);
   const [form, setForm] = useState({ name: "", email: "", role: "member" });
@@ -64,7 +70,16 @@ export default function TeamDirectory() {
         </button>
       </div>
 
-      {writeError && <p className="demo-error">{writeError}</p>}
+      <p className="demo-notice">
+        Public shared sheet — use fictional names and emails. Anything entered is world-readable
+        and may be edited or reset.
+      </p>
+
+      {writeError && (
+        <p className="demo-error" role="alert">
+          {writeError}
+        </p>
+      )}
 
       {loading ? (
         <p className="demo-loading">Reading the sheet…</p>
@@ -89,6 +104,7 @@ export default function TeamDirectory() {
                 <td className="demo-email">{String(r.email ?? "")}</td>
                 <td>
                   <select
+                    aria-label={`Role for ${rowLabel(r)}`}
                     value={String(r.role ?? "member")}
                     disabled={busy}
                     onChange={(e) => call("PATCH", { id: r.id, role: e.target.value })}
@@ -100,6 +116,7 @@ export default function TeamDirectory() {
                 </td>
                 <td>
                   <select
+                    aria-label={`Status for ${rowLabel(r)}`}
                     className={`demo-status demo-status--${String(r.status)}`}
                     value={String(r.status ?? "active")}
                     disabled={busy}
@@ -114,6 +131,7 @@ export default function TeamDirectory() {
                   <button
                     className="demo-del"
                     title="Remove"
+                    aria-label={`Remove ${rowLabel(r)}`}
                     disabled={busy}
                     onClick={() => call("DELETE", { id: r.id })}
                   >
@@ -136,6 +154,7 @@ export default function TeamDirectory() {
 
       <form className="demo-add" onSubmit={add}>
         <input
+          aria-label="Full name"
           placeholder="Full name"
           value={form.name}
           maxLength={60}
@@ -143,6 +162,7 @@ export default function TeamDirectory() {
           onChange={(e) => setForm({ ...form, name: e.target.value })}
         />
         <input
+          aria-label="Email address"
           placeholder="email@company.com"
           type="email"
           value={form.email}
@@ -150,7 +170,11 @@ export default function TeamDirectory() {
           required
           onChange={(e) => setForm({ ...form, email: e.target.value })}
         />
-        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+        <select
+          aria-label="Role for new person"
+          value={form.role}
+          onChange={(e) => setForm({ ...form, role: e.target.value })}
+        >
           {ROLES.map((x) => (
             <option key={x}>{x}</option>
           ))}

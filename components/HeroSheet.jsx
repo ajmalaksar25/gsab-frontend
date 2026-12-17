@@ -3,26 +3,25 @@
 // The hero "spreadsheet" is not a mock — it's the live demo sheet, read right here in the
 // visitor's browser with gsab-js (no auth: it's a public sheet). Falls back to the seed rows
 // while the first snapshot loads (and for the prerendered HTML), so it never renders empty.
+import Link from "next/link";
 import { connect } from "gsab-js";
 import { useSheet } from "gsab-js/react";
 
-import { DEMO_SHEET_ID } from "../lib/demo-shared";
+import { DEMO_SHEET_ID, SEED_ROWS } from "../lib/demo-shared";
+import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
 
 const db = connect(DEMO_SHEET_ID).sheet();
 
 const FIELDS = ["id", "name", "email", "role", "status"];
-const FALLBACK = [
-  { id: 1, name: "Ada Lovelace", email: "ada@example.com", role: "admin", status: "active" },
-  { id: 2, name: "Grace Hopper", email: "grace@example.com", role: "member", status: "active" },
-  { id: 3, name: "Alan Turing", email: "alan@example.com", role: "member", status: "invited" },
-  { id: 4, name: "Katherine Johnson", email: "katherine@example.com", role: "viewer", status: "active" },
-];
 
 export default function HeroSheet() {
-  const { rows, loading } = useSheet(db, { key: "id", interval: 3000 });
+  const { rows, loading, cache } = useSheet(db, { key: "id", interval: 3000 });
+  usePauseWhenHidden(cache);
   const live = !loading && rows.length > 0;
-  const data = (live ? [...rows].sort((a, b) => Number(a.id) - Number(b.id)) : FALLBACK).slice(0, 6);
-  const active = data.filter((r) => String(r.status) === "active").length;
+  const allRows = live ? [...rows].sort((a, b) => Number(a.id) - Number(b.id)) : SEED_ROWS;
+  const total = allRows.length;
+  const active = allRows.filter((r) => String(r.status) === "active").length;
+  const data = allRows.slice(0, 6);
 
   const letters = ["A", "B", "C", "D", "E"];
   const cells = [{ cls: "gcell gcell--corner", t: "" }];
@@ -49,7 +48,7 @@ export default function HeroSheet() {
             <i />
           </span>
           <span className="gs__title">GSAB Demo — Team Directory</span>
-          <span className="gs__scope">drive.file</span>
+          <span className="gs__scope">no-auth · gviz</span>
         </div>
         <div className="gs__tabs">
           <span className="is-active">team</span>
@@ -67,11 +66,11 @@ export default function HeroSheet() {
           ))}
         </div>
       </div>
-      <a className="gs__live" href="/demo">
+      <Link className="gs__live" href="/demo">
         <span className={`demo-live__dot${live ? "" : " gs__live-dot--warming"}`} />
-        {live ? "a real Google Sheet, live" : "a real Google Sheet, connecting"} · {data.length}{" "}
+        {live ? "a real Google Sheet, live" : "a real Google Sheet, connecting"} · {total}{" "}
         people · {active} active — play with it →
-      </a>
+      </Link>
     </>
   );
 }
