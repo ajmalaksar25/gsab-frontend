@@ -59,6 +59,7 @@ const TILES = [
 
 const codeHtml = `<span class="tok-com"># pip install gsab   ·   gsab auth login</span>
 <span class="tok-key">import</span> asyncio
+<span class="tok-key">from</span> cryptography.fernet <span class="tok-key">import</span> Fernet
 <span class="tok-key">from</span> gsab <span class="tok-key">import</span> SheetConnection, Schema, Field, FieldType, SheetManager
 
 schema = <span class="tok-fn">Schema</span>(<span class="tok-str">"users"</span>, [
@@ -67,8 +68,10 @@ schema = <span class="tok-fn">Schema</span>(<span class="tok-str">"users"</span>
     <span class="tok-fn">Field</span>(<span class="tok-str">"secret"</span>, FieldType.STRING, encrypted=<span class="tok-key">True</span>),
 ])
 
+key = Fernet.generate_key().decode()  <span class="tok-com"># demo only — keep a stable key in an env var</span>
+
 <span class="tok-key">async def</span> <span class="tok-fn">main</span>():
-    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, encryption_key=KEY)
+    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, encryption_key=key)
     <span class="tok-key">await</span> db.<span class="tok-fn">create_sheet</span>(<span class="tok-str">"My App DB"</span>)
     <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({<span class="tok-str">"id"</span>: 101, <span class="tok-str">"email"</span>: <span class="tok-str">"ada@calc.org"</span>, <span class="tok-str">"secret"</span>: <span class="tok-str">"hunter2"</span>})
     <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"id"</span>: 101}))
@@ -80,7 +83,7 @@ export default function Home() {
     <>
       <SiteHeader />
 
-      <main id="top">
+      <main id="main-content">
         {/* ---------------- hero ---------------- */}
         <section className="hero">
           <div className="wrap hero__grid">

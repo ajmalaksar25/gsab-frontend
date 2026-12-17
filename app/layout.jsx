@@ -48,12 +48,12 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf9f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#14130d" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#101210" },
   ],
 };
 
-const themeInit = `(function(){try{var t=localStorage.getItem('gsab-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+const themeInit = `(function(){try{var t=null;try{t=localStorage.getItem('gsab-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -88,8 +88,13 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
+      <head>
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

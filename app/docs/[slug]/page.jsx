@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
+import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 
 import CodeTabs from "../../../components/CodeTabs";
@@ -24,6 +25,8 @@ function splitPairs(raw) {
   if (last < md.length) parts.push({ md: md.slice(last) });
   return parts;
 }
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getDocSlugs().map((slug) => ({ slug }));
@@ -67,7 +70,7 @@ export default async function DocPage({ params }) {
             <ReactMarkdown
               key={i}
               remarkPlugins={[remarkGfm]}
-              rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+              rehypePlugins={[rehypeSlug, [rehypeHighlight, { detect: true, ignoreMissing: true }]]}
             >
               {part.md}
             </ReactMarkdown>
@@ -78,13 +81,13 @@ export default async function DocPage({ params }) {
               panels={[
                 <ReactMarkdown
                   key="py"
-                  rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+                  rehypePlugins={[rehypeSlug, [rehypeHighlight, { detect: true, ignoreMissing: true }]]}
                 >
                   {part.python}
                 </ReactMarkdown>,
                 <ReactMarkdown
                   key="js"
-                  rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+                  rehypePlugins={[rehypeSlug, [rehypeHighlight, { detect: true, ignoreMissing: true }]]}
                 >
                   {part.js}
                 </ReactMarkdown>,

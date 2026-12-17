@@ -43,7 +43,7 @@ export default function Demo() {
   return (
     <>
       <SiteHeader />
-      <main className="docs">
+      <main className="docs" id="main-content">
         <div className="wrap" style={{ maxWidth: 880 }}>
           <header className="docs__hero">
             <span className="eyebrow">Live demo · Experimental</span>
@@ -53,11 +53,11 @@ export default function Demo() {
               <a href={DEMO_SHEET_URL} target="_blank" rel="noreferrer">
                 public Google Sheet
               </a>
-              . Your browser reads it directly with the <code>gsab</code> JS client — no auth, no
+              . Your browser reads it directly with the <code>gsab-js</code> client — no auth, no
               API key — and polls for changes, so edits made by anyone (including directly in the
               sheet) show up here within a few seconds. Writes go through this site's server using
               the same library in Node. It's a shared toy: capped at 30 rows, rate-limited, and
-              reset periodically.
+              can be reset by any visitor.
             </p>
           </header>
 

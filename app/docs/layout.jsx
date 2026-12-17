@@ -8,7 +8,7 @@ export default function DocsLayout({ children }) {
   return (
     <>
       <SiteHeader />
-      <main className="docs">
+      <main className="docs" id="main-content">
         <div className="wrap docs__grid">
           <aside className="docs__nav">
             <p className="docs__navhead">Documentation</p>
