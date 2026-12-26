@@ -12,18 +12,17 @@ import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
 
 const db = connect(DEMO_SHEET_ID).sheet();
 
-const FIELDS = ["id", "name", "email", "role", "status"];
+const FIELDS = ["id", "name", "role", "status"];
 
 export default function HeroSheet() {
   const { rows, loading, cache } = useSheet(db, { key: "id", interval: 3000 });
   usePauseWhenHidden(cache);
   const live = !loading && rows.length > 0;
   const allRows = live ? [...rows].sort((a, b) => Number(a.id) - Number(b.id)) : SEED_ROWS;
-  const total = allRows.length;
-  const active = allRows.filter((r) => String(r.status) === "active").length;
   const data = allRows.slice(0, 6);
 
-  const letters = ["A", "B", "C", "D", "E"];
+  // Column C (email) is left out, the way Sheets shows a hidden column.
+  const letters = ["A", "B", "D", "E"];
   const cells = [{ cls: "gcell gcell--corner", t: "" }];
   letters.forEach((l) => cells.push({ cls: "gcell gcell--colhead", t: l }));
   cells.push({ cls: "gcell gcell--rownum", t: "1" });
@@ -33,7 +32,7 @@ export default function HeroSheet() {
     FIELDS.forEach((f, ci) => {
       let cls = "gcell gcell--val";
       if (f === "status") cls += ` demo-status--${String(row[f])}`;
-      if (ci === 3 && ri === 0) cls += " gcell--active";
+      if (f === "role" && ri === 0) cls += " gcell--active";
       cells.push({ cls, t: String(row[f] ?? "") });
     });
   });
@@ -47,8 +46,7 @@ export default function HeroSheet() {
             <i />
             <i />
           </span>
-          <span className="gs__title">GSAB Demo — Team Directory</span>
-          <span className="gs__scope">no-auth · gviz</span>
+          <span className="gs__title">Team Directory</span>
         </div>
         <div className="gs__tabs">
           <span className="is-active">team</span>
@@ -68,8 +66,7 @@ export default function HeroSheet() {
       </div>
       <Link className="gs__live" href="/demo">
         <span className={`demo-live__dot${live ? "" : " gs__live-dot--warming"}`} />
-        {live ? "a real Google Sheet, live" : "a real Google Sheet, connecting"} · {total}{" "}
-        people · {active} active — play with it →
+        This is a real Google Sheet, read {live ? "live" : "by your browser"}. Edit it in the demo.
       </Link>
     </>
   );
