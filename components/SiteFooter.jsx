@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { AUTHOR_SITE, EMAIL, GITHUB, ISSUES, PYPI } from "../lib/links";
+import { AUTHOR_SITE, EMAIL, GITHUB, ISSUES, NPM_JS, PYPI, ROADMAP } from "../lib/links";
 
 export default function SiteFooter() {
   return (
@@ -15,11 +15,15 @@ export default function SiteFooter() {
           <a href={PYPI} target="_blank" rel="noreferrer">
             PyPI
           </a>
+          <a href={NPM_JS} target="_blank" rel="noreferrer">
+            npm
+          </a>
           <a href={GITHUB} target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <Link href="/#start">Quickstart</Link>
-          <Link href="/#roadmap">Roadmap</Link>
+          <a href={ROADMAP} target="_blank" rel="noreferrer">
+            Roadmap
+          </a>
           <a href={ISSUES} target="_blank" rel="noreferrer">
             Feedback
           </a>
