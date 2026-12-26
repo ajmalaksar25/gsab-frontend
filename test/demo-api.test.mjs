@@ -24,6 +24,10 @@ function mockDb(initialRows = []) {
       calls.push(["update", filters, fields]);
       return 1;
     },
+    async deleteAll() {
+      calls.push(["deleteAll"]);
+      return rows.length;
+    },
     async delete(filters) {
       calls.push(["delete", filters]);
       if (filters && typeof filters.id === "object") return rows.length;
@@ -216,7 +220,7 @@ test("PUT uses its own stricter reset bucket while writes use the write bucket",
   );
 });
 
-test("PUT resets with one multi-row delete call including negative IDs, handles an empty sheet, and enforces cooldown", async () => {
+test("PUT resets with one deleteAll call, and enforces cooldown", async () => {
   const db = mockDb([{ id: -1, name: "Neg", email: "neg@example.com" }]);
   const { handlers } = harness(db);
 
@@ -225,16 +229,14 @@ test("PUT resets with one multi-row delete call including negative IDs, handles 
   assert.equal(first.headers.get("cache-control"), "no-store");
   assert.deepEqual(await first.json(), { reset: true, rows: SEED_ROWS.length });
 
-  const deleteCalls = db.calls.filter(([name]) => name === "delete");
-  assert.equal(deleteCalls.length, 1);
-  assert.deepEqual(deleteCalls[0][1], { id: { $ne: null } });
+  assert.equal(db.calls.filter(([name]) => name === "deleteAll").length, 1);
   assert.equal(db.calls.filter(([name]) => name === "read").length, 0);
   assert.deepEqual(db.calls.filter(([name]) => name === "bulkInsert")[0][1], SEED_ROWS);
 
   const second = await handlers.PUT(demoRequest("PUT"));
   assert.equal(second.status, 429);
   assert.match((await second.json()).error, /just reset/);
-  assert.equal(db.calls.filter(([name]) => name === "delete").length, 1);
+  assert.equal(db.calls.filter(([name]) => name === "deleteAll").length, 1);
 });
 
 test("the route module wires the four mutating method handlers", async () => {
