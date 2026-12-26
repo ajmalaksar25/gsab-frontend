@@ -1432,9 +1432,9 @@ section {
   .gs__grid {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    grid-template-columns: 32px 34px 1.5fr 1fr 1.1fr;
+    grid-template-columns: 28px 32px 1.65fr 0.95fr 1.05fr;
   }
-  .gcell { padding: 8px 10px; }
+  .gcell { padding: 8px; }
   .gs__formula code { font-size: 0.72rem; }
 
   .demo-card { padding: 14px 12px 16px; }
