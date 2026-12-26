@@ -46,4 +46,4 @@ try {
 | `PolicyError` | An [`AccessPolicy`](/docs/access-control) blocked the operation (read-only, sheet outside the allowlist, share role too high, or destructive op unconfirmed). |
 | `APIError` | An unexpected Google Sheets API error. |
 
-GSAB automatically retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff before raising. Both Python `gsab` (`0.11.0`) and `gsab-js` (`0.3.0`) share the core CRUD, connection, validation, and `PolicyError` types; `EncryptionError` is Python-only.
+GSAB automatically retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff before raising. Both Python `gsab` (`0.12.0`) and `gsab-js` (`0.4.0`) share the core CRUD, connection, validation, and `PolicyError` types; `EncryptionError` is Python-only.

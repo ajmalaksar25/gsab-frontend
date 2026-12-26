@@ -320,8 +320,9 @@ export default function Home() {
                 <ul className="rm-done">
                   <li>Friction-free auth (drive.file) + CLI</li>
                   <li>Schemas, validation &amp; field encryption</li>
-                  <li>Async CRUD with rich filters</li>
+                  <li>Async CRUD with rich filters, including $or</li>
                   <li>upsert() + enforced primary keys</li>
+                  <li>In-memory connection — test your app without Google</li>
                   <li>Type-correct server-side query() — Google Visualization</li>
                   <li>Reactive watch() — live reads (Experimental)</li>
                   <li>One-call public sharing (reader/commenter/writer)</li>

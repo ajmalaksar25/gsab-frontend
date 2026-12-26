@@ -14,6 +14,22 @@ await db.read({ plan: { $in: ["pro", "team"] } });
 await db.read({ email: { $contains: "@" } });
 ```
 
+Fields in one filter are combined with AND. For OR, give `$or` a list of filters:
+
+```python
+# (plan is "pro" OR age is 30 or more) AND active
+await db.read({"$or": [{"plan": "pro"}, {"age": {"$gte": 30}}], "active": True})
+```
+
+```js
+// (plan is "pro" OR age is 30 or more) AND active
+await db.read({ $or: [{ plan: "pro" }, { age: { $gte: 30 } }], active: true });
+```
+
+`$or` can nest, and works in every call that takes a filter: `read`, `count`, `update`, `delete`, `watch` and the lookups. An empty list, `{"$or": []}`, matches no rows. The `select()` builder below has no OR; its `where()` calls are always combined with AND.
+
+Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column.
+
 For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
 
 ```python

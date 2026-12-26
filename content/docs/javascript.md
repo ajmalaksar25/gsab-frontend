@@ -79,6 +79,10 @@ function Users() {
 }
 ```
 
+It also returns `insert`, `update`, `upsert` and `delete` (these need a connection with `auth`).
+After a write succeeds, every mounted `useSheet` and `useQuery` on that manager reads again, so
+you don't call `refresh()` yourself.
+
 Pass a shared `createCache(...)` instead of a manager and any number of components ride one
 poller. React ≥18 is an optional peer dependency — the core entry never loads it.
 
@@ -105,7 +109,7 @@ const id = await db.createSheet("My App DB");
 await db.insert({ id: 1, name: "Ada", plan: "pro" });
 await db.upsert({ id: 1, plan: "team" });
 await db.update({ id: 1 }, { plan: "free" });   // writes ONLY the changed cells
-await db.delete({ id: 1 });
+await db.delete({ id: 1 });                     // needs a condition; deleteAll() takes every row
 const url = await db.share("reader");
 ```
 

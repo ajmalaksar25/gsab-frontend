@@ -8,7 +8,7 @@ from gsab import SheetManager
 db = SheetManager(conn, schema)
 sheet_id = await db.create_sheet("My App DB")   # creates the spreadsheet, returns its id
 
-await db.insert({"id": 101, "name": "Ada", "email": "ada@calc.org"})
+row = await db.insert({"id": 101, "name": "Ada", "email": "ada@calc.org"})  # returns the stored row
 await db.bulk_insert([{...}, {...}])            # many rows in one append; returns count
 
 # read everything, or filter:
@@ -18,6 +18,9 @@ rows = await db.read({"name": {"$regex": "Ada"}})   # operator
 
 await db.update({"id": 101}, {"plan": "team"})      # returns rows changed
 await db.delete({"plan": "free"})                   # returns rows deleted
+
+await db.update_all({"plan": "free"})               # every row, on purpose
+await db.delete_all()                               # every row; the header stays
 
 await db.rename_sheet("New title")
 await db.delete_sheet()                             # remove the whole spreadsheet
@@ -30,7 +33,7 @@ import { loopbackAuth } from "gsab-js/node";
 const db = connect({ auth: await loopbackAuth() }).sheet(schema);
 const sheetId = await db.createSheet("My App DB"); // creates the spreadsheet, returns its id
 
-await db.insert({ id: 101, name: "Ada", email: "ada@calc.org" });
+const row = await db.insert({ id: 101, name: "Ada", email: "ada@calc.org" }); // returns the stored row
 await db.bulkInsert([{ /* … */ }, { /* … */ }]);   // many rows in one append; returns count
 
 // read everything, or filter:
@@ -40,9 +43,18 @@ rows = await db.read({ name: { $regex: "Ada" } });      // operator
 
 await db.update({ id: 101 }, { plan: "team" });         // returns rows changed
 await db.delete({ plan: "free" });                      // returns rows deleted
+
+await db.updateAll({ plan: "free" });                   // every row, on purpose
+await db.deleteAll();                                   // every row; the header stays
 ```
 
 `read()` returns a list of dicts keyed by field name, with values in their schema types (no internal bookkeeping fields leak out). `update()` and `delete()` return how many rows matched; `delete()` uses each row's true sheet index, so duplicate rows are handled correctly. `update()` writes only the cells you changed (not the whole row), so a concurrent edit to a *different* field of the same row isn't clobbered.
+
+`insert()` returns the row as `read()` would give it back, with defaults and converted types filled in. `bulk_insert()` returns the count; in Python, pass `returning=True` to get the stored rows instead.
+
+### Every row, on purpose
+
+`update()` and `delete()` need at least one real condition. A filter that would match every row raises `ValidationError` before anything is sent to Google: `{}`, or an `$or` with a blank entry such as `{"$or": [{"id": 1}, {}]}`. That usually means a form field or variable was empty. When you do mean every row, call `update_all()` / `delete_all()` (`updateAll()` / `deleteAll()` in JavaScript). They follow the same [`AccessPolicy`](/docs/access-control) as `update()` and `delete()`.
 
 ## Upsert — idempotent insert-or-update
 
@@ -117,6 +129,19 @@ await db.bulkUpsert([{ id: 1, plan: "pro" }, { id: 3, name: "Eve" }]);
 // Multi-tab inside an existing spreadsheet
 const orders = connect({ spreadsheetId: sheetId, auth }).sheet(ordersSchema);
 await orders.ensureTab();                         // adds the tab + headers if missing
+```
+
+## Testing your app (Python)
+
+`MemoryConnection` keeps sheets in memory, so your tests need no Google account or network. It runs the same validation, filters and type conversion. Only `query()` and `select().run()` are unavailable, because Google runs those.
+
+```python
+from gsab import MemoryConnection, SheetManager
+
+db = SheetManager(MemoryConnection(), schema)   # instead of SheetConnection()
+await db.create_sheet("test")
+await db.insert({"id": 1, "plan": "pro"})
+assert await db.count({"plan": "pro"}) == 1
 ```
 
 ## Publish a sheet (public link)
