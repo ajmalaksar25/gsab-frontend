@@ -5,9 +5,11 @@ import { connect, parseSheetId } from "gsab-js";
 
 import { columnLetter } from "../lib/cells";
 import { DEMO_SHEET_ID, DEMO_SHEET_URL } from "../lib/demo-shared";
+import { say } from "../lib/say";
 import { useCopy } from "../lib/use-copy";
 
 const MAX_ROWS_SHOWN = 12;
+const SHARING = "Make sure sharing is set to “Anyone with the link” (viewer is enough).";
 
 function columnsFromRows(rows) {
   const cols = new Set();
@@ -44,11 +46,16 @@ function sheetUrl(id, gid = "") {
 async function fetchPublicGviz(id, sql, gid = "") {
   let url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tq=${encodeURIComponent(sql)}&tqx=out:json&headers=1`;
   if (gid) url += `&gid=${encodeURIComponent(gid)}`;
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error(`Google returned HTTP ${resp.status}.`);
+  const resp = await fetch(url).catch(() => {
+    throw new Error(`Google did not send it. ${SHARING}`);
+  });
+  if (!resp.ok) {
+    const busy = resp.status === 429 || resp.status >= 500;
+    throw new Error(`Google returned HTTP ${resp.status}. ${busy ? "Try again in a minute." : SHARING}`);
+  }
   const text = await resp.text();
   if (text.trimStart().startsWith("<")) {
-    throw new Error("Google returned a sign-in page — share the sheet as “Anyone with the link” (Viewer).");
+    throw new Error(`Google asked for a sign-in. ${SHARING}`);
   }
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
@@ -132,7 +139,7 @@ function CopySnippetButton({ text }) {
   const [copied, copy] = useCopy();
   return (
     <button type="button" className="snippet-copy" onClick={() => copy(text)}>
-      {copied ? "Copied" : "Copy"}
+      {copied || "Copy"}
     </button>
   );
 }
@@ -200,7 +207,7 @@ export default function SheetPlayground() {
   const requestSeq = useRef(0);
   const querySeq = useRef(0);
 
-  async function loadSheet(value = input) {
+  async function loadSheet(value) {
     const seq = ++requestSeq.current;
     querySeq.current += 1;
     setStatus("loading");
@@ -225,6 +232,7 @@ export default function SheetPlayground() {
       const selected = cols.slice(0, 4).map((c) => c.id).join(", ");
       setQuery(selected ? `SELECT ${selected} LIMIT 10` : "SELECT * LIMIT 10");
       setStatus("ready");
+      return `Read ${rows.length} rows.`;
     } catch (e) {
       if (seq !== requestSeq.current) return;
       setSheet(null);
@@ -233,7 +241,14 @@ export default function SheetPlayground() {
     }
   }
 
+  async function openSheet(value) {
+    if (status === "loading") return;
+    const news = await loadSheet(value);
+    if (news) say(news);
+  }
+
   async function runQuery() {
+    if (queryStatus === "loading") return;
     const seq = ++querySeq.current;
     setQueryStatus("loading");
     setQueryError("");
@@ -245,6 +260,7 @@ export default function SheetPlayground() {
       if (seq !== querySeq.current) return;
       setQueryRows(result);
       setQueryStatus("ready");
+      say(`The query returned ${result.length} rows.`);
     } catch (e) {
       if (seq !== querySeq.current) return;
       setQueryRows(null);
@@ -269,7 +285,7 @@ export default function SheetPlayground() {
           className="playground__controls"
           onSubmit={(event) => {
             event.preventDefault();
-            loadSheet();
+            openSheet(input);
           }}
         >
           <label htmlFor="sheet-url">Public sheet URL or id</label>
@@ -282,7 +298,7 @@ export default function SheetPlayground() {
               placeholder="https://docs.google.com/spreadsheets/d/…/edit"
               spellCheck="false"
             />
-            <button type="submit" className="btn" disabled={status === "loading"}>
+            <button type="submit" className="btn" aria-disabled={status === "loading"}>
               {status === "loading" ? "Reading…" : "Read sheet"}
             </button>
           </div>
@@ -292,7 +308,7 @@ export default function SheetPlayground() {
               className="plain"
               onClick={() => {
                 setInput(DEMO_SHEET_URL);
-                loadSheet(DEMO_SHEET_URL);
+                openSheet(DEMO_SHEET_URL);
               }}
             >
               Use the live demo sheet
@@ -308,8 +324,7 @@ export default function SheetPlayground() {
 
       {error && (
         <div className="row problem" role="alert">
-          <strong>Couldn&apos;t read that sheet.</strong> {error} Make sure sharing is set to
-          “Anyone with the link” (viewer is enough).
+          <strong>Couldn&apos;t read that sheet.</strong> {error}
         </div>
       )}
 
@@ -342,7 +357,7 @@ export default function SheetPlayground() {
                 spellCheck="false"
               />
               <div className="playground__quick">
-                <button type="button" className="btn" onClick={runQuery} disabled={queryStatus === "loading"}>
+                <button type="button" className="btn" onClick={runQuery} aria-disabled={queryStatus === "loading"}>
                   {queryStatus === "loading" ? "Querying…" : "Run query()"}
                 </button>
                 <button type="button" className="plain" onClick={() => setQuery("SELECT * LIMIT 10")}>

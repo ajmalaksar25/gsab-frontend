@@ -35,7 +35,7 @@ const TALL_PARK = { code: { x: 11, y: 5 }, people: { x: 9, y: 41 } };
 const POINTS = [
   ["Schemas", "Types, validation and primary keys, checked on every write.", "/docs/schemas", 'Field("id", FieldType.INTEGER, primary_key=True)'],
   ["Queries", "Let Google filter, sort and total the rows, and get back only the answer.", "/docs/querying", 'await db.query("SELECT D, COUNT(A) GROUP BY D")'],
-  ["Sign-in", "One browser login, limited to sheets GSAB creates. No Google Cloud project to set up.", "/docs/authentication", "gsab auth login"],
+  ["Sign-in", "One browser login, limited to sheets GSAB creates. Python needs nothing extra; JavaScript writes need your OAuth client file.", "/docs/authentication", "gsab auth login"],
   ["React", "Show a public sheet on your page and keep it up to date, with no sign-in.", "/docs/javascript", 'const { rows } = useSheet(db, { key: "id" })'],
   ["Agents", "Give Claude, Codex or Cursor the same sheet through MCP.", "/docs/mcp", "gsab mcp"],
   ["Encryption", "Mark a field in Python and it is sealed before it reaches Google.", "/docs/encryption", 'Field("secret", FieldType.STRING, encrypted=True)'],
@@ -95,7 +95,7 @@ export default function Home() {
         <section className="row offer" data-fx="pip install gsab">
           <p className="lead">
             GSAB turns a Google Sheet into your app&apos;s backend. Your code uses Python or
-            JavaScript. Everyone else opens the sheet.
+            JavaScript. Everyone else opens the sheet. Free and MIT licensed.
           </p>
           <div className="offer__go">
             <Link className="btn" href="/docs/introduction">
@@ -115,19 +115,26 @@ export default function Home() {
 
         <section className="row back" id="start" data-fx='await db.read({"role": "admin"})'>
           <h2>The code behind the sheet</h2>
-          <CopyCodeButtons>
-            <CodeTabs
-              tabs={[{ label: "Python" }, { label: "JavaScript" }]}
-              panels={[
-                <pre key="py">
-                  <code dangerouslySetInnerHTML={{ __html: pythonCodeHtml }} />
-                </pre>,
-                <pre key="js">
-                  <code dangerouslySetInnerHTML={{ __html: jsCodeHtml }} />
-                </pre>,
-              ]}
-            />
-          </CopyCodeButtons>
+          <div>
+            <CopyCodeButtons>
+              <CodeTabs
+                tabs={[{ label: "Python" }, { label: "JavaScript" }]}
+                panels={[
+                  <pre key="py">
+                    <code dangerouslySetInnerHTML={{ __html: pythonCodeHtml }} />
+                  </pre>,
+                  <pre key="js">
+                    <code dangerouslySetInnerHTML={{ __html: jsCodeHtml }} />
+                  </pre>,
+                ]}
+              />
+            </CopyCodeButtons>
+            <p>
+              No Google account?{" "}
+              <Link href="/docs/introduction#try-it-without-google">Try GSAB in Python with no sign-in</Link>.
+              It keeps the sheet in memory.
+            </p>
+          </div>
         </section>
 
         <section className="points" id="features">
@@ -146,7 +153,7 @@ export default function Home() {
           <h2>When to use it</h2>
           <p className="lead">
             Prototypes, internal tools and small apps. Choose a real database when you need
-            transactions, joins or heavy write traffic. GSAB is free and MIT licensed, and the{" "}
+            transactions, joins or heavy write traffic. The{" "}
             <a href={ROADMAP} target="_blank" rel="noreferrer">
               roadmap
             </a>{" "}

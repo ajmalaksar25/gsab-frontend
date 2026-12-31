@@ -34,7 +34,7 @@ export default function InstallSwitcher() {
 
   function select(i) {
     setIdx(i);
-    setCopied(false);
+    setCopied("");
   }
 
   function onKeyDown(event, i) {
@@ -80,7 +80,7 @@ export default function InstallSwitcher() {
           <span>{option.note}</span>
         </div>
         <button type="button" className="install-switch__copy" onClick={() => copy(option.command)} aria-label={`Copy ${option.label} install command`}>
-          {copied ? "Copied" : "Copy"}
+          {copied || "Copy"}
         </button>
       </div>
     </div>

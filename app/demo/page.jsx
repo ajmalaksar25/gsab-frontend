@@ -6,7 +6,8 @@ import CopyButton from "../../components/CopyButton";
 import CopyCodeButtons from "../../components/CopyCodeButtons";
 import SheetPlayground from "../../components/SheetPlayground";
 import { DEMO_SHEET_URL } from "../../lib/demo-shared";
-import { GITHUB_JS, JS_VERSION, NPM_JS, PYPI, SITE_URL } from "../../lib/links";
+import { GITHUB_JS, JS_VERSION, NPM_JS, PYPI } from "../../lib/links";
+import { pageMeta } from "../../lib/page-meta";
 
 const jsCode = `<span class="tok-com">// in your browser — no auth, it's a public sheet</span>
 <span class="tok-key">import</span> { connect } <span class="tok-key">from</span> "gsab-js";
@@ -39,25 +40,12 @@ schema = <span class="tok-fn">Schema</span>("team", [
 
 asyncio.<span class="tok-fn">run</span>(main())`;
 
-const description =
-  "A user-management table backed by a real, public Google Sheet — browser reads with gsab-js, writes through the Sheets API, plus a live public-sheet query playground.";
-
-export const metadata = {
+export const metadata = pageMeta({
   title: "Live demo",
-  description,
-  alternates: { canonical: "/demo" },
-  openGraph: {
-    title: "Live demo — GSAB",
-    description,
-    url: `${SITE_URL}/demo`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Live demo — GSAB",
-    description,
-  },
-};
+  description:
+    "A user-management table backed by a real, public Google Sheet — browser reads with gsab-js, writes through the Sheets API, plus a live public-sheet query playground.",
+  path: "/demo",
+});
 
 export default function Demo() {
   return (
@@ -67,13 +55,13 @@ export default function Demo() {
         <header className="row top" data-fx='connect("<sheet url or id>").sheet()'>
           <h1>A team directory, running on a spreadsheet</h1>
           <p>
-            Your browser reads this{" "}
+            Your browser reads a real{" "}
             <a href={DEMO_SHEET_URL} target="_blank" rel="noreferrer">
               public Google Sheet
             </a>{" "}
-            with <code>gsab-js</code>, no auth or API key. Polling picks up edits here or in the
-            sheet within a few seconds. Writes use <code>gsab-js</code> on this site&apos;s Node
-            server. Shared demo: 30-row cap, rate-limited. Anyone can reset it.
+            with no sign-in, and this site&apos;s server saves changes, both with{" "}
+            <code>gsab-js</code>. Edits here or in the sheet show up in a few seconds. Everyone
+            shares it. It holds up to 30 people, and anyone can reset it.
           </p>
         </header>
 

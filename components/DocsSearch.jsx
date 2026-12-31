@@ -123,6 +123,9 @@ export default function DocsSearch() {
                 Esc
               </button>
             </div>
+            <p className="sr-only" role="status">
+              {index && query && `${results.length || "No"} ${results.length === 1 ? "result" : "results"}`}
+            </p>
             <div className="docs-search__results" role="listbox" id="docs-search-listbox" aria-label="Documentation results">
               {index === null && !loadError && <p className="docs-search__state">Loading the docs index…</p>}
               {loadError && <p className="docs-search__state">The search index could not be loaded.</p>}

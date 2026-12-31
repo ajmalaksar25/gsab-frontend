@@ -8,11 +8,11 @@ export default function DocsLayout({ children }) {
   return (
     <>
       <SiteHeader />
-      <main className="docs" id="main-content">
+      <main className="docs">
         <aside className="docs__nav">
           <DocsNav docs={docs} />
         </aside>
-        <article className="docs__body">{children}</article>
+        <article className="docs__body" id="main-content">{children}</article>
       </main>
       <SiteFooter />
     </>

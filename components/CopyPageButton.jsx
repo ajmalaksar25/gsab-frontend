@@ -11,6 +11,7 @@ export default function CopyPageButton({ slug, title, markdown }) {
   const [open, setOpen] = useState(false);
   const [copied, copy] = useCopy();
   const ref = useRef(null);
+  const toggleRef = useRef(null);
 
   const mdUrl = `${SITE_URL}/docs/${slug}.md`;
   const prompt = `Read ${mdUrl} — the GSAB "${title}" documentation — and help me use it.`;
@@ -21,7 +22,7 @@ export default function CopyPageButton({ slug, title, markdown }) {
       if (!ref.current.contains(e.target)) setOpen(false);
     }
     function onKey(e) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") close();
     }
     document.addEventListener("click", onDocClick);
     document.addEventListener("keydown", onKey);
@@ -31,33 +32,38 @@ export default function CopyPageButton({ slug, title, markdown }) {
     };
   }, [open]);
 
-  async function copyPage() {
-    await copy(markdown);
+  function close() {
     setOpen(false);
+    toggleRef.current.focus();
   }
 
   return (
     <div className="copypage" ref={ref}>
-      <button type="button" onClick={copyPage}>
-        {copied ? "Copied" : "Copy page"}
+      <button type="button" onClick={() => copy(markdown)}>
+        {copied || "Copy page"}
       </button>
       <button
+        ref={toggleRef}
         type="button"
         className="copypage__toggle"
         aria-label="More options"
-        aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         ▾
       </button>
       {open && (
-        <div className="copypage__menu" role="menu">
-          <button type="button" role="menuitem" onClick={copyPage}>
+        <div className="copypage__menu">
+          <button
+            type="button"
+            onClick={() => {
+              copy(markdown);
+              close();
+            }}
+          >
             Copy page as Markdown
           </button>
           <a
-            role="menuitem"
             href={`/docs/${slug}.md`}
             target="_blank"
             rel="noopener noreferrer"
@@ -66,7 +72,6 @@ export default function CopyPageButton({ slug, title, markdown }) {
             Open Markdown
           </a>
           <a
-            role="menuitem"
             href={`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -75,7 +80,6 @@ export default function CopyPageButton({ slug, title, markdown }) {
             Ask ChatGPT
           </a>
           <a
-            role="menuitem"
             href={`https://claude.ai/new?q=${encodeURIComponent(prompt)}`}
             target="_blank"
             rel="noopener noreferrer"

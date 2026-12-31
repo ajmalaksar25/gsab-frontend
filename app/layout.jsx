@@ -104,6 +104,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <p id="say" className="sr-only" role="status" />
       </body>
     </html>
   );

@@ -14,9 +14,10 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button className="themetoggle" type="button" onClick={toggle} aria-label="Toggle dark mode">
+    <button className="themetoggle" type="button" onClick={toggle}>
       <span className="t-dark">Dark</span>
       <span className="t-light">Light</span>
+      <span className="sr-only"> theme</span>
     </button>
   );
 }

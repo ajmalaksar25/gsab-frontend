@@ -27,12 +27,13 @@ export default function TurnSheet({ children }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const stage = el.querySelector(".turn__stage");
+    const sheet = el.querySelector(".turn__sheet");
     let frame = 0;
     const draw = () => {
       frame = 0;
       const box = el.getBoundingClientRect();
-      const run = box.height - innerHeight;
+      const run = getComputedStyle(stage).position === "sticky" ? box.height - innerHeight : 0;
       const turning = [...el.querySelectorAll(".turn__row")];
       // Hold the front for a moment, turn the rows one after another, then hold the back.
       const scrolled = run > 0 ? -box.top / run : 0;
@@ -47,13 +48,20 @@ export default function TurnSheet({ children }) {
     const ask = () => {
       frame ||= requestAnimationFrame(draw);
     };
-    draw();
+    // Rows that no longer fit the pinned window (zoom, wide letter spacing) lie still instead.
+    const fit = () => {
+      el.removeAttribute("data-still");
+      const last = sheet.lastElementChild;
+      el.toggleAttribute("data-still", last.offsetTop + last.offsetHeight > sheet.clientHeight + 1);
+      ask();
+    };
+    fit();
     addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
+    addEventListener("resize", fit);
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("scroll", ask);
-      removeEventListener("resize", ask);
+      removeEventListener("resize", fit);
     };
   }, [data.length]);
 
