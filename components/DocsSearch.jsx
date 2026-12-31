@@ -42,7 +42,6 @@ export default function DocsSearch() {
           setLoadError(false);
         })
         .catch(() => {
-          setIndex([]);
           setLoadError(true);
         });
     }
@@ -125,7 +124,7 @@ export default function DocsSearch() {
               </button>
             </div>
             <div className="docs-search__results" role="listbox" id="docs-search-listbox" aria-label="Documentation results">
-              {index === null && <p className="docs-search__state">Loading the docs index…</p>}
+              {index === null && !loadError && <p className="docs-search__state">Loading the docs index…</p>}
               {loadError && <p className="docs-search__state">The search index could not be loaded.</p>}
               {index !== null && !loadError && results.length === 0 && (
                 <p className="docs-search__state">No docs match “{query}”.</p>

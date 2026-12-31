@@ -9,33 +9,33 @@ import { DEMO_SHEET_URL } from "../../lib/demo-shared";
 import { GITHUB_JS, JS_VERSION, NPM_JS, PYPI, SITE_URL } from "../../lib/links";
 
 const jsCode = `<span class="tok-com">// in your browser — no auth, it's a public sheet</span>
-<span class="tok-key">import</span> { connect } <span class="tok-key">from</span> <span class="tok-str">"gsab-js"</span>;
-<span class="tok-key">import</span> { useSheet } <span class="tok-key">from</span> <span class="tok-str">"gsab-js/react"</span>;
+<span class="tok-key">import</span> { connect } <span class="tok-key">from</span> "gsab-js";
+<span class="tok-key">import</span> { useSheet } <span class="tok-key">from</span> "gsab-js/react";
 
-<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>(<span class="tok-str">"&lt;sheet url or id&gt;"</span>).<span class="tok-fn">sheet</span>();
-<span class="tok-key">const</span> { rows, loading, error } = <span class="tok-fn">useSheet</span>(db, { key: <span class="tok-str">"id"</span> });
+<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>("&lt;sheet url or id&gt;").<span class="tok-fn">sheet</span>();
+<span class="tok-key">const</span> { rows, loading, error } = <span class="tok-fn">useSheet</span>(db, { key: "id" });
 
 <span class="tok-com">// on the server — writes need a Google sign-in</span>
-<span class="tok-key">import</span> { refreshTokenAuth } <span class="tok-key">from</span> <span class="tok-str">"gsab-js/node"</span>;
+<span class="tok-key">import</span> { refreshTokenAuth } <span class="tok-key">from</span> "gsab-js/node";
 <span class="tok-key">const</span> serverDb = <span class="tok-fn">connect</span>({ spreadsheetId, auth: <span class="tok-fn">refreshTokenAuth</span>() }).<span class="tok-fn">sheet</span>(schema);
-<span class="tok-key">await</span> serverDb.<span class="tok-fn">insert</span>({ id: 5, name: <span class="tok-str">"You"</span>, email: <span class="tok-str">"you@example.com"</span> });`;
+<span class="tok-key">await</span> serverDb.<span class="tok-fn">insert</span>({ id: 5, name: "You", email: "you@example.com" });`;
 
 const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab; gsab auth login)</span>
 <span class="tok-key">import</span> asyncio
 <span class="tok-key">from</span> gsab <span class="tok-key">import</span> SheetConnection, SheetManager, Schema, Field, FieldType
 
-schema = <span class="tok-fn">Schema</span>(<span class="tok-str">"team"</span>, [
-    <span class="tok-fn">Field</span>(<span class="tok-str">"id"</span>, FieldType.INTEGER, primary_key=<span class="tok-key">True</span>),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"name"</span>, FieldType.STRING),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"email"</span>, FieldType.STRING),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"role"</span>, FieldType.STRING, default=<span class="tok-str">"member"</span>),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"status"</span>, FieldType.STRING, default=<span class="tok-str">"active"</span>),
+schema = <span class="tok-fn">Schema</span>("team", [
+    <span class="tok-fn">Field</span>("id", FieldType.INTEGER, primary_key=<span class="tok-key">True</span>),
+    <span class="tok-fn">Field</span>("name", FieldType.STRING),
+    <span class="tok-fn">Field</span>("email", FieldType.STRING),
+    <span class="tok-fn">Field</span>("role", FieldType.STRING, default="member"),
+    <span class="tok-fn">Field</span>("status", FieldType.STRING, default="active"),
 ])
 
 <span class="tok-key">async def</span> <span class="tok-fn">main</span>():
-    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, sheet_id=<span class="tok-str">"&lt;sheet id&gt;"</span>)
-    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({<span class="tok-str">"id"</span>: 5, <span class="tok-str">"name"</span>: <span class="tok-str">"You"</span>, <span class="tok-str">"email"</span>: <span class="tok-str">"you@example.com"</span>})
-    <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"status"</span>: <span class="tok-str">"active"</span>}))
+    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, sheet_id="&lt;sheet id&gt;")
+    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({"id": 5, "name": "You", "email": "you@example.com"})
+    <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({"status": "active"}))
 
 asyncio.<span class="tok-fn">run</span>(main())`;
 
@@ -63,7 +63,7 @@ export default function Demo() {
   return (
     <>
       <SiteHeader />
-      <main className="sheet demo" id="main-content">
+      <main className="sheet" id="main-content">
         <header className="row top" data-fx='connect("<sheet url or id>").sheet()'>
           <h1>A team directory, running on a spreadsheet</h1>
           <p>
@@ -83,7 +83,7 @@ export default function Demo() {
 
         <section className="row back" data-fx='useSheet(db, { key: "id" })'>
           <h2>What this page actually runs</h2>
-          <div className="back__code">
+          <div>
             <CopyCodeButtons>
               <CodeTabs
                 tabs={[{ label: "JavaScript" }, { label: "Python" }]}

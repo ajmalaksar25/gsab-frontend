@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <>
       <SiteHeader />
-      <main className="sheet legal" id="main-content">
+      <main className="sheet" id="main-content">
         <header className="row top">
           <h1>Privacy Policy</h1>
           <p>Last updated: 17 December 2026</p>

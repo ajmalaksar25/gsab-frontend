@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="sheet lost" id="main-content">
+      <main className="sheet" id="main-content">
         <div className="row">
           <CellArt lines={REF} cols={29} rows={11} layers={24} />
         </div>

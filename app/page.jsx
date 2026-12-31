@@ -46,42 +46,42 @@ const pythonCodeHtml = `<span class="tok-key">import</span> asyncio
     Field, FieldType, Schema, SheetConnection, SheetManager
 )
 
-team = <span class="tok-fn">Schema</span>(<span class="tok-str">"team"</span>, [
-    <span class="tok-fn">Field</span>(<span class="tok-str">"id"</span>, FieldType.INTEGER, primary_key=<span class="tok-key">True</span>),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"name"</span>, FieldType.STRING),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"role"</span>, FieldType.STRING, default=<span class="tok-str">"member"</span>),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"status"</span>, FieldType.STRING, default=<span class="tok-str">"active"</span>),
+team = <span class="tok-fn">Schema</span>("team", [
+    <span class="tok-fn">Field</span>("id", FieldType.INTEGER, primary_key=<span class="tok-key">True</span>),
+    <span class="tok-fn">Field</span>("name", FieldType.STRING),
+    <span class="tok-fn">Field</span>("role", FieldType.STRING, default="member"),
+    <span class="tok-fn">Field</span>("status", FieldType.STRING, default="active"),
 ])
 
 <span class="tok-key">async def</span> <span class="tok-fn">main</span>():
     db = <span class="tok-fn">SheetManager</span>(<span class="tok-fn">SheetConnection</span>(), team)
-    <span class="tok-key">await</span> db.<span class="tok-fn">create_sheet</span>(<span class="tok-str">"Team Directory"</span>)
-    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({<span class="tok-str">"id"</span>: 1, <span class="tok-str">"name"</span>: <span class="tok-str">"Ada Lovelace"</span>, <span class="tok-str">"role"</span>: <span class="tok-str">"admin"</span>})
-    <span class="tok-fn">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"role"</span>: <span class="tok-str">"admin"</span>}))
+    <span class="tok-key">await</span> db.<span class="tok-fn">create_sheet</span>("Team Directory")
+    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({"id": 1, "name": "Ada Lovelace", "role": "admin"})
+    <span class="tok-fn">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({"role": "admin"}))
 
 asyncio.<span class="tok-fn">run</span>(<span class="tok-fn">main</span>())`;
 
-const jsCodeHtml = `<span class="tok-key">import</span> { connect, defineSchema } <span class="tok-key">from</span> <span class="tok-str">"gsab-js"</span>;
-<span class="tok-key">import</span> { loopbackAuth } <span class="tok-key">from</span> <span class="tok-str">"gsab-js/node"</span>;
+const jsCodeHtml = `<span class="tok-key">import</span> { connect, defineSchema } <span class="tok-key">from</span> "gsab-js";
+<span class="tok-key">import</span> { loopbackAuth } <span class="tok-key">from</span> "gsab-js/node";
 
-<span class="tok-key">const</span> team = <span class="tok-fn">defineSchema</span>({ name: <span class="tok-str">"team"</span>, fields: {
-  id: { type: <span class="tok-str">"integer"</span>, primaryKey: <span class="tok-key">true</span> },
-  name: { type: <span class="tok-str">"string"</span> },
-  role: { type: <span class="tok-str">"string"</span>, default: <span class="tok-str">"member"</span> },
-  status: { type: <span class="tok-str">"string"</span>, default: <span class="tok-str">"active"</span> },
+<span class="tok-key">const</span> team = <span class="tok-fn">defineSchema</span>({ name: "team", fields: {
+  id: { type: "integer", primaryKey: <span class="tok-key">true</span> },
+  name: { type: "string" },
+  role: { type: "string", default: "member" },
+  status: { type: "string", default: "active" },
 } });
 
 <span class="tok-key">const</span> db = <span class="tok-fn">connect</span>({ auth: <span class="tok-key">await</span> <span class="tok-fn">loopbackAuth</span>() }).<span class="tok-fn">sheet</span>(team);
-<span class="tok-key">await</span> db.<span class="tok-fn">createSheet</span>(<span class="tok-str">"Team Directory"</span>);
-<span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({ id: 1, name: <span class="tok-str">"Ada Lovelace"</span>, role: <span class="tok-str">"admin"</span> });
-<span class="tok-fn">console.log</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({ role: <span class="tok-str">"admin"</span> }));`;
+<span class="tok-key">await</span> db.<span class="tok-fn">createSheet</span>("Team Directory");
+<span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({ id: 1, name: "Ada Lovelace", role: "admin" });
+<span class="tok-fn">console.log</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({ role: "admin" }));`;
 
 export default function Home() {
   return (
     <>
       <SiteHeader />
 
-      <main id="main-content" className="sheet home">
+      <main id="main-content" className="sheet">
         <section className="row hero" data-fx="await db.bulk_insert(cells)">
           <h1>
             <span className="sr-only">A database your whole team can edit.</span>
