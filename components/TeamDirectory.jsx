@@ -30,14 +30,58 @@ function rowLabel(row) {
   return String(row.name || `row ${row.id}`);
 }
 
+const EMPTY = { name: "", email: "", role: "member" };
+
+function AddPerson({ busy, onAdd }) {
+  const [form, setForm] = useState(EMPTY);
+
+  async function add(e) {
+    e.preventDefault();
+    if (await onAdd(form)) setForm(EMPTY);
+  }
+
+  return (
+    <form className="row add" onSubmit={add} data-fx="await db.insert(person)">
+      <input
+        type="text"
+        aria-label="Full name"
+        placeholder="Full name"
+        value={form.name}
+        required
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+      />
+      <input
+        aria-label="Email address"
+        placeholder="email@example.com"
+        type="email"
+        value={form.email}
+        required
+        onChange={(e) => setForm({ ...form, email: e.target.value })}
+      />
+      <select
+        aria-label="Role for new person"
+        value={form.role}
+        onChange={(e) => setForm({ ...form, role: e.target.value })}
+      >
+        {ROLES.map((x) => (
+          <option key={x}>{x}</option>
+        ))}
+      </select>
+      <button className="btn" type="submit" disabled={busy}>
+        {busy ? "Working…" : "Add person"}
+      </button>
+    </form>
+  );
+}
+
 export default function TeamDirectory() {
   const { rows, loading, error, refresh, cache } = useSheet(db, { key: "id", interval: 2500 });
-  usePauseWhenHidden(cache);
+  const ref = useRef(null);
+  usePauseWhenHidden(cache, ref);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null); // { at: "bar" | "form" | row id, message }
   const [removed, setRemoved] = useState(null);
   const undoRef = useRef(null);
-  const [form, setForm] = useState({ name: "", email: "", role: "member" });
 
   useEffect(() => undoRef.current?.focus({ preventScroll: true }), [removed]);
 
@@ -66,11 +110,6 @@ export default function TeamDirectory() {
     }
   }
 
-  async function add(e) {
-    e.preventDefault();
-    if (await call("POST", form, "form")) setForm({ name: "", email: "", role: "member" });
-  }
-
   function undo() {
     if (busy) return;
     const { name, email, role, status } = removed;
@@ -96,7 +135,7 @@ export default function TeamDirectory() {
   const active = sorted.filter((r) => String(r.status) === "active").length;
 
   return (
-    <>
+    <div ref={ref}>
       <div className="row team-bar" data-fx="await db.read()">
         <p className={error ? "is-suspended" : ""}>
           {error
@@ -195,37 +234,8 @@ export default function TeamDirectory() {
         </div>
       )}
 
-      <form className="row add" onSubmit={add} data-fx="await db.insert(person)">
-        <input
-          type="text"
-          aria-label="Full name"
-          placeholder="Full name"
-          value={form.name}
-          required
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          aria-label="Email address"
-          placeholder="email@example.com"
-          type="email"
-          value={form.email}
-          required
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
-        <select
-          aria-label="Role for new person"
-          value={form.role}
-          onChange={(e) => setForm({ ...form, role: e.target.value })}
-        >
-          {ROLES.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <button className="btn" type="submit" disabled={busy}>
-          {busy ? "Working…" : "Add person"}
-        </button>
-      </form>
+      <AddPerson busy={busy} onAdd={(person) => call("POST", person, "form")} />
       {problemAt === "form" && problemRow}
-    </>
+    </div>
   );
 }
