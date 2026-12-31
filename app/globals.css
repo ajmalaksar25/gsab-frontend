@@ -33,6 +33,7 @@
 
   --gutter: 48px;
   --pad: clamp(16px, 2.6vw, 40px);
+  --gap: clamp(24px, 4vw, 64px);
   --head: 52px;
   --tabs: calc(44px + env(safe-area-inset-bottom));
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -135,13 +136,15 @@ button {
   border: 0;
 }
 
-a {
+a,
+.plain {
   color: var(--people);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-a:hover {
+a:hover,
+.plain:hover {
   text-decoration-thickness: 2px;
 }
 
@@ -224,7 +227,8 @@ a:hover {
   transform: translateY(1px);
 }
 
-.btn:disabled {
+.btn:disabled,
+.plain:disabled {
   opacity: 0.55;
   cursor: progress;
 }
@@ -589,7 +593,7 @@ kbd {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 24px clamp(24px, 4vw, 64px);
+  gap: 24px var(--gap);
   padding: 32px var(--pad);
 }
 
@@ -597,7 +601,8 @@ kbd {
   max-width: 38ch;
 }
 
-.offer__go {
+.offer__go,
+.lost__go {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -752,7 +757,7 @@ kbd {
 .back {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-  gap: 24px clamp(24px, 4vw, 64px);
+  gap: 24px var(--gap);
   padding: clamp(40px, 7vw, 104px) var(--pad);
   background: var(--back);
   color: var(--on-back);
@@ -767,7 +772,11 @@ kbd {
   color: var(--on-back);
 }
 
-.back h2 {
+.back h2,
+.points h2,
+.limits h2,
+.playground__intro h2,
+.agent h2 {
   font-size: clamp(2rem, 4vw, 3.5rem);
 }
 
@@ -799,7 +808,6 @@ kbd {
 /* what you get */
 .points h2 {
   padding: clamp(56px, 8vw, 112px) var(--pad) 24px;
-  font-size: clamp(2rem, 4vw, 3.5rem);
 }
 
 .points h2::before {
@@ -810,7 +818,7 @@ kbd {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   align-items: baseline;
-  gap: 4px clamp(24px, 4vw, 64px);
+  gap: 4px var(--gap);
   padding: clamp(16px, 2vw, 28px) var(--pad);
   transition: background-color 0.16s var(--ease);
 }
@@ -853,12 +861,8 @@ kbd {
 .limits {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 16px clamp(24px, 4vw, 64px);
+  gap: 16px var(--gap);
   padding: clamp(56px, 8vw, 112px) var(--pad);
-}
-
-.limits h2 {
-  font-size: clamp(2rem, 4vw, 3.5rem);
 }
 
 .limits p {
@@ -909,12 +913,7 @@ kbd {
   color: var(--back);
 }
 
-.copycode-host {
-  min-width: 0;
-}
-
-.copycode-host [role="tabpanel"],
-.copycode-host .doc-pre {
+.copycode-host [role="tabpanel"] {
   position: relative;
 }
 
@@ -984,7 +983,7 @@ kbd {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: end;
-  gap: 20px clamp(24px, 4vw, 64px);
+  gap: 20px var(--gap);
   padding: clamp(40px, 7vw, 104px) var(--pad) clamp(32px, 4vw, 56px);
 }
 
@@ -1003,19 +1002,7 @@ kbd {
 .plain {
   min-height: 44px;
   padding: 4px 0;
-  color: var(--people);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.plain:hover {
-  text-decoration-thickness: 2px;
-}
-
-.plain:disabled {
-  opacity: 0.55;
-  cursor: progress;
+  text-decoration-line: underline;
 }
 
 .problem {
@@ -1166,7 +1153,11 @@ select option {
 }
 
 .team__row :focus-visible,
-.add :focus-visible {
+.add :focus-visible,
+.docs-nav a:focus-visible,
+.docs-drawer summary:focus-visible,
+.doc-toc a:focus-visible,
+.copypage :focus-visible {
   outline-offset: -2px;
 }
 
@@ -1209,13 +1200,8 @@ select option {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: end;
-  gap: 24px clamp(24px, 4vw, 64px);
+  gap: 24px var(--gap);
   padding: clamp(56px, 8vw, 112px) var(--pad) 40px;
-}
-
-.playground__intro h2,
-.agent h2 {
-  font-size: clamp(2rem, 4vw, 3.5rem);
 }
 
 .playground__controls {
@@ -1247,11 +1233,12 @@ select option {
 }
 
 .result,
+.take,
 .agent,
 .clause {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-  gap: 16px clamp(24px, 4vw, 64px);
+  gap: 16px var(--gap);
   padding: 32px var(--pad);
 }
 
@@ -1321,10 +1308,8 @@ select option {
 }
 
 .take {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-  gap: 8px clamp(24px, 4vw, 64px);
-  padding: 40px var(--pad);
+  row-gap: 8px;
+  padding-block: 40px;
 }
 
 .take h3 {
@@ -1363,10 +1348,6 @@ select option {
   padding: 16px;
   font-size: 0.875rem;
   line-height: 1.7;
-}
-
-.back__code {
-  min-width: 0;
 }
 
 .back p a {
@@ -1433,9 +1414,6 @@ select option {
 }
 
 .lost__go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
   grid-column: 1 / -1;
 }
 
@@ -1476,10 +1454,6 @@ select option {
   color: var(--ink);
 }
 
-.docs-nav a:focus-visible {
-  outline-offset: -2px;
-}
-
 .docs-nav .is-active {
   box-shadow: inset 0 0 0 2px var(--people);
   color: var(--people);
@@ -1505,7 +1479,6 @@ select option {
 /* The article is numbered like the rest of the site: one row per section. */
 .docs__body {
   counter-reset: row;
-  min-width: 0;
   padding-left: var(--gutter);
   background: linear-gradient(var(--front-2), var(--front-2)) 0 0 / var(--gutter) 100% no-repeat;
 }
@@ -1533,11 +1506,11 @@ select option {
   padding: clamp(32px, 4vw, 64px) var(--pad) 64px;
 }
 
-.doc-md > * {
+.doc-md > :not(h2) {
   max-width: 72ch;
 }
 
-.doc-md > :is(.lang-tabs, pre, table, h2) {
+.doc-md > :is(.lang-tabs, pre, table) {
   max-width: 960px;
 }
 
@@ -1552,15 +1525,10 @@ select option {
 .doc-md h2 {
   counter-increment: row;
   position: relative;
-  max-width: none;
   margin: 56px calc(var(--pad) * -1) 16px;
   padding: 24px var(--pad) 0;
   border-top: 1px solid var(--grid);
   font-size: clamp(1.625rem, 2.6vw, 2.25rem);
-}
-
-.doc-md > h2 {
-  max-width: none;
 }
 
 .doc-md h2::before {
@@ -1634,12 +1602,8 @@ select option {
   white-space: nowrap;
 }
 
-.doc-md :is(p, li, td) code {
+.doc-md :is(p, li) code {
   overflow-wrap: anywhere;
-}
-
-.doc-md td code {
-  overflow-wrap: normal;
 }
 
 .doc-md pre {
@@ -1758,12 +1722,8 @@ select option {
   text-decoration: underline;
 }
 
-.doc-toc a:focus-visible {
-  outline-offset: -2px;
-}
-
-.doc-toc__l3 {
-  padding-left: 32px !important;
+.doc-toc .doc-toc__l3 {
+  padding-left: 32px;
 }
 
 .docpage__pager {
@@ -1806,10 +1766,6 @@ select option {
 .copypage > button:hover,
 .copypage__menu > :hover {
   background: var(--people-tint);
-}
-
-.copypage :focus-visible {
-  outline-offset: -2px;
 }
 
 .copypage__toggle {
@@ -1984,7 +1940,7 @@ select option {
   padding: 40px var(--pad) 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 16px clamp(24px, 4vw, 64px);
+  gap: 16px var(--gap);
   font-size: 0.9375rem;
 }
 
@@ -2251,10 +2207,6 @@ select option {
 
   .docs-drawer summary::-webkit-details-marker {
     display: none;
-  }
-
-  .docs-drawer summary:focus-visible {
-    outline-offset: -2px;
   }
 
   .docs-drawer[open] .docs-drawer__chevron {
