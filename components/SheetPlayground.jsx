@@ -202,6 +202,7 @@ export default function SheetPlayground() {
 
   async function loadSheet(value = input) {
     const seq = ++requestSeq.current;
+    querySeq.current += 1;
     setStatus("loading");
     setError("");
     setQueryRows(null);
