@@ -1,12 +1,13 @@
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
+import { pageMeta } from "../../lib/page-meta";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Privacy Policy",
   description: "How the GSAB software and website handle your data.",
-  alternates: { canonical: "/privacy" },
-};
+  path: "/privacy",
+});
 
 export default function Privacy() {
   return (
@@ -34,12 +35,12 @@ export default function Privacy() {
           <h2>Your Google data</h2>
           <div>
             <p>
-              When you authorize GSAB with your Google Account, it requests the{" "}
-              <code>drive.file</code> scope by default. This grants access only to the Google
-              Sheets and files you create or explicitly open with GSAB — never your entire
-              Google Drive. The optional <code>--full</code> mode requests broader scopes; use it
-              only if you intend GSAB to reach your existing sheets. GSAB reads and writes your
-              data only as you direct it.
+              When you sign in with Google, GSAB asks for the <code>drive.file</code> scope by
+              default. GSAB can see and access only files it created or you opened with it. It
+              cannot see the rest of your Google Drive. The optional{" "}
+              <code>gsab auth login --full</code> command asks for access to all your spreadsheets
+              and your whole Google Drive; use it only when GSAB must reach sheets you already
+              have. GSAB reads and writes your data only as you direct it.
             </p>
           </div>
         </section>

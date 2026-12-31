@@ -42,7 +42,7 @@ test("a result links to the matching heading", () => {
   assert.equal(searchDocs(index, "uniqueness")[0].href, "/docs/schemas#keys--uniqueness");
 });
 
-test("an empty search lists pages and nonsense lists nothing", () => {
-  assert.equal(searchDocs(index, "").length, 8);
+test("an empty search lists every page and nonsense lists nothing", () => {
+  assert.equal(searchDocs(index, "").length, index.length);
   assert.deepEqual(searchDocs(index, "zzqqxx"), []);
 });

@@ -1,5 +1,7 @@
 # Querying
 
+The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one.
+
 `read()` filters support these operators: `$eq $ne $gt $gte $lt $lte $in $nin $contains $regex`.
 
 ```python
@@ -67,7 +69,7 @@ db.column("plan");  // -> "D"
 const page = await db.read({ plan: "pro" }, { sort: "-id", fields: ["id", "name"], offset: 0, limit: 10 });
 ```
 
-`query()` returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching `read()`; aggregates like `SUM(D)` stay gviz-native. In JavaScript, public no-auth queries return the gviz-coerced values directly.
+`query()` returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching `read()`; aggregates like `SUM(D)` keep the values Google returns. In JavaScript, `query()` returns Google's values as they are; use `select()` for rows in your schema's types.
 
 ## How heavy can the filtering get?
 
@@ -79,14 +81,14 @@ const page = await db.read({ plan: "pro" }, { sort: "-id", fields: ["id", "name"
 
 ```python
 await db.query(
-    "SELECT D, COUNT(A) WHERE C > 100 AND (B CONTAINS 'pro' OR B STARTS WITH 't') "
+    "SELECT D, COUNT(A) WHERE E >= 18 AND (B CONTAINS 'Ada' OR B STARTS WITH 'G') "
     "GROUP BY D ORDER BY COUNT(A) DESC LIMIT 5"
 )
 ```
 
 ```js
 await db.query(
-  "SELECT D, COUNT(A) WHERE C > 100 AND (B CONTAINS 'pro' OR B STARTS WITH 't') " +
+  "SELECT D, COUNT(A) WHERE E >= 18 AND (B CONTAINS 'Ada' OR B STARTS WITH 'G') " +
     "GROUP BY D ORDER BY COUNT(A) DESC LIMIT 5",
 );
 ```
@@ -95,11 +97,16 @@ So for read-heavy analytics — dashboards, leaderboards, reports — push the w
 
 **`read()` vs `query()`:** `read()` fetches the rows and filters in **your process**, so its operators (`$in`, `$regex`, `$contains`, …) are convenient but it pulls the whole tab first — fine for small/medium sheets. `query()` filters/sorts/aggregates **server-side** and returns only what matched — use it when the sheet is large or the filtering is heavy.
 
-> Server-side filtering on `DATE` columns isn't supported yet — filter dates locally via `read()`.
+> GSAB stores `DATE` and `DATETIME` values as ISO text, and `select()` compares them as text. For a column that holds real Google Sheets dates, pass `native_dates=True` to `select()` in Python, or write `date 'YYYY-MM-DD'` in `query()`.
 
 ## pandas bridge (Python)
 
 ```python
+import pandas as pd
+
+df = pd.DataFrame([
+    {"id": 7, "name": "Mary", "email": "mary@nasa.org", "plan": "pro", "age": 30, "active": True},
+])
 await db.from_dataframe(df)            # insert every row in bulk; returns count
 out = await db.to_dataframe()          # read into a DataFrame
 out = await db.to_dataframe({"plan": "pro"})

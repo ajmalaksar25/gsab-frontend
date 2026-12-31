@@ -29,15 +29,20 @@ A `SheetManager` (see [CRUD](/docs/crud)) binds this connection to a [schema](/d
 Easy mode (`drive.file`) covers sheets GSAB created. To work with a spreadsheet you already have, set its id directly — and use **DIY auth** (`gsab auth login --full`, or your own OAuth client with `-c`) so the broader scope can reach it. See [Authentication](/docs/authentication).
 
 ```python
+from gsab import SheetConnection, SheetManager
+
 db = SheetManager(SheetConnection(), schema)
 db.sheet_id = "1AbC...your-spreadsheet-id"   # the tab must match schema.name
 rows = await db.read()
 ```
 
 ```js
+import { connect } from "gsab-js";
+import { FULL_SCOPES, loopbackAuth } from "gsab-js/node";
+
 const db = connect({
   spreadsheetId: "1AbC...your-spreadsheet-id",
-  auth: await loopbackAuth(), // sign in with the broader scope first
+  auth: await loopbackAuth({ scopes: FULL_SCOPES }), // reach sheets gsab did not create
 }).sheet(schema);             // schema.name selects the tab
 const rows = await db.read();
 ```

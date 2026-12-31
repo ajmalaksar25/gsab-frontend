@@ -83,7 +83,7 @@ await db.deleteAll();                                   // every row; the header
 
 `insert()` returns the row as `read()` would give it back, with defaults and converted types filled in. `bulk_insert()` returns the count; in Python, pass `returning=True` to get the stored rows instead.
 
-### Every row, on purpose
+## Every row, on purpose
 
 `update()` and `delete()` need at least one real condition. A filter that would match every row raises `ValidationError` before anything is sent to Google: `{}`, or an `$or` with a blank entry such as `{"$or": [{"id": 1}, {}]}`. That usually means a form field or variable was empty. When you do mean every row, call `update_all()` / `delete_all()` (`updateAll()` / `deleteAll()` in JavaScript). They follow the same [`AccessPolicy`](/docs/access-control) as `update()` and `delete()`.
 

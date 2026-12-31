@@ -15,7 +15,7 @@ gsab auth login
 **DIY mode.** Reach your existing sheets, or bring your own OAuth client.
 
 ```bash
-gsab auth login --full                   # access ALL your sheets (broader scope)
+gsab auth login --full                   # asks for ALL your sheets and your whole Google Drive
 gsab auth login -c client_secret.json    # use your own OAuth client
 ```
 

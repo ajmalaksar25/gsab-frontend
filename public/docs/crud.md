@@ -3,13 +3,24 @@
 A `SheetManager` binds a connection to a schema and gives you async create / read / update / delete. Samples are shown in Python and JavaScript ([gsab-js](/docs/javascript)) — pick your language once and every block on the site follows.
 
 ```python
-from gsab import SheetManager
+from gsab import Field, FieldType, Schema, SheetConnection, SheetManager
+
+conn = SheetConnection()
+schema = Schema("users", [
+    Field("id",    FieldType.INTEGER, primary_key=True),
+    Field("name",  FieldType.STRING),
+    Field("email", FieldType.STRING),
+    Field("plan",  FieldType.STRING, default="free"),
+])
 
 db = SheetManager(conn, schema)
 sheet_id = await db.create_sheet("My App DB")   # creates the spreadsheet, returns its id
 
 row = await db.insert({"id": 101, "name": "Ada", "email": "ada@calc.org"})  # returns the stored row
-await db.bulk_insert([{...}, {...}])            # many rows in one append; returns count
+await db.bulk_insert([                          # many rows in one append; returns count
+    {"id": 102, "name": "Grace", "email": "grace@navy.org", "plan": "pro"},
+    {"id": 103, "name": "Alan", "email": "alan@park.org"},
+])
 
 # read everything, or filter:
 rows = await db.read()
@@ -27,14 +38,28 @@ await db.delete_sheet()                             # remove the whole spreadshe
 ```
 
 ```js
-import { connect } from "gsab-js";
+import { connect, defineSchema } from "gsab-js";
 import { loopbackAuth } from "gsab-js/node";
 
-const db = connect({ auth: await loopbackAuth() }).sheet(schema);
+const auth = await loopbackAuth();
+const schema = defineSchema({
+  name: "users",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    name: { type: "string", required: true },
+    email: { type: "string", required: true },
+    plan: { type: "string", default: "free" },
+  },
+});
+
+const db = connect({ auth }).sheet(schema);
 const sheetId = await db.createSheet("My App DB"); // creates the spreadsheet, returns its id
 
 const row = await db.insert({ id: 101, name: "Ada", email: "ada@calc.org" }); // returns the stored row
-await db.bulkInsert([{ /* … */ }, { /* … */ }]);   // many rows in one append; returns count
+await db.bulkInsert([                              // many rows in one append; returns count
+  { id: 102, name: "Grace", email: "grace@navy.org", plan: "pro" },
+  { id: 103, name: "Alan", email: "alan@park.org" },
+]);
 
 // read everything, or filter:
 let rows = await db.read();
@@ -52,7 +77,7 @@ await db.deleteAll();                                   // every row; the header
 
 `insert()` returns the row as `read()` would give it back, with defaults and converted types filled in. `bulk_insert()` returns the count; in Python, pass `returning=True` to get the stored rows instead.
 
-### Every row, on purpose
+## Every row, on purpose
 
 `update()` and `delete()` need at least one real condition. A filter that would match every row raises `ValidationError` before anything is sent to Google: `{}`, or an `$or` with a blank entry such as `{"$or": [{"id": 1}, {}]}`. That usually means a form field or variable was empty. When you do mean every row, call `update_all()` / `delete_all()` (`updateAll()` / `deleteAll()` in JavaScript). They follow the same [`AccessPolicy`](/docs/access-control) as `update()` and `delete()`.
 
@@ -67,6 +92,7 @@ schema = Schema("users", [
     Field("plan", FieldType.STRING, default="free"),
 ])
 db = SheetManager(conn, schema)
+await db.create_sheet("Upsert example")
 
 await db.insert({"id": 1, "name": "Ada", "plan": "pro"})
 await db.upsert({"id": 1, "plan": "free"})    # -> "updated"  (name "Ada" is kept)
@@ -78,21 +104,22 @@ await db.bulk_upsert([{"id": 1, "plan": "pro"}, {"id": 3, "name": "Eve"}])
 ```
 
 ```js
-const schema = {
+const schema = defineSchema({
   name: "users",
   fields: {
     id: { type: "integer", primaryKey: true },  // the key upsert matches on
     name: { type: "string" },
     plan: { type: "string", default: "free" },
   },
-};
+});
 const db = connect({ auth }).sheet(schema);
+await db.createSheet("Upsert example");
 
 await db.insert({ id: 1, name: "Ada", plan: "pro" });
 await db.upsert({ id: 1, plan: "free" });   // -> "updated"  (name "Ada" is kept)
 await db.upsert({ id: 2, name: "Lin" });    // -> "inserted"
 // match on another column instead of the primary key:
-await db.upsert({ email: "ada@calc.org", plan: "pro" }, { key: "email" });
+await db.upsert({ name: "Ada", plan: "pro" }, { key: "name" });
 ```
 
 `upsert()` returns `"inserted"` or `"updated"`; `bulk_upsert()` returns `{"inserted": n, "updated": m}`. Both default to the schema's primary key — pass `key="field"` to match on another column instead.
@@ -107,19 +134,23 @@ Both Python and JS support single-record lookups, counts, multi-tab tables in on
 
 ```python
 # Lookups & counts
-ada   = await db.get(101)                         # by primary key
+ada   = await db.get(1)                           # by primary key
 first = await db.find_one({"plan": "pro"})
 total = await db.count({"plan": "pro"})
 
 # Multi-tab inside an existing spreadsheet
-orders = SheetManager(conn, orders_schema, sheet_id=sheet_id)
+orders_schema = Schema("orders", [
+    Field("id", FieldType.INTEGER, primary_key=True),
+    Field("total", FieldType.FLOAT),
+])
+orders = SheetManager(conn, orders_schema, sheet_id=db.sheet_id)
 await orders.ensure_tab()                         # adds the tab + headers if missing
 csv = await orders.get_csv_url()                  # includes &gid=<tab_id>
 ```
 
 ```js
 // Lookups & counts
-const ada   = await db.get(101);                  // by primary key
+const ada   = await db.get(1);                    // by primary key
 const first = await db.findOne({ plan: "pro" });
 const total = await db.count({ plan: "pro" });
 
@@ -127,6 +158,10 @@ const total = await db.count({ plan: "pro" });
 await db.bulkUpsert([{ id: 1, plan: "pro" }, { id: 3, name: "Eve" }]);
 
 // Multi-tab inside an existing spreadsheet
+const ordersSchema = defineSchema({
+  name: "orders",
+  fields: { id: { type: "integer", primaryKey: true }, total: { type: "float" } },
+});
 const orders = connect({ spreadsheetId: sheetId, auth }).sheet(ordersSchema);
 await orders.ensureTab();                         // adds the tab + headers if missing
 ```
@@ -136,12 +171,22 @@ await orders.ensureTab();                         // adds the tab + headers if m
 `MemoryConnection` keeps sheets in memory, so your tests need no Google account or network. It runs the same validation, filters and type conversion. Only `query()` and `select().run()` are unavailable, because Google runs those.
 
 ```python
-from gsab import MemoryConnection, SheetManager
+import asyncio
+from gsab import Field, FieldType, MemoryConnection, Schema, SheetManager
 
-db = SheetManager(MemoryConnection(), schema)   # instead of SheetConnection()
-await db.create_sheet("test")
-await db.insert({"id": 1, "plan": "pro"})
-assert await db.count({"plan": "pro"}) == 1
+schema = Schema("users", [
+    Field("id",   FieldType.INTEGER, primary_key=True),
+    Field("name", FieldType.STRING),
+    Field("plan", FieldType.STRING, default="free"),
+])
+
+async def main():
+    db = SheetManager(MemoryConnection(), schema)   # instead of SheetConnection()
+    await db.create_sheet("test")
+    await db.insert({"id": 1, "name": "Ada", "plan": "pro"})
+    assert await db.count({"plan": "pro"}) == 1
+
+asyncio.run(main())
 ```
 
 ## Publish a sheet (public link)
