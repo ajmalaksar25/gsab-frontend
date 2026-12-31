@@ -9,6 +9,7 @@ import matter from "gray-matter";
 
 import { extractHeadings, plainTextExcerpt } from "../lib/docs.js";
 import { GITHUB, GITHUB_JS, JS_VERSION, NPM_JS, PY_VERSION, PYPI, SITE_URL } from "../lib/links.js";
+import { searchableText } from "./searchable-text.mjs";
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, "content", "docs");
@@ -44,17 +45,6 @@ for (const d of docs) fs.writeFileSync(path.join(outDocs, `${d.slug}.md`), `${d.
 
 // 2) client-side docs search index: keep display excerpts short, and include a compact
 // searchable text field covering commands and body text so CLI/API searches always match.
-function searchableText(markdown) {
-  return markdown
-    .replace(/```[a-z0-9_-]*\n/gi, " ")
-    .replace(/```/g, " ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_`~|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 const searchIndex = docs.map((d) => ({
   slug: d.slug,
   title: d.title,
@@ -75,7 +65,7 @@ const llms = [
   "> `gsab auth login` — no Google Cloud project required.",
   "",
   `Python ${PY_VERSION}: \`pip install gsab\` (extras: \`pip install "gsab[mcp]"\`,`,
-  `\`pip install "gsab[tui]"\`, \`pip install "gsab[pandas]"\`). Python 3.9+.`,
+  `\`pip install "gsab[tui]"\`, \`pip install "gsab[pandas]"\`). Python 3.10+.`,
   `JavaScript/TypeScript ${JS_VERSION}: \`npm install gsab-js\` — browser reads/queries on`,
   "public sheets, authenticated CRUD in Node, React bindings.",
   "",

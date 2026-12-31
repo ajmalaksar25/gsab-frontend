@@ -3,32 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-function headingText(item) {
-  return (item.headings ?? []).map((h) => h.text).join(" ");
-}
-
-function scoreItem(item, q) {
-  const title = item.title.toLowerCase();
-  const description = (item.description ?? "").toLowerCase();
-  const headings = headingText(item).toLowerCase();
-  const excerpt = (item.excerpt ?? "").toLowerCase();
-  const searchable = (item.searchable ?? "").toLowerCase();
-  if (!q) return 1;
-  let score = 0;
-  if (title.includes(q)) score += 8;
-  if (headings.includes(q)) score += 5;
-  if (description.includes(q)) score += 4;
-  if (excerpt.includes(q)) score += 2;
-  else if (searchable.includes(q)) score += 1;
-  return score;
-}
-
-function hrefFor(item, q) {
-  const base = `/docs/${item.slug}`;
-  if (!q) return base;
-  const hit = (item.headings ?? []).find((h) => h.text.toLowerCase().includes(q));
-  return hit ? `${base}#${hit.id}` : base;
-}
+import { buildIndex, searchDocs } from "../lib/docs-search";
 
 export default function DocsSearch() {
   const router = useRouter();
@@ -63,7 +38,7 @@ export default function DocsSearch() {
           return res.json();
         })
         .then((data) => {
-          setIndex(Array.isArray(data) ? data : []);
+          setIndex(buildIndex(data));
           setLoadError(false);
         })
         .catch(() => {
@@ -74,15 +49,7 @@ export default function DocsSearch() {
     return () => cancelAnimationFrame(frame);
   }, [open, index]);
 
-  const results = useMemo(() => {
-    if (!index) return [];
-    const q = query.trim().toLowerCase();
-    return index
-      .map((item, position) => ({ item, position, score: scoreItem(item, q), href: hrefFor(item, q) }))
-      .filter((result) => result.score > 0)
-      .sort((a, b) => b.score - a.score || a.position - b.position)
-      .slice(0, 8);
-  }, [index, query]);
+  const results = useMemo(() => (index ? searchDocs(index, query) : []), [index, query]);
 
   useEffect(() => setActive(0), [query, open]);
 
@@ -166,16 +133,16 @@ export default function DocsSearch() {
                   role="option"
                   aria-selected={i === active}
                   id={`docs-search-option-${i}`}
-                  key={result.item.slug}
+                  key={result.item.href}
                   className={`docs-search__result${i === active ? " is-active" : ""}`}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(result)}
                 >
                   <span className="docs-search__result-main">
                     <strong>{result.item.title}</strong>
-                    <span>{result.item.description || result.item.excerpt}</span>
+                    <span>{result.item.description}</span>
                   </span>
-                  <span className="docs-search__result-path">/docs/{result.item.slug}</span>
+                  <span className="docs-search__result-path">{result.item.href}</span>
                 </button>
               ))}
             </div>
