@@ -1,28 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useCopy } from "../lib/use-copy";
 
 /** A copyable command pill. Shows "copied" feedback briefly. */
-export default function CopyButton({ text, prompt = "$" }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* clipboard unavailable — no-op */
-    }
-  }
+export default function CopyButton({ text }) {
+  const [copied, copy] = useCopy();
 
   return (
-    <button type="button" className="cmd" onClick={copy} aria-label="Copy command">
-      <span className="cmd__prompt" aria-hidden="true">
-        {prompt}
-      </span>
+    <button type="button" className="cmd" onClick={() => copy(text)} aria-label="Copy command">
+      <span aria-hidden="true">$</span>
       <code className="cmd__text">{text}</code>
-      <span className={`cmd__state ${copied ? "is-copied" : ""}`}>{copied ? "Copied" : "Copy"}</span>
+      <span className="cmd__state">{copied ? "Copied" : "Copy"}</span>
     </button>
   );
 }

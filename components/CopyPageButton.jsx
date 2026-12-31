@@ -3,20 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 
 import { SITE_URL } from "../lib/links";
+import { useCopy } from "../lib/use-copy";
 
 /** Split button: copy this page's Markdown, or open it in an LLM / as raw .md.
  *  Mirrors the familiar "Copy page" control on modern docs sites. */
 export default function CopyPageButton({ slug, title, markdown }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy();
   const ref = useRef(null);
 
   const mdUrl = `${SITE_URL}/docs/${slug}.md`;
   const prompt = `Read ${mdUrl} — the GSAB "${title}" documentation — and help me use it.`;
 
   useEffect(() => {
+    if (!open) return undefined;
     function onDocClick(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (!ref.current.contains(e.target)) setOpen(false);
     }
     function onKey(e) {
       if (e.key === "Escape") setOpen(false);
@@ -27,22 +29,16 @@ export default function CopyPageButton({ slug, title, markdown }) {
       document.removeEventListener("click", onDocClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [open]);
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(markdown);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* clipboard unavailable — no-op */
-    }
+  async function copyPage() {
+    await copy(markdown);
     setOpen(false);
   }
 
   return (
     <div className="copypage" ref={ref}>
-      <button type="button" className="copypage__main" onClick={copy}>
+      <button type="button" onClick={copyPage}>
         {copied ? "Copied" : "Copy page"}
       </button>
       <button
@@ -57,7 +53,7 @@ export default function CopyPageButton({ slug, title, markdown }) {
       </button>
       {open && (
         <div className="copypage__menu" role="menu">
-          <button type="button" role="menuitem" onClick={copy}>
+          <button type="button" role="menuitem" onClick={copyPage}>
             Copy page as Markdown
           </button>
           <a

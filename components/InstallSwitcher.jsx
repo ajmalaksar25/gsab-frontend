@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState } from "react";
 
+import { useCopy } from "../lib/use-copy";
+
 const OPTIONS = [
   {
     id: "python",
@@ -25,18 +27,14 @@ const OPTIONS = [
 
 export default function InstallSwitcher() {
   const [idx, setIdx] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [copied, copy, setCopied] = useCopy();
   const baseId = useId().replace(/:/g, "");
   const refs = useRef([]);
   const option = OPTIONS[idx];
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(option.command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
-    } catch {
-    }
+  function select(i) {
+    setIdx(i);
+    setCopied(false);
   }
 
   function onKeyDown(event, i) {
@@ -44,8 +42,7 @@ export default function InstallSwitcher() {
     event.preventDefault();
     const delta = event.key === "ArrowRight" ? 1 : -1;
     const next = (i + delta + OPTIONS.length) % OPTIONS.length;
-    setIdx(next);
-    setCopied(false);
+    select(next);
     refs.current[next]?.focus();
   }
 
@@ -65,10 +62,7 @@ export default function InstallSwitcher() {
             aria-controls={`${baseId}-panel`}
             tabIndex={i === idx ? 0 : -1}
             className={`install-switch__tab${i === idx ? " is-active" : ""}`}
-            onClick={() => {
-              setIdx(i);
-              setCopied(false);
-            }}
+            onClick={() => select(i)}
             onKeyDown={(event) => onKeyDown(event, i)}
           >
             {item.label}
@@ -85,7 +79,7 @@ export default function InstallSwitcher() {
           <code>{option.command}</code>
           <span>{option.note}</span>
         </div>
-        <button type="button" className="install-switch__copy" onClick={copy} aria-label={`Copy ${option.label} install command`}>
+        <button type="button" className="install-switch__copy" onClick={() => copy(option.command)} aria-label={`Copy ${option.label} install command`}>
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
