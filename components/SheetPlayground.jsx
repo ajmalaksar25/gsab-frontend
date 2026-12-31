@@ -151,7 +151,7 @@ function Snippet({ title, children }) {
         <span>{title}</span>
         <CopySnippetButton text={children} />
       </figcaption>
-      <pre>
+      <pre tabIndex={0}>
         <code>{children}</code>
       </pre>
     </figure>

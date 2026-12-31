@@ -16,7 +16,7 @@ export default function Privacy() {
       <main className="sheet" id="main-content">
         <header className="row top">
           <h1>Privacy Policy</h1>
-          <p>Last updated: 17 December 2026</p>
+          <p>Last updated: 31 December 2026</p>
         </header>
 
         <section className="row clause">
