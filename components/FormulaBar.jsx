@@ -10,7 +10,9 @@ function forPath(pathname) {
 
 /** The sheet row an element sits in, so the cell name matches the number in the gutter. */
 export function cellOf(el) {
-  const rows = [...document.querySelectorAll(".row, .turn__row")];
+  const rows = [...document.querySelectorAll(".row, .turn__row")].filter(
+    (r) => getComputedStyle(r).counterIncrement !== "none",
+  );
   const row = el.matches(".row") ? el : el.querySelector(".turn__row, .row");
   return `A${rows.indexOf(row) + 1}`;
 }

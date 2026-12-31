@@ -5,6 +5,7 @@ import { connect, parseSheetId } from "gsab-js";
 
 import { columnLetter } from "../lib/cells";
 import { DEMO_SHEET_ID, DEMO_SHEET_URL } from "../lib/demo-shared";
+import { focusIfScrolling } from "../lib/focus-if-scrolling";
 import { say } from "../lib/say";
 import { useCopy } from "../lib/use-copy";
 
@@ -151,7 +152,7 @@ function Snippet({ title, children }) {
         <span>{title}</span>
         <CopySnippetButton text={children} />
       </figcaption>
-      <pre tabIndex={0}>
+      <pre ref={focusIfScrolling}>
         <code>{children}</code>
       </pre>
     </figure>
@@ -165,7 +166,7 @@ const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
   const shown = rows.slice(0, MAX_ROWS_SHOWN);
   return (
     <>
-      <div className="playground__tablewrap">
+      <div className="playground__tablewrap" ref={focusIfScrolling}>
         <table className="playground__table">
           <thead>
             <tr>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { focusIfScrolling } from "../lib/focus-if-scrolling";
 import { say } from "../lib/say";
 
 export default function CopyCodeButtons({ children, className = "" }) {
@@ -32,13 +33,9 @@ export default function CopyCodeButtons({ children, className = "" }) {
       pre.appendChild(button);
       return button;
     });
-    // Safari gives a scrolling block no focus of its own, so arrow keys could not scroll it.
-    const watch = new ResizeObserver((entries) => {
-      for (const { target } of entries) target.tabIndex = target.scrollWidth > target.clientWidth ? 0 : -1;
-    });
-    for (const pre of blocks) for (const box of [pre, pre.querySelector("code")]) watch.observe(box);
+    const stops = blocks.flatMap((pre) => [pre, pre.querySelector("code")]).map(focusIfScrolling);
     return () => {
-      watch.disconnect();
+      stops.forEach((stop) => stop());
       buttons.forEach((button) => button.remove());
     };
   }, []);
