@@ -119,8 +119,7 @@ export default function DocsSearch() {
   return (
     <>
       <button type="button" className="docs-search-trigger" onClick={() => setOpen(true)} aria-keyshortcuts="Meta+K Control+K">
-        <span aria-hidden="true">⌕</span>
-        <span className="docs-search-trigger__label">Search docs</span>
+        <span className="docs-search-trigger__label">Search</span>
         <kbd>⌘K</kbd>
       </button>
       {open && (
@@ -138,14 +137,13 @@ export default function DocsSearch() {
         >
           <div className="docs-search__panel">
             <div className="docs-search__box">
-              <span aria-hidden="true">⌕</span>
               <input
                 ref={inputRef}
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={onInputKeyDown}
-                placeholder="Search docs, commands, headings…"
+                placeholder="Search the docs"
                 aria-label="Search documentation"
                 role="combobox"
                 aria-expanded="true"
@@ -153,7 +151,7 @@ export default function DocsSearch() {
                 aria-activedescendant={results.length ? `docs-search-option-${active}` : undefined}
               />
               <button type="button" className="docs-search__esc" onClick={close}>
-                esc
+                Esc
               </button>
             </div>
             <div className="docs-search__results" role="listbox" id="docs-search-listbox" aria-label="Documentation results">

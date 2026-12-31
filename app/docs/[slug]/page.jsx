@@ -115,9 +115,9 @@ export default async function DocPage({ params }) {
   return (
     <>
       <div className="docpage__top">
-        <span className="eyebrow">
-          Docs · py v{PY_VERSION} · js v{JS_VERSION}
-        </span>
+        <p>
+          Python {PY_VERSION}, JavaScript {JS_VERSION}
+        </p>
         <CopyPageButton slug={doc.slug} title={doc.title} markdown={doc.content} />
       </div>
 

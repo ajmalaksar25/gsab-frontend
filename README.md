@@ -41,7 +41,8 @@ For local development the API falls back to `loopbackAuth()`, reusing the `gsab 
 
 - Copy / sections live in `app/page.jsx` and `app/demo/page.jsx`.
 - Design system (colours, type, spacing, motion) lives in `app/globals.css` under `:root` and `[data-theme="dark"]`.
-- Fonts: Fraunces (display), Hanken Grotesk (body), JetBrains Mono (code) via `app/layout.jsx`.
+- Font: Recursive, one variable family for people (casual) and code (mono), via `app/layout.jsx`.
+- What the design means and how to extend it: `DESIGN.md`. The letters made of cells are in `lib/cells.js`.
 
 ## Deploy (Vercel)
 

@@ -17,25 +17,25 @@ export default function CopyCodeButtons({ children, className = "" }) {
       button.type = "button";
       button.className = "code-copy";
       button.setAttribute("aria-label", "Copy code");
-      button.textContent = "copy";
+      button.textContent = "Copy";
       let timer = null;
       button.addEventListener("click", async () => {
         const clone = pre.cloneNode(true);
         clone.querySelectorAll(".code-copy").forEach((el) => el.remove());
         try {
           await navigator.clipboard.writeText(clone.textContent.trim());
-          button.textContent = "copied";
+          button.textContent = "Copied";
           button.classList.add("is-copied");
           clearTimeout(timer);
           timer = setTimeout(() => {
-            button.textContent = "copy";
+            button.textContent = "Copy";
             button.classList.remove("is-copied");
           }, 1400);
         } catch {
-          button.textContent = "select";
+          button.textContent = "Select it";
           clearTimeout(timer);
           timer = setTimeout(() => {
-            button.textContent = "copy";
+            button.textContent = "Copy";
           }, 1400);
         }
       });

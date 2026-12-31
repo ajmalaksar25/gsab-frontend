@@ -61,37 +61,30 @@ export default function Demo() {
   return (
     <>
       <SiteHeader />
-      <main className="docs demo-page" id="main-content">
-        <div className="wrap demo-page__wrap">
-          <header className="docs__hero">
-            <span className="eyebrow">Live demo · Experimental</span>
-            <h1 className="display">A team directory, running on a spreadsheet</h1>
-            <p>
-              This table's database is a{" "}
-              <a href={DEMO_SHEET_URL} target="_blank" rel="noreferrer">
-                public Google Sheet
-              </a>
-              . Your browser reads it directly with the <code>gsab-js</code> client — no auth, no
-              API key — and polls for changes, so edits made by anyone (including directly in the
-              sheet) show up here within a few seconds. Writes go through this site's server using
-              the same library in Node. It's a shared toy: capped at 30 rows, rate-limited, and
-              can be reset by any visitor.
-            </p>
-          </header>
+      <main className="sheet demo" id="main-content">
+        <header className="row top" data-fx='connect("<sheet url or id>").sheet()'>
+          <h1>A team directory, running on a spreadsheet</h1>
+          <p>
+            Your browser reads this{" "}
+            <a href={DEMO_SHEET_URL} target="_blank" rel="noreferrer">
+              public Google Sheet
+            </a>{" "}
+            with <code>gsab-js</code>, no auth or API key. Polling picks up edits here or in the
+            sheet within a few seconds. Writes use <code>gsab-js</code> on this site&apos;s Node
+            server. Shared demo: 30-row cap, rate-limited. Anyone can reset it.
+          </p>
+        </header>
 
-          <TeamDirectory />
+        <TeamDirectory />
 
-          <SheetPlayground />
+        <SheetPlayground />
 
-          <section className="doc-sec">
-            <h2>What this page actually runs</h2>
+        <section className="row back" data-fx='useSheet(db, { key: "id" })'>
+          <h2>What this page actually runs</h2>
+          <div className="back__code">
             <CopyCodeButtons>
               <CodeTabs
-                chrome
-                tabs={[
-                  { label: "JavaScript", file: "TeamDirectory.jsx" },
-                  { label: "Python", file: "team_directory.py" },
-                ]}
+                tabs={[{ label: "JavaScript" }, { label: "Python" }]}
                 panels={[
                   <pre key="js">
                     <code dangerouslySetInnerHTML={{ __html: jsCode }} />
@@ -117,18 +110,17 @@ export default function Demo() {
               </a>
               .
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec mcp-snippet">
-            <span className="eyebrow">Agent setup</span>
-            <h2>Use the same sheet from your AI agent</h2>
-            <p>
-              Install the MCP extra, sign in once, then point any MCP client at command{" "}
-              <code>gsab</code> with args <code>["mcp"]</code>.
-            </p>
-            <CopyButton text='pip install "gsab[mcp]" && gsab mcp' />
-          </section>
-        </div>
+        <section className="row agent" data-fx="gsab mcp">
+          <h2>Use the same sheet from your AI agent</h2>
+          <p>
+            Install the MCP extra, sign in once, then point any MCP client at command{" "}
+            <code>gsab</code> with args <code>["mcp"]</code>.
+          </p>
+          <CopyButton text='pip install "gsab[mcp]" && gsab mcp' />
+        </section>
       </main>
       <SiteFooter />
     </>

@@ -37,7 +37,7 @@ export default function DocsNav({ docs }) {
       <details className="docs-drawer" ref={detailsRef}>
         <summary>
           <span>Browse documentation</span>
-          <span className="docs-drawer__chevron" aria-hidden="true">⌄</span>
+          <span className="docs-drawer__chevron" aria-hidden="true">▾</span>
         </summary>
         <nav className="docs-nav docs-nav--mobile" aria-label="Documentation pages">
           {linksFor(docs, pathname, close)}

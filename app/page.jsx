@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import HeroSheet from "../components/HeroSheet";
+import CellArt from "../components/CellArt";
+import TurnSheet from "../components/TurnSheet";
 import CodeTabs from "../components/CodeTabs";
 import CopyCodeButtons from "../components/CopyCodeButtons";
 import InstallSwitcher from "../components/InstallSwitcher";
@@ -12,13 +13,32 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
+const WIDE = [
+  { text: "A DATABASE", x: 2, y: 2, by: "code" },
+  { text: "YOUR WHOLE", x: 18, y: 11, by: "people" },
+  { text: "TEAM CAN EDIT.", x: 2, y: 20, by: "people" },
+];
+
+const TALL = [
+  { text: "A", x: 2, y: 2, by: "code" },
+  { text: "DATABASE", x: 2, y: 11, by: "code" },
+  { text: "YOUR", x: 26, y: 20, by: "people" },
+  { text: "WHOLE", x: 2, y: 29, by: "people" },
+  { text: "TEAM", x: 26, y: 38, by: "people" },
+  { text: "CAN EDIT.", x: 2, y: 47, by: "people" },
+];
+
+// Where the cursors rest: on empty cells, clear of the letters.
+const WIDE_PARK = { code: { x: 60, y: 7 }, people: { x: 7, y: 14 } };
+const TALL_PARK = { code: { x: 11, y: 5 }, people: { x: 9, y: 41 } };
+
 const POINTS = [
-  ["Schemas.", "Types, validation and primary keys, checked on every write.", "/docs/schemas"],
-  ["Queries.", "Let Google filter, sort and total the rows, and get back only the answer.", "/docs/querying"],
-  ["Sign-in.", "One browser login. No Google Cloud project to set up.", "/docs/authentication"],
-  ["React.", "Show a public sheet on your page and keep it up to date, with no sign-in.", "/docs/javascript"],
-  ["Agents.", "Give Claude, Codex or Cursor the same sheet through MCP.", "/docs/mcp"],
-  ["Encryption.", "Mark a field in Python and it is sealed before it reaches Google.", "/docs/encryption"],
+  ["Schemas", "Types, validation and primary keys, checked on every write.", "/docs/schemas", 'Field("id", FieldType.INTEGER, primary_key=True)'],
+  ["Queries", "Let Google filter, sort and total the rows, and get back only the answer.", "/docs/querying", 'await db.query("SELECT D, COUNT(A) GROUP BY D")'],
+  ["Sign-in", "One browser login. No Google Cloud project to set up.", "/docs/authentication", "gsab auth login"],
+  ["React", "Show a public sheet on your page and keep it up to date, with no sign-in.", "/docs/javascript", 'const { rows } = useSheet(db, { key: "id" })'],
+  ["Agents", "Give Claude, Codex or Cursor the same sheet through MCP.", "/docs/mcp", "gsab mcp"],
+  ["Encryption", "Mark a field in Python and it is sealed before it reaches Google.", "/docs/encryption", 'Field("secret", FieldType.STRING, encrypted=True)'],
 ];
 
 const pythonCodeHtml = `<span class="tok-key">from</span> gsab <span class="tok-key">import</span> (
@@ -57,36 +77,43 @@ export default function Home() {
     <>
       <SiteHeader />
 
-      <main id="main-content" className="home">
-        <section className="wrap home__open">
-          <h1>A database your whole team can edit.</h1>
-          <div className="home__offer">
-            <div>
-              <p>
-                GSAB turns a Google Sheet into your app&apos;s backend. Your code uses Python or
-                JavaScript. Everyone else opens the sheet.
-              </p>
-              <div className="home__cta">
-                <Link className="btn btn--primary" href="/docs/introduction">
-                  Get started
-                </Link>
-                <Link className="btn btn--ghost" href="/demo">
-                  Try the live demo
-                </Link>
-              </div>
-            </div>
-            <InstallSwitcher compact />
-          </div>
+      <main id="main-content" className="sheet home">
+        <section className="row hero" data-fx="await db.bulk_insert(cells)">
+          <h1>
+            <span className="sr-only">A database your whole team can edit.</span>
+            <CellArt lines={WIDE} cols={77} rows={29} className="only-wide" park={WIDE_PARK}>
+              <span className="hero__hint">Click cells to fill or clear them.</span>
+            </CellArt>
+            <CellArt lines={TALL} cols={51} rows={56} className="only-tall" park={TALL_PARK} />
+          </h1>
         </section>
 
-        <section className="wrap home__stage" id="start" aria-label="The same data in code and in the sheet">
+        <section className="row offer" data-fx="pip install gsab">
+          <p className="lead">
+            GSAB turns a Google Sheet into your app&apos;s backend. Your code uses Python or
+            JavaScript. Everyone else opens the sheet.
+          </p>
+          <div className="offer__go">
+            <Link className="btn" href="/docs/introduction">
+              Get started
+            </Link>
+            <Link className="btn btn--quiet" href="/demo">
+              Try the live demo
+            </Link>
+          </div>
+          <InstallSwitcher />
+        </section>
+
+        <TurnSheet>
+          <h2>What people type, and what code writes</h2>
+          <p>A real public Google Sheet, read by your browser with gsab-js.</p>
+        </TurnSheet>
+
+        <section className="row back" id="start" data-fx='await db.read({"role": "admin"})'>
+          <h2>The code behind the sheet</h2>
           <CopyCodeButtons>
             <CodeTabs
-              chrome
-              tabs={[
-                { label: "Python", file: "app.py" },
-                { label: "JavaScript", file: "app.js" },
-              ]}
+              tabs={[{ label: "Python" }, { label: "JavaScript" }]}
               panels={[
                 <pre key="py">
                   <code dangerouslySetInnerHTML={{ __html: pythonCodeHtml }} />
@@ -97,27 +124,23 @@ export default function Home() {
               ]}
             />
           </CopyCodeButtons>
-          <div>
-            <HeroSheet />
-          </div>
         </section>
 
-        <section className="wrap home__points" id="features">
-          <h2>What you get</h2>
+        <section className="points" id="features">
+          <h2 className="row">What you get</h2>
           <ul>
-            {POINTS.map(([name, text, href]) => (
-              <li key={href}>
-                <Link href={href}>
-                  <strong>{name}</strong> {text}
-                </Link>
+            {POINTS.map(([name, text, href, code]) => (
+              <li className="row" key={href} data-fx={code}>
+                <Link href={href}>{name}</Link>
+                <p>{text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="wrap home__limits" id="roadmap">
+        <section className="row limits" id="roadmap" data-fx="gsab doctor">
           <h2>When to use it</h2>
-          <p>
+          <p className="lead">
             Prototypes, internal tools and small apps. Choose a real database when you need
             transactions, joins or heavy write traffic. GSAB is free and MIT licensed, and the{" "}
             <a href={ROADMAP} target="_blank" rel="noreferrer">

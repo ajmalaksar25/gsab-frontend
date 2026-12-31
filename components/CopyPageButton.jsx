@@ -43,9 +43,6 @@ export default function CopyPageButton({ slug, title, markdown }) {
   return (
     <div className="copypage" ref={ref}>
       <button type="button" className="copypage__main" onClick={copy}>
-        <span className="copypage__icon" aria-hidden="true">
-          {copied ? "✓" : "⧉"}
-        </span>
         {copied ? "Copied" : "Copy page"}
       </button>
       <button

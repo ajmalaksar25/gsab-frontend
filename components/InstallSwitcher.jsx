@@ -13,7 +13,7 @@ const OPTIONS = [
     id: "js",
     label: "JS",
     command: "npm install gsab-js",
-    note: "Browser reads · Node CRUD",
+    note: "Browser reads, Node CRUD",
   },
   {
     id: "mcp",
@@ -23,7 +23,7 @@ const OPTIONS = [
   },
 ];
 
-export default function InstallSwitcher({ compact = false }) {
+export default function InstallSwitcher() {
   const [idx, setIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const baseId = useId().replace(/:/g, "");
@@ -50,7 +50,7 @@ export default function InstallSwitcher({ compact = false }) {
   }
 
   return (
-    <div className={`install-switch${compact ? " install-switch--compact" : ""}`}>
+    <div className="install-switch">
       <div className="install-switch__tabs" role="tablist" aria-label="Install target">
         {OPTIONS.map((item, i) => (
           <button
@@ -86,7 +86,7 @@ export default function InstallSwitcher({ compact = false }) {
           <span>{option.note}</span>
         </div>
         <button type="button" className="install-switch__copy" onClick={copy} aria-label={`Copy ${option.label} install command`}>
-          {copied ? "copied" : "copy"}
+          {copied ? "Copied" : "Copy"}
         </button>
       </div>
     </div>

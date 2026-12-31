@@ -22,7 +22,7 @@ export default function CopyButton({ text, prompt = "$" }) {
         {prompt}
       </span>
       <code className="cmd__text">{text}</code>
-      <span className={`cmd__state ${copied ? "is-copied" : ""}`}>{copied ? "copied" : "copy"}</span>
+      <span className={`cmd__state ${copied ? "is-copied" : ""}`}>{copied ? "Copied" : "Copy"}</span>
     </button>
   );
 }

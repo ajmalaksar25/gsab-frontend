@@ -12,26 +12,27 @@ export default function Privacy() {
   return (
     <>
       <SiteHeader />
-      <main className="docs" id="main-content">
-        <div className="wrap" style={{ maxWidth: 760 }}>
-          <header className="docs__hero">
-            <span className="eyebrow">Legal</span>
-            <h1 className="display">Privacy Policy</h1>
-            <p>Last updated: 17 December 2026</p>
-          </header>
+      <main className="sheet legal" id="main-content">
+        <header className="row top">
+          <h1>Privacy Policy</h1>
+          <p>Last updated: 17 December 2026</p>
+        </header>
 
-          <section className="doc-sec">
-            <h2>Overview</h2>
+        <section className="row clause">
+          <h2>Overview</h2>
+          <div>
             <p>
               GSAB is an open-source Python library and command-line tool for using Google
               Sheets as a backend. The project also includes the <code>gsab-js</code>{" "}
               JavaScript client and an optional MCP server for AI agents. This policy explains
               what data the GSAB software and this website handle.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec">
-            <h2>Your Google data</h2>
+        <section className="row clause">
+          <h2>Your Google data</h2>
+          <div>
             <p>
               When you authorize GSAB with your Google Account, it requests the{" "}
               <code>drive.file</code> scope by default. This grants access only to the Google
@@ -40,10 +41,12 @@ export default function Privacy() {
               only if you intend GSAB to reach your existing sheets. GSAB reads and writes your
               data only as you direct it.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec">
-            <h2>Where credentials are stored</h2>
+        <section className="row clause">
+          <h2>Where credentials are stored</h2>
+          <div>
             <p>
               GSAB stores your OAuth token locally on your own device, in your operating
               system's standard configuration directory. The GSAB software does not transmit
@@ -51,10 +54,12 @@ export default function Privacy() {
               between your machine and Google's APIs. The optional MCP server runs where you
               start it and uses those local credentials; it is not a hosted GSAB service.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec">
-            <h2>Google API Services User Data Policy</h2>
+        <section className="row clause">
+          <h2>Google API Services User Data Policy</h2>
+          <div>
             <p>
               GSAB's use and transfer of information received from Google APIs adheres to the{" "}
               <a
@@ -66,10 +71,12 @@ export default function Privacy() {
               </a>
               , including the Limited Use requirements.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec">
-            <h2>This website</h2>
+        <section className="row clause">
+          <h2>This website</h2>
+          <div>
             <p>
               gsab.ajmalaksar.com is primarily an informational site and does not require an
               account. Its <Link href="/demo">live demo</Link> is interactive: any name, email address,
@@ -86,21 +93,25 @@ export default function Privacy() {
               technical request logs (such as IP address and user agent) for security and
               operation.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec">
-            <h2>Sharing & sale</h2>
+        <section className="row clause">
+          <h2>Sharing & sale</h2>
+          <div>
             <p>We do not sell your data, and we do not share your Google data with third parties.</p>
-          </section>
+          </div>
+        </section>
 
-          <section className="doc-sec">
-            <h2>Changes & contact</h2>
+        <section className="row clause">
+          <h2>Changes & contact</h2>
+          <div>
             <p>
               We may update this policy; the date above will change accordingly. Questions:{" "}
               <a href="mailto:ajmalaksar25@gmail.com">ajmalaksar25@gmail.com</a>.
             </p>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </>

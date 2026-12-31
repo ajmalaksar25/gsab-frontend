@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState } from "react";
 const KEY = "gsab-lang";
 const EVT = "gsab-lang-change";
 
-export default function CodeTabs({ tabs, panels, chrome = false }) {
+export default function CodeTabs({ tabs, panels }) {
   const [idx, setIdx] = useState(0);
   const baseId = useId().replace(/:/g, "");
   const buttonRefs = useRef([]);
@@ -87,23 +87,6 @@ export default function CodeTabs({ tabs, panels, chrome = false }) {
       {p}
     </div>
   ));
-
-  if (chrome) {
-    return (
-      <div className="editor editor--wide demo-editor">
-        <div className="editor__bar">
-          <i />
-          <i />
-          <i />
-          <span className="editor__file">{tabs[idx].file}</span>
-          <div className="lang-tabs__bar lang-tabs__bar--chrome" role="tablist" aria-label="Code language">
-            {buttons}
-          </div>
-        </div>
-        {renderedPanels}
-      </div>
-    );
-  }
 
   return (
     <div className="lang-tabs">
