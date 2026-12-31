@@ -17,13 +17,13 @@ export const metadata = {
     template: "%s — GSAB",
   },
   description:
-    "A database-like interface for Google Sheets, with Python and JavaScript clients. Schemas, validation, encryption, CRUD, realtime reads, MCP and CLI tooling.",
+    "A database-like interface for Google Sheets, with Python and JavaScript clients. Schemas, validation, encryption, CRUD, live polling, MCP and CLI tooling.",
   keywords: ["google sheets", "database", "backend", "python", "javascript", "typescript", "gsab", "gsab-js", "cli", "mcp"],
   authors: [{ name: "Ajmal Aksar", url: AUTHOR_SITE }],
   openGraph: {
     title: "GSAB — Google Sheets as a Backend",
     description:
-      "Turn Google Sheets into a real backend with Python or JavaScript. Schemas, encryption, CRUD, realtime reads, MCP and CLI tooling.",
+      "Turn a Google Sheet into an app backend with Python or JavaScript. Schemas, encryption, CRUD, live polling, MCP and CLI tooling.",
     url: SITE_URL,
     siteName: "GSAB",
     type: "website",
@@ -32,7 +32,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "GSAB — Google Sheets as a Backend",
     description:
-      "Turn Google Sheets into a real backend with Python or JavaScript. Schemas, encryption, CRUD, realtime reads, MCP and CLI tooling.",
+      "Turn a Google Sheet into an app backend with Python or JavaScript. Schemas, encryption, CRUD, live polling, MCP and CLI tooling.",
   },
 };
 

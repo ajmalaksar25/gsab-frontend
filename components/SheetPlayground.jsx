@@ -304,7 +304,7 @@ export default function SheetPlayground() {
         <h2 id="playground-title">Try any public Google Sheet, live in your browser</h2>
         <p>
           Paste a sheet shared as <strong>“Anyone with the link”</strong>. <code>gsab-js</code> reads it
-          through Google&apos;s gviz endpoint directly from this page: no proxy, no API key, no sign-in.
+          straight from Google Sheets in your browser: no proxy, no API key, no sign-in.
         </p>
         <form
           className="playground__controls"

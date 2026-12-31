@@ -41,7 +41,7 @@ If `gsab` isn't on the client's PATH, use the absolute path to the `gsab` execut
 | `insert(sheet_id, row)` | Add a row. |
 | `read(sheet_id, filters?, limit?)` | Read rows; filter by `{col: value}` or `{col: {op: value}}`. |
 | `update(sheet_id, filters, changes)` | Update matching rows. |
-| `delete(sheet_id, filters)` | Delete matching rows (**destructive** — permanent). |
+| `delete(sheet_id, filters, confirm?)` | Delete matching rows, permanently. Needs `confirm=True` when the policy requires confirmation. |
 | `upsert(sheet_id, row, key?)` | Insert or update on the key (default: the primary key). |
 | `query(sheet_id, sql)` | Server-side query (columns are letters: `SELECT A, B WHERE C = 'x'`). |
 | `share(sheet_id, role?)` | Make it public (`reader`/`commenter`/`writer`); returns the link + CSV URL. |
@@ -57,4 +57,4 @@ gsab mcp --read-only                 # only the read / query tools (no writes, d
 gsab mcp --policy team-policy.json   # allowed sheets, share-role cap, destructive-confirm
 ```
 
-With `allowed_sheets` set, the server refuses any sheet outside the list **before it makes a network call**. The `delete` tool is labeled destructive and returns a clear "permanent, cannot be undone" warning.
+With `allowed_sheets` set, the server refuses any sheet outside the list **before it makes a network call**. After removing rows, the `delete` tool returns a "permanent, cannot be undone" warning.

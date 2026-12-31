@@ -35,13 +35,14 @@ const TALL_PARK = { code: { x: 11, y: 5 }, people: { x: 9, y: 41 } };
 const POINTS = [
   ["Schemas", "Types, validation and primary keys, checked on every write.", "/docs/schemas", 'Field("id", FieldType.INTEGER, primary_key=True)'],
   ["Queries", "Let Google filter, sort and total the rows, and get back only the answer.", "/docs/querying", 'await db.query("SELECT D, COUNT(A) GROUP BY D")'],
-  ["Sign-in", "One browser login. No Google Cloud project to set up.", "/docs/authentication", "gsab auth login"],
+  ["Sign-in", "One browser login, limited to sheets GSAB creates. No Google Cloud project to set up.", "/docs/authentication", "gsab auth login"],
   ["React", "Show a public sheet on your page and keep it up to date, with no sign-in.", "/docs/javascript", 'const { rows } = useSheet(db, { key: "id" })'],
   ["Agents", "Give Claude, Codex or Cursor the same sheet through MCP.", "/docs/mcp", "gsab mcp"],
   ["Encryption", "Mark a field in Python and it is sealed before it reaches Google.", "/docs/encryption", 'Field("secret", FieldType.STRING, encrypted=True)'],
 ];
 
-const pythonCodeHtml = `<span class="tok-key">from</span> gsab <span class="tok-key">import</span> (
+const pythonCodeHtml = `<span class="tok-key">import</span> asyncio
+<span class="tok-key">from</span> gsab <span class="tok-key">import</span> (
     Field, FieldType, Schema, SheetConnection, SheetManager
 )
 
@@ -52,25 +53,28 @@ team = <span class="tok-fn">Schema</span>(<span class="tok-str">"team"</span>, [
     <span class="tok-fn">Field</span>(<span class="tok-str">"status"</span>, FieldType.STRING, default=<span class="tok-str">"active"</span>),
 ])
 
-db = <span class="tok-fn">SheetManager</span>(<span class="tok-fn">SheetConnection</span>(), team)
-<span class="tok-key">await</span> db.<span class="tok-fn">create_sheet</span>(<span class="tok-str">"Team Directory"</span>)
-<span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({<span class="tok-str">"id"</span>: 1, <span class="tok-str">"name"</span>: <span class="tok-str">"Ada Lovelace"</span>, <span class="tok-str">"role"</span>: <span class="tok-str">"admin"</span>})
-<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"role"</span>: <span class="tok-str">"admin"</span>})`;
+<span class="tok-key">async def</span> <span class="tok-fn">main</span>():
+    db = <span class="tok-fn">SheetManager</span>(<span class="tok-fn">SheetConnection</span>(), team)
+    <span class="tok-key">await</span> db.<span class="tok-fn">create_sheet</span>(<span class="tok-str">"Team Directory"</span>)
+    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({<span class="tok-str">"id"</span>: 1, <span class="tok-str">"name"</span>: <span class="tok-str">"Ada Lovelace"</span>, <span class="tok-str">"role"</span>: <span class="tok-str">"admin"</span>})
+    <span class="tok-fn">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"role"</span>: <span class="tok-str">"admin"</span>}))
 
-const jsCodeHtml = `<span class="tok-key">import</span> { connect } <span class="tok-key">from</span> <span class="tok-str">"gsab-js"</span>;
+asyncio.<span class="tok-fn">run</span>(<span class="tok-fn">main</span>())`;
+
+const jsCodeHtml = `<span class="tok-key">import</span> { connect, defineSchema } <span class="tok-key">from</span> <span class="tok-str">"gsab-js"</span>;
 <span class="tok-key">import</span> { loopbackAuth } <span class="tok-key">from</span> <span class="tok-str">"gsab-js/node"</span>;
 
-<span class="tok-key">const</span> team = { name: <span class="tok-str">"team"</span>, fields: {
+<span class="tok-key">const</span> team = <span class="tok-fn">defineSchema</span>({ name: <span class="tok-str">"team"</span>, fields: {
   id: { type: <span class="tok-str">"integer"</span>, primaryKey: <span class="tok-key">true</span> },
   name: { type: <span class="tok-str">"string"</span> },
   role: { type: <span class="tok-str">"string"</span>, default: <span class="tok-str">"member"</span> },
   status: { type: <span class="tok-str">"string"</span>, default: <span class="tok-str">"active"</span> },
-} };
+} });
 
 <span class="tok-key">const</span> db = <span class="tok-fn">connect</span>({ auth: <span class="tok-key">await</span> <span class="tok-fn">loopbackAuth</span>() }).<span class="tok-fn">sheet</span>(team);
 <span class="tok-key">await</span> db.<span class="tok-fn">createSheet</span>(<span class="tok-str">"Team Directory"</span>);
 <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({ id: 1, name: <span class="tok-str">"Ada Lovelace"</span>, role: <span class="tok-str">"admin"</span> });
-<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({ role: <span class="tok-str">"admin"</span> });`;
+<span class="tok-fn">console.log</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({ role: <span class="tok-str">"admin"</span> }));`;
 
 export default function Home() {
   return (

@@ -13,13 +13,13 @@ const OPTIONS = [
     id: "js",
     label: "JS",
     command: "npm install gsab-js",
-    note: "Browser reads, Node CRUD",
+    note: "Browser, Node and Edge",
   },
   {
     id: "mcp",
     label: "MCP",
-    command: 'pip install "gsab[mcp]" && gsab mcp',
-    note: "Sheet tools for any agent",
+    command: 'pip install "gsab[mcp]" && gsab auth login',
+    note: "Then point your agent at: gsab mcp",
   },
 ];
 

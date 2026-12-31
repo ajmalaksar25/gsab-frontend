@@ -17,21 +17,23 @@ const jsCode = `<span class="tok-com">// in your browser — no auth, it's a pub
 
 <span class="tok-com">// on the server — writes need a Google sign-in</span>
 <span class="tok-key">import</span> { refreshTokenAuth } <span class="tok-key">from</span> <span class="tok-str">"gsab-js/node"</span>;
-<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>({ spreadsheetId, auth: <span class="tok-fn">refreshTokenAuth</span>() }).<span class="tok-fn">sheet</span>(schema);
-<span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({ id: 5, name: <span class="tok-str">"You"</span>, email: <span class="tok-str">"you@example.com"</span> });`;
+<span class="tok-key">const</span> serverDb = <span class="tok-fn">connect</span>({ spreadsheetId, auth: <span class="tok-fn">refreshTokenAuth</span>() }).<span class="tok-fn">sheet</span>(schema);
+<span class="tok-key">await</span> serverDb.<span class="tok-fn">insert</span>({ id: 5, name: <span class="tok-str">"You"</span>, email: <span class="tok-str">"you@example.com"</span> });`;
 
-const pyCode = `<span class="tok-com"># the same sheet, from Python — pip install gsab · gsab auth login</span>
+const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab; gsab auth login)</span>
 <span class="tok-key">import</span> asyncio
 <span class="tok-key">from</span> gsab <span class="tok-key">import</span> SheetConnection, SheetManager, Schema, Field, FieldType
 
 schema = <span class="tok-fn">Schema</span>(<span class="tok-str">"team"</span>, [
-    <span class="tok-fn">Field</span>(<span class="tok-str">"id"</span>, FieldType.INTEGER, required=<span class="tok-key">True</span>, unique=<span class="tok-key">True</span>),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"name"</span>, FieldType.STRING, required=<span class="tok-key">True</span>),
-    <span class="tok-fn">Field</span>(<span class="tok-str">"email"</span>, FieldType.STRING, required=<span class="tok-key">True</span>),
+    <span class="tok-fn">Field</span>(<span class="tok-str">"id"</span>, FieldType.INTEGER, primary_key=<span class="tok-key">True</span>),
+    <span class="tok-fn">Field</span>(<span class="tok-str">"name"</span>, FieldType.STRING),
+    <span class="tok-fn">Field</span>(<span class="tok-str">"email"</span>, FieldType.STRING),
+    <span class="tok-fn">Field</span>(<span class="tok-str">"role"</span>, FieldType.STRING, default=<span class="tok-str">"member"</span>),
+    <span class="tok-fn">Field</span>(<span class="tok-str">"status"</span>, FieldType.STRING, default=<span class="tok-str">"active"</span>),
 ])
 
 <span class="tok-key">async def</span> <span class="tok-fn">main</span>():
-    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema)
+    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, sheet_id=<span class="tok-str">"&lt;sheet id&gt;"</span>)
     <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({<span class="tok-str">"id"</span>: 5, <span class="tok-str">"name"</span>: <span class="tok-str">"You"</span>, <span class="tok-str">"email"</span>: <span class="tok-str">"you@example.com"</span>})
     <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({<span class="tok-str">"status"</span>: <span class="tok-str">"active"</span>}))
 
@@ -119,7 +121,7 @@ export default function Demo() {
             Install the MCP extra, sign in once, then point any MCP client at command{" "}
             <code>gsab</code> with args <code>["mcp"]</code>.
           </p>
-          <CopyButton text='pip install "gsab[mcp]" && gsab mcp' />
+          <CopyButton text='pip install "gsab[mcp]" && gsab auth login' />
         </section>
       </main>
       <SiteFooter />
