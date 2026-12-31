@@ -28,7 +28,6 @@ const TALL = [
   { text: "CAN EDIT.", x: 2, y: 47, by: "people" },
 ];
 
-// Where the cursors rest: on empty cells, clear of the letters.
 const WIDE_PARK = { code: { x: 60, y: 7 }, people: { x: 7, y: 14 } };
 const TALL_PARK = { code: { x: 11, y: 5 }, people: { x: 9, y: 41 } };
 

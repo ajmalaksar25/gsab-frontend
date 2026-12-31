@@ -8,7 +8,6 @@ function forPath(pathname) {
   return { cell: "A1", code: `await db.get("${page}")` };
 }
 
-/** The sheet row an element sits in, so the cell name matches the number in the gutter. */
 export function cellOf(el) {
   const rows = [...document.querySelectorAll(".row, .turn__row")].filter(
     (r) => getComputedStyle(r).counterIncrement !== "none",
@@ -17,7 +16,6 @@ export function cellOf(el) {
   return `A${rows.indexOf(row) + 1}`;
 }
 
-/** Shows the GSAB call for whatever is being read or pointed at: the nearest [data-fx]. */
 export default function FormulaBar() {
   const pathname = usePathname();
   const [value, setValue] = useState({ cell: "A1", code: "" });

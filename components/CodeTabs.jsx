@@ -1,8 +1,5 @@
 "use client";
 
-// Python ⇄ JavaScript switcher for code samples. The chosen language is remembered
-// (localStorage) and every CodeTabs on the site follows it, so a reader who picks
-// JavaScript once reads the whole docs in JavaScript.
 import { useEffect, useId, useRef, useState } from "react";
 
 const KEY = "gsab-lang";
@@ -31,15 +28,13 @@ export default function CodeTabs({ tabs, panels }) {
       window.removeEventListener(EVT, apply);
       window.removeEventListener("storage", apply);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tabs]);
 
   const pick = (i) => {
     setIdx(i);
     try {
       window.localStorage.setItem(KEY, tabs[i].label);
     } catch {
-      // The selection still applies for this session when persistence is unavailable.
     }
     window.dispatchEvent(new Event(EVT));
   };

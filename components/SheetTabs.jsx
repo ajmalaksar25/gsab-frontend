@@ -12,7 +12,6 @@ const TABS = [
   ["/demo", "Demo"],
 ];
 
-/** Site navigation, as the tabs along the bottom of a spreadsheet. */
 export default function SheetTabs() {
   const pathname = usePathname();
   const ref = useRef(null);

@@ -1,8 +1,5 @@
 "use client";
 
-// The /demo Team Directory: a live table over a real public Google Sheet.
-// Reads happen RIGHT HERE in the browser via gsab-js (`useSheet` polls + diffs the sheet);
-// writes go through /api/demo, which uses gsab-js in Node with the demo's own credentials.
 import { Fragment, useEffect, useRef, useState } from "react";
 import { connect } from "gsab-js";
 import { useSheet } from "gsab-js/react";
@@ -12,9 +9,8 @@ import { cellOf } from "./FormulaBar";
 import { say } from "../lib/say";
 import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
 
-const db = connect(DEMO_SHEET_ID).sheet(); // public no-auth read, module scope
+const db = connect(DEMO_SHEET_ID).sheet();
 
-/** The gsab-js call the server makes for a write, shown in the formula bar. */
 function showCall(row, method, body) {
   const js = (value) => JSON.stringify(value).replace(/"(\w+)":/g, "$1: ").replace(/,(?=\w+: )/g, ", ").replace(/^{(.*)}$/, "{ $1 }");
   const { id, ...fields } = body ?? {};
@@ -33,7 +29,6 @@ function rowLabel(row) {
 
 const UNSURE = "Look at the table before you try again: the change may still have been saved.";
 
-/** Send one write to the demo server and return its reply. */
 async function write(method, body) {
   const res = await fetch("/api/demo", {
     method,
@@ -51,7 +46,6 @@ async function write(method, body) {
 
 const EMPTY = { name: "", email: "", role: "member" };
 
-/** A select that keeps the choice on screen, and the focus, while it is saved. */
 function Choice({ value, options, onSave, ...props }) {
   const [picked, setPicked] = useState(null);
 
@@ -119,14 +113,13 @@ export default function TeamDirectory() {
   const ref = useRef(null);
   usePauseWhenHidden(cache, ref);
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState(null); // { at: "bar" | "form" | row id, message }
+  const [problem, setProblem] = useState(null);
   const [removed, setRemoved] = useState(null);
   const undoRef = useRef(null);
   const queue = useRef(Promise.resolve());
 
   useEffect(() => undoRef.current?.focus({ preventScroll: true }), [removed]);
 
-  /** One write at a time, in the order they were made. Resolves to the reply, or null if it failed. */
   function call(...args) {
     queue.current = queue.current.then(() => send(...args));
     return queue.current;
@@ -140,7 +133,7 @@ export default function TeamDirectory() {
       const data = await write(method, body);
       showCall(row, method, data.row ?? body);
       setRemoved(nowRemoved);
-      await refresh(); // pull the write back through the live read path immediately
+      await refresh();
       say(news);
       return data;
     } catch (e) {
@@ -168,6 +161,7 @@ export default function TeamDirectory() {
     }
   }
 
+  // While the sheet loads, the sample rows hold its space so the page does not jump.
   const sorted = [...(loading ? SEED_ROWS : rows)].sort((a, b) => Number(a.id) - Number(b.id));
   const shown = removed && !rows.some((r) => String(r.id) === String(removed.id))
     ? [...sorted, removed].sort((a, b) => Number(a.id) - Number(b.id))
@@ -205,7 +199,6 @@ export default function TeamDirectory() {
 
       {problemAt === "bar" && problemRow}
 
-      {/* The sample people hold the space until the sheet answers. */}
       <div className="team" inert={loading} role="table" aria-label="Team directory" data-fx='useSheet(db, { key: "id", interval: 2500 })'>
         <div className="row team__row team__row--head" role="row">
           {["id", "name", "email", "role", "status"].map((name) => (

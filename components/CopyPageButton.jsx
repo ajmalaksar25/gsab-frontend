@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { SITE_URL } from "../lib/links";
 import { useCopy } from "../lib/use-copy";
 
-/** Split button: copy this page's Markdown, or open it in an LLM / as raw .md.
- *  Mirrors the familiar "Copy page" control on modern docs sites. */
 export default function CopyPageButton({ slug, title, markdown }) {
   const [open, setOpen] = useState(false);
   const [copied, copy] = useCopy();

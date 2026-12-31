@@ -55,3 +55,12 @@ test("rateLimited caps the number of tracked keys", () => {
   limiter.rateLimited("three", 15, 60_000, 2);
   assert.equal(limiter.size(), 2);
 });
+
+test("rateLimited keeps a busy key when the size cap evicts another", () => {
+  const limiter = createRateLimiter({ maxTrackedIps: 2 });
+  limiter.rateLimited("busy", 2, 60_000, 0);
+  limiter.rateLimited("quiet", 2, 60_000, 1);
+  limiter.rateLimited("busy", 2, 60_000, 2);
+  limiter.rateLimited("new", 2, 60_000, 3);
+  assert.equal(limiter.rateLimited("busy", 2, 60_000, 4), true);
+});

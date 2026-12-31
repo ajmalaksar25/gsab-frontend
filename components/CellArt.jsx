@@ -9,8 +9,6 @@ const AUTHORS = ["code", "people", "you"];
 const NAMES = { code: "app.py", people: "Ada" };
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Words built out of spreadsheet cells. The cells have height: the sides point at a vanishing
- *  point that follows the scroll and the pointer. Clicking a cell fills or clears it. */
 export default function CellArt({ lines, cols, rows, layers = 9, className = "", park = null, children }) {
   const id = useId().replace(/:/g, "");
   const initial = useMemo(() => layoutCells(lines), [lines]);
@@ -20,7 +18,6 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
   const ref = useRef(null);
   const paint = useRef(null);
 
-  // Vanishing point: scroll moves it up the page, the pointer pulls it sideways.
   useEffect(() => {
     const el = ref.current;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -55,7 +52,6 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
     };
   }, [cols, rows]);
 
-  // Each author retypes one letter shortly after load, then both cursors rest.
   useEffect(() => {
     if (!park || matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     if (!ref.current.getBoundingClientRect().width) return undefined;
@@ -153,7 +149,7 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
         setHover(null);
       }}
       onClick={(event) => {
-        // Touch: fill on tap, so a finger that scrolls never paints.
+        // Touch fills on tap, so a finger that scrolls never paints.
         if (event.nativeEvent.pointerType === "mouse") return;
         const cell = cellAt(event);
         set(cell, !cells.some((c) => c.x === cell.x && c.y === cell.y));

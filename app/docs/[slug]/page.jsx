@@ -13,13 +13,9 @@ import { JS_VERSION, PY_VERSION } from "../../../lib/links";
 import { pageMeta } from "../../../lib/page-meta";
 import rehypeHeadingAnchors from "../../../lib/rehype-heading-anchors";
 
-/** A ```python fence immediately followed by a ```js fence renders as ONE tabbed block
- *  (the raw .md twins and llms.txt keep both fences in sequence — nothing agent-facing
- *  changes). Split the markdown into plain segments and python/js pairs. */
 const PAIR = /(```python\n[\s\S]*?\n```)[ \t]*\n+[ \t]*(```(?:js|javascript)\n[\s\S]*?\n```)/g;
 
-function splitPairs(raw) {
-  const md = raw.replace(/\r\n/g, "\n"); // content files may be CRLF on Windows
+function splitPairs(md) {
   const parts = [];
   let last = 0;
   for (const m of md.matchAll(PAIR)) {

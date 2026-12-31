@@ -1,7 +1,3 @@
-// Regenerate public/docs/<slug>.md, public/docs/search-index.json, public/llms.txt and
-// public/llms-full.txt from content/docs/*.md so they never drift from the rendered docs.
-// Run via `npm run docs` (also wired as prebuild).
-
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,8 +9,6 @@ const PUB = path.join(process.cwd(), "public");
 
 const docs = getAllDocs();
 
-// 1) per-page raw markdown at /docs/<slug>.md. This directory is generated output, so
-// remove stale files before writing the current set (renamed/deleted docs must not linger).
 const outDocs = path.join(PUB, "docs");
 fs.mkdirSync(outDocs, { recursive: true });
 for (const entry of fs.readdirSync(outDocs)) {
@@ -23,8 +17,6 @@ for (const entry of fs.readdirSync(outDocs)) {
 }
 for (const d of docs) fs.writeFileSync(path.join(outDocs, `${d.slug}.md`), `${d.content}\n`);
 
-// 2) client-side docs search index: keep display excerpts short, and include a compact
-// searchable text field covering commands and body text so CLI/API searches always match.
 const searchIndex = docs.map((d) => ({
   slug: d.slug,
   title: d.title,
@@ -35,7 +27,6 @@ const searchIndex = docs.map((d) => ({
 }));
 fs.writeFileSync(path.join(outDocs, "search-index.json"), `${JSON.stringify(searchIndex, null, 2)}\n`);
 
-// 3) llms.txt — concise index (llmstxt.org standard), covering both supported clients
 const llms = [
   "# GSAB — Google Sheets as a Backend",
   "",
@@ -62,7 +53,6 @@ const llms = [
 ].join("\n");
 fs.writeFileSync(path.join(PUB, "llms.txt"), llms);
 
-// 4) llms-full.txt — the whole documentation as one file
 const fullHeader = [
   "# GSAB — Google Sheets as a Backend (complete documentation)",
   "",

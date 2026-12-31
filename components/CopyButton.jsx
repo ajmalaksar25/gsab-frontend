@@ -2,7 +2,6 @@
 
 import { useCopy } from "../lib/use-copy";
 
-/** A copyable command pill. Shows "copied" feedback briefly. */
 export default function CopyButton({ text }) {
   const [copied, copy] = useCopy();
 

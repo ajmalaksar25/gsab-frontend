@@ -16,6 +16,7 @@ test("getDoc loads frontmatter and markdown content", () => {
   assert.equal(doc.slug, "realtime");
   assert.equal(doc.title, "Realtime");
   assert.match(doc.content, /#when-to-use-it/);
+  assert.doesNotMatch(doc.content, /\r/, "Windows line endings would leak into the search index");
   assert.equal(typeof doc.order, "number");
 });
 

@@ -27,17 +27,7 @@ function normalizeSheetInput(value) {
   if (!/^[a-zA-Z0-9_-]{20,}$/.test(id)) {
     throw new Error("That does not look like a Google Sheets URL or id. Paste the full share link.");
   }
-  let gid = "";
-  try {
-    const parsed = new URL(trimmed);
-    const queryGid = parsed.searchParams.get("gid");
-    const hashMatch = parsed.hash.match(/(?:^|[#&])gid=(\d+)/);
-    const found = queryGid ?? hashMatch?.[1] ?? "";
-    if (/^\d+$/.test(found)) gid = found;
-  } catch {
-    // Plain spreadsheet id without URL syntax.
-  }
-  return { id, gid };
+  return { id, gid: trimmed.match(/[?#&]gid=(\d+)/)?.[1] ?? "" };
 }
 
 function sheetUrl(id, gid = "") {
@@ -159,7 +149,6 @@ function Snippet({ title, children }) {
   );
 }
 
-/** letters: header label -> the column letter gviz SQL uses for it. */
 const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
   if (!rows.length) return <p className="playground__empty">{empty}</p>;
   const columns = columnsFromRows(rows);
@@ -218,8 +207,7 @@ export default function SheetPlayground() {
     setQueryError("");
     try {
       const { id, gid } = normalizeSheetInput(value);
-      // Fetch through Google's public gviz endpoint directly so linked ?gid/#gid tabs
-      // AND physical column letters (even across blank header columns) are preserved.
+      // gsab-js read() drops blank header columns, and query() needs the real column letters.
       const { rows, cols } = await fetchPublicGviz(id, "SELECT *", gid);
       if (seq !== requestSeq.current) return;
       setSheet({

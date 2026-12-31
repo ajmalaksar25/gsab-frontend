@@ -1,7 +1,5 @@
 "use client";
 
-// The live demo sheet, read here in the visitor's browser with gsab-js (it is public, so there is
-// no sign-in). As the page scrolls, each row turns over and shows the call that would insert it.
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { connect } from "gsab-js";
@@ -11,6 +9,9 @@ import { DEMO_SHEET_ID, SEED_ROWS } from "../lib/demo-shared";
 import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
 
 const db = connect(DEMO_SHEET_ID).sheet();
+// Shares of the scroll through this section: the front holds, the rows turn, the back holds.
+const HOLD_FRONT = 0.12;
+const TURNING = 0.72;
 const FIELDS = ["name", "role", "status"];
 
 function insertCall(row) {
@@ -35,9 +36,8 @@ export default function TurnSheet({ children }) {
       const box = el.getBoundingClientRect();
       const run = getComputedStyle(stage).position === "sticky" ? box.height - innerHeight : 0;
       const turning = [...el.querySelectorAll(".turn__row")];
-      // Hold the front for a moment, turn the rows one after another, then hold the back.
       const scrolled = run > 0 ? -box.top / run : 0;
-      const progress = Math.min(1, Math.max(0, (scrolled - 0.12) / 0.72)) * (turning.length + 1);
+      const progress = Math.min(1, Math.max(0, (scrolled - HOLD_FRONT) / TURNING)) * (turning.length + 1);
       turning.forEach((row, i) => {
         const t = Math.min(1, Math.max(0, (progress - i) / 2));
         const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
@@ -48,7 +48,6 @@ export default function TurnSheet({ children }) {
     const ask = () => {
       frame ||= requestAnimationFrame(draw);
     };
-    // Rows that no longer fit the pinned window (zoom, wide letter spacing) lie still instead.
     const fit = () => {
       el.removeAttribute("data-still");
       const last = sheet.lastElementChild;

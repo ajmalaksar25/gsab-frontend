@@ -1,6 +1,5 @@
 "use client";
 
-/** Toggles light/dark on <html data-theme>. Label flips via CSS (no hydration mismatch). */
 export default function ThemeToggle() {
   function toggle() {
     const el = document.documentElement;
@@ -9,7 +8,6 @@ export default function ThemeToggle() {
     try {
       localStorage.setItem("gsab-theme", next);
     } catch (e) {
-      /* storage unavailable — no-op */
     }
   }
 
