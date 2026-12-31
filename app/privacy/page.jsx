@@ -20,54 +20,33 @@ export default function Privacy() {
         </header>
 
         <section className="row clause">
-          <h2>Overview</h2>
+          <h2>What this covers</h2>
           <div>
             <p>
-              GSAB is an open-source Python library and command-line tool for using Google
-              Sheets as a backend. The project also includes the <code>gsab-js</code>{" "}
-              JavaScript client and an optional MCP server for AI agents. This policy explains
-              what data the GSAB software and this website handle.
+              The Python library and command-line tool <code>gsab</code>, the JavaScript client{" "}
+              <code>gsab-js</code>, the MCP server and this website. GSAB is an independent project by
+              Ajmal Aksar.
             </p>
           </div>
         </section>
 
         <section className="row clause">
-          <h2>Your Google data</h2>
+          <h2>Google data</h2>
           <div>
             <p>
-              When you sign in with Google, GSAB asks for the <code>drive.file</code> scope by
-              default. GSAB can see and access only files it created or you opened with it. It
-              cannot see the rest of your Google Drive. The optional{" "}
-              <code>gsab auth login --full</code> command asks for access to all your spreadsheets
-              and your whole Google Drive; use it only when GSAB must reach sheets you already
-              have. GSAB reads and writes your data only as you direct it.
+              By default, GSAB asks Google for the <code>drive.file</code> scope: access only to files it
+              created or you opened with it. It cannot see the rest of your Drive. In Python,{" "}
+              <code>gsab auth login --full</code> asks for all your spreadsheets and your whole Google Drive.
+              Some <code>gsab-js</code> sign-in methods use the <code>spreadsheets</code> scope or the ones
+              you set.
             </p>
-          </div>
-        </section>
-
-        <section className="row clause">
-          <h2>Where credentials are stored</h2>
-          <div>
             <p>
-              GSAB stores your OAuth token locally on your own device, in your operating
-              system's standard configuration directory. The GSAB software does not transmit
-              your tokens or sheet data to us or any third party — your data flows directly
-              between your machine and Google's APIs. The optional MCP server runs where you
-              start it and uses those local credentials; it is not a hosted GSAB service.
+              GSAB reads and writes sheets only as you direct. Your sheet data goes straight between the
+              machine running GSAB and Google. I do not receive, sell or share it.
             </p>
-          </div>
-        </section>
-
-        <section className="row clause">
-          <h2>Google API Services User Data Policy</h2>
-          <div>
             <p>
               GSAB's use and transfer of information received from Google APIs adheres to the{" "}
-              <a
-                href="https://developers.google.com/terms/api-services-user-data-policy"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">
                 Google API Services User Data Policy
               </a>
               , including the Limited Use requirements.
@@ -76,39 +55,69 @@ export default function Privacy() {
         </section>
 
         <section className="row clause">
+          <h2>Sign-in tokens and deletion</h2>
+          <div>
+            <p>
+              Tokens stay on your side. Python saves them in your system keychain, or in{" "}
+              <code>token.json</code> in gsab's config folder. In Node, <code>loopbackAuth()</code> saves{" "}
+              <code>token-js.json</code> in gsab's app-data folder. The other <code>gsab-js</code> methods
+              keep access tokens in memory only.
+            </p>
+            <p>
+              <code>gsab auth logout</code> deletes the Python token; delete <code>token-js.json</code>{" "}
+              yourself. Neither ends GSAB's access at Google: do that in your{" "}
+              <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">
+                Google Account permissions
+              </a>
+              . Delete sheets in Google Drive.
+            </p>
+          </div>
+        </section>
+
+        <section className="row clause">
+          <h2>Other connections</h2>
+          <div>
+            <p>
+              The Python command-line tool asks <code>pypi.org</code> for the newest version at most once a
+              day. It sends no Google data. <code>GSAB_NO_UPDATE_CHECK=1</code> turns it off.
+            </p>
+            <p>
+              The MCP server runs on your machine, but the sheet data it returns goes to your AI agent and
+              its provider.
+            </p>
+            <p>
+              Apps other people build with GSAB have their own privacy policies.
+            </p>
+          </div>
+        </section>
+
+        <section className="row clause">
           <h2>This website</h2>
           <div>
             <p>
-              gsab.ajmalaksar.com is primarily an informational site and does not require an
-              account. Its <Link href="/demo">live demo</Link> is interactive: any name, email address,
-              role or status you submit is written by <code>/api/demo</code> to a public,
-              world-readable Google Sheet. Anyone can read that sheet, and entries in it may be
-              edited, deleted or reset by anyone at any time. Do not enter a real personal email
-              address or any sensitive information there.
+              No accounts, no analytics, no cookies. Your browser stores your theme and code language
+              choice.
             </p>
             <p>
-              To protect the shared demo from abuse, <code>/api/demo</code> processes the caller's
-              IP address transiently in memory for rate limiting. This demo rate-limit state is
-              not written to the sheet or intentionally persisted, but it is per server instance
-              rather than a central account record. Our hosting provider may process standard
-              technical request logs (such as IP address and user agent) for security and
-              operation.
+              The home page and the <Link href="/demo">live demo</Link> read public sheets from Google in your
+              browser, so Google sees your IP address.
+            </p>
+            <p>
+              What you submit in the demo goes into a public Google Sheet. Anyone can read, edit, delete or
+              reset it. Do not enter personal or sensitive data.
+            </p>
+            <p>
+              The demo keeps your IP address briefly in memory to limit abuse. Vercel hosts this site and
+              keeps request and error logs, including IP address and user agent.
             </p>
           </div>
         </section>
 
         <section className="row clause">
-          <h2>Sharing & sale</h2>
-          <div>
-            <p>We do not sell your data, and we do not share your Google data with third parties.</p>
-          </div>
-        </section>
-
-        <section className="row clause">
-          <h2>Changes & contact</h2>
+          <h2>Changes and contact</h2>
           <div>
             <p>
-              We may update this policy; the date above will change accordingly. Questions:{" "}
+              When this policy changes, so does the date above. Questions:{" "}
               <a href="mailto:ajmalaksar25@gmail.com">ajmalaksar25@gmail.com</a>.
             </p>
           </div>

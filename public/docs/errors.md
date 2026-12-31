@@ -48,4 +48,4 @@ try {
 
 Google allows 60 reads and 60 writes a minute for each user, and 300 of each for a whole Google Cloud project ([current limits](https://developers.google.com/workspace/sheets/api/limits)).
 
-GSAB retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Both Python `gsab` (`0.12.0`) and `gsab-js` (`0.4.0`) share the core error types; `EncryptionError` is Python-only.
+GSAB retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Both Python `gsab` (`0.13.0`) and `gsab-js` (`0.5.0`) share the core error types; `EncryptionError` is Python-only.

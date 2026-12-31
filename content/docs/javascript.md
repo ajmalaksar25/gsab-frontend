@@ -47,6 +47,9 @@ for await (const change of db.watch({ interval: 2000 })) {
 }
 ```
 
+Without a schema, a link to a tab (`#gid=…`) opens that tab, for reads and writes. A plain id, or a
+link without a `gid`, opens the first one. With a schema, its name picks the tab.
+
 ## Reactive cache
 
 One poller, one in-memory snapshot, granular events — many views can share it instead of each
@@ -90,8 +93,9 @@ poller. React ≥18 is an optional peer dependency — the core entry never load
 ## Writes (Node)
 
 Writes need a Google sign-in. `loopbackAuth()` opens a browser once and caches its own token.
-It needs a Google OAuth client file of type Desktop app: pass its path as
-`{ clientSecretPath }`, or save it as `client_secret.json` in the gsab config folder:
+It uses the OAuth client that the Python package (`0.13.0` or later) saves when you run
+`gsab auth login`, so run that once first. To use your own client instead (type Desktop app), pass
+its path as `{ clientSecretPath }`, or save it as `client_secret.json` in the gsab config folder:
 
 ```js
 import { connect, defineSchema } from "gsab-js";
