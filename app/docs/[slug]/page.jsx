@@ -9,7 +9,8 @@ import CodeTabs from "../../../components/CodeTabs";
 import CopyCodeButtons from "../../../components/CopyCodeButtons";
 import CopyPageButton from "../../../components/CopyPageButton";
 import { extractHeadings, getAllDocs, getDoc, getDocSlugs } from "../../../lib/docs";
-import { JS_VERSION, PY_VERSION, SITE_URL } from "../../../lib/links";
+import { JS_VERSION, PY_VERSION } from "../../../lib/links";
+import { pageMeta } from "../../../lib/page-meta";
 import rehypeHeadingAnchors from "../../../lib/rehype-heading-anchors";
 
 /** A ```python fence immediately followed by a ```js fence renders as ONE tabbed block
@@ -74,23 +75,13 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const doc = load(slug);
   if (!doc) return {};
-  const url = `${SITE_URL}/docs/${doc.slug}`;
-  return {
+  return pageMeta({
     title: doc.title,
+    shareTitle: `${doc.title} — GSAB Docs`,
     description: doc.summary,
-    alternates: { canonical: `/docs/${doc.slug}` },
-    openGraph: {
-      title: `${doc.title} — GSAB Docs`,
-      description: doc.summary,
-      url,
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${doc.title} — GSAB Docs`,
-      description: doc.summary,
-    },
-  };
+    path: `/docs/${doc.slug}`,
+    type: "article",
+  });
 }
 
 export default async function DocPage({ params }) {

@@ -6,6 +6,8 @@ import SiteHeader from "../components/SiteHeader";
 
 const REF = [{ text: "#REF!", x: 2, y: 2, by: "code" }];
 
+export const metadata = { title: "Page not found" };
+
 export default function NotFound() {
   return (
     <>

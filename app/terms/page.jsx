@@ -1,12 +1,13 @@
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
+import { pageMeta } from "../../lib/page-meta";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Terms of Service",
   description: "The terms governing use of the GSAB software and website.",
-  alternates: { canonical: "/terms" },
-};
+  path: "/terms",
+});
 
 export default function Terms() {
   return (

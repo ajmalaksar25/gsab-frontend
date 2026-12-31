@@ -2,9 +2,9 @@ import { ImageResponse } from "next/og";
 
 import { cellsPath, layoutCells } from "../lib/cells";
 import { JS_VERSION, PY_VERSION, SITE_URL } from "../lib/links";
+import { alt, size } from "../lib/page-meta";
 
-export const alt = "GSAB: a database your whole team can edit. The words are built from spreadsheet cells.";
-export const size = { width: 1200, height: 630 };
+export { alt, size };
 export const contentType = "image/png";
 
 // The front and back colours of DESIGN.md as hex, because the image renderer cannot read OKLCH.
