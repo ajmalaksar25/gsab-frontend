@@ -43,8 +43,8 @@ const db = connect({ spreadsheetId, auth, policy }).sheet(schema);
 | `read_only` / `readOnly` | Blocks every mutation (create, tab creation, insert, update, upsert, delete, share, unshare, chart, rename, delete_sheet). |
 | `allowed_sheets` / `allowedSheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None`/`null` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. |
 | `allow_share` / `allowShare` | Whether `share()` may make a sheet public at all. |
-| `default_share_role` / `max_share_role` | The role `share()` uses by default, and the highest it may grant. Set `max_share_role="reader"` to forbid public-edit. |
-| `confirm_destructive` / `confirmDestructive` | Requires explicit confirmation (`confirm=True` / `{ confirm: true }`) on `delete()` and `delete_sheet()` / `deleteSheet()`. |
+| `default_share_role` / `defaultShareRole`, `max_share_role` / `maxShareRole` | The role `share()` uses by default, and the highest it may grant. Set `max_share_role="reader"` to forbid public-edit. |
+| `confirm_destructive` / `confirmDestructive` | Requires explicit confirmation (`confirm=True` / `{ confirm: true }`) on `delete()`, `delete_all()` / `deleteAll()` and `delete_sheet()` / `deleteSheet()`. |
 | `on_activity` / `onActivity` | A callback fired with an event dict after each op — the activity feed. Never breaks an operation. |
 
 A blocked action raises **`PolicyError`** (part of both the Python and JS `GSABError` hierarchies).

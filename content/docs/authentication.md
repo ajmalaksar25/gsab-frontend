@@ -15,7 +15,7 @@ gsab auth login
 **DIY mode.** Reach your existing sheets, or bring your own OAuth client.
 
 ```bash
-gsab auth login --full                   # access ALL your sheets (broader scope)
+gsab auth login --full                   # asks for ALL your sheets and your whole Google Drive
 gsab auth login -c client_secret.json    # use your own OAuth client
 ```
 
@@ -26,7 +26,7 @@ gsab auth status      # which credential sources are available
 gsab auth logout      # remove the cached token
 ```
 
-**Non-interactive.** The resolver auto-detects, in order: a cached login token → gcloud ADC → a service account. Point at a service account with an environment variable:
+**Non-interactive.** The resolver checks these in order: a service account, then a cached login token, then gcloud ADC. Point at a service account with an environment variable:
 
 ```bash
 export GSAB_SERVICE_ACCOUNT=/path/to/service-account.json
@@ -38,7 +38,7 @@ In code, credentials resolve automatically — or do it yourself:
 ```python
 from gsab import resolve_credentials
 
-creds = resolve_credentials()        # cached token / ADC / service account
+creds = resolve_credentials()        # service account / cached token / ADC
 ```
 
 Tokens are stored in your OS keychain (keyring), with a 0600-file fallback.

@@ -30,7 +30,8 @@ npm install gsab-js
 ## Read a public sheet — no auth, no API key
 
 Reading a sheet shared as "anyone with the link" works straight from a browser tab or a Node
-script, with zero setup:
+script, with zero setup. The sheet id is then in your page, so anyone can read the whole sheet:
+keep private data out of it.
 
 ```js
 import { connect } from "gsab-js";
@@ -88,26 +89,27 @@ poller. React ≥18 is an optional peer dependency — the core entry never load
 
 ## Writes (Node)
 
-Writes need a Google sign-in. `loopbackAuth()` reuses the same sign-in as the Python CLI
-(`gsab auth login`) — a browser opens once, the token is cached after:
+Writes need a Google sign-in. `loopbackAuth()` opens a browser once and caches its own token.
+It needs a Google OAuth client file of type Desktop app: pass its path as
+`{ clientSecretPath }`, or save it as `client_secret.json` in the gsab config folder:
 
 ```js
-import { connect } from "gsab-js";
+import { connect, defineSchema } from "gsab-js";
 import { loopbackAuth } from "gsab-js/node";
 
-const schema = {
+const schema = defineSchema({
   name: "users",
   fields: {
     id: { type: "integer", primaryKey: true },
     name: { type: "string", required: true },
     plan: { type: "string", default: "free" },
   },
-};
+});
 
 const db = connect({ auth: await loopbackAuth() }).sheet(schema);
 const id = await db.createSheet("My App DB");
 await db.insert({ id: 1, name: "Ada", plan: "pro" });
-await db.upsert({ id: 1, plan: "team" });
+await db.upsert({ id: 1, name: "Ada", plan: "team" });
 await db.update({ id: 1 }, { plan: "free" });   // writes ONLY the changed cells
 await db.delete({ id: 1 });                     // needs a condition; deleteAll() takes every row
 const url = await db.share("reader");
@@ -157,10 +159,13 @@ const serverDb = connect({
   auth: serviceAccountAuth(), // reads GSAB_SERVICE_ACCOUNT_JSON or { key }
 }).sheet(schema);
 
-// Browser writes via Google Identity Services (GIS):
+// Browser writes via Google Identity Services (load its script on the page first):
 const browserDb = connect({
   spreadsheetId,
-  auth: gisAuth({ clientId: "<YOUR_CLIENT_ID>" }),
+  auth: gisAuth({
+    clientId: "<YOUR_CLIENT_ID>",
+    scope: "https://www.googleapis.com/auth/spreadsheets",
+  }),
 }).sheet(schema);
 ```
 

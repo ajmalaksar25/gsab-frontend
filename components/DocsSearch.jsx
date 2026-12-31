@@ -3,32 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-function headingText(item) {
-  return (item.headings ?? []).map((h) => h.text).join(" ");
-}
-
-function scoreItem(item, q) {
-  const title = item.title.toLowerCase();
-  const description = (item.description ?? "").toLowerCase();
-  const headings = headingText(item).toLowerCase();
-  const excerpt = (item.excerpt ?? "").toLowerCase();
-  const searchable = (item.searchable ?? "").toLowerCase();
-  if (!q) return 1;
-  let score = 0;
-  if (title.includes(q)) score += 8;
-  if (headings.includes(q)) score += 5;
-  if (description.includes(q)) score += 4;
-  if (excerpt.includes(q)) score += 2;
-  else if (searchable.includes(q)) score += 1;
-  return score;
-}
-
-function hrefFor(item, q) {
-  const base = `/docs/${item.slug}`;
-  if (!q) return base;
-  const hit = (item.headings ?? []).find((h) => h.text.toLowerCase().includes(q));
-  return hit ? `${base}#${hit.id}` : base;
-}
+import { buildIndex, searchDocs } from "../lib/docs-search";
 
 export default function DocsSearch() {
   const router = useRouter();
@@ -63,33 +38,27 @@ export default function DocsSearch() {
           return res.json();
         })
         .then((data) => {
-          setIndex(Array.isArray(data) ? data : []);
+          setIndex(buildIndex(data));
           setLoadError(false);
         })
         .catch(() => {
-          setIndex([]);
           setLoadError(true);
         });
     }
     return () => cancelAnimationFrame(frame);
   }, [open, index]);
 
-  const results = useMemo(() => {
-    if (!index) return [];
-    const q = query.trim().toLowerCase();
-    return index
-      .map((item, position) => ({ item, position, score: scoreItem(item, q), href: hrefFor(item, q) }))
-      .filter((result) => result.score > 0)
-      .sort((a, b) => b.score - a.score || a.position - b.position)
-      .slice(0, 8);
-  }, [index, query]);
-
-  useEffect(() => setActive(0), [query, open]);
+  const results = useMemo(() => (index ? searchDocs(index, query) : []), [index, query]);
 
   useEffect(() => {
     if (!open) return;
     document.getElementById(`docs-search-option-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, open]);
+
+  function search(text) {
+    setQuery(text);
+    setActive(0);
+  }
 
   function close() {
     dialogRef.current?.close();
@@ -119,8 +88,7 @@ export default function DocsSearch() {
   return (
     <>
       <button type="button" className="docs-search-trigger" onClick={() => setOpen(true)} aria-keyshortcuts="Meta+K Control+K">
-        <span aria-hidden="true">⌕</span>
-        <span className="docs-search-trigger__label">Search docs</span>
+        <span>Search</span>
         <kbd>⌘K</kbd>
       </button>
       {open && (
@@ -130,7 +98,7 @@ export default function DocsSearch() {
           aria-label="Search documentation"
           onClose={() => {
             setOpen(false);
-            setQuery("");
+            search("");
           }}
           onClick={(event) => {
             if (event.target === event.currentTarget) close();
@@ -138,14 +106,13 @@ export default function DocsSearch() {
         >
           <div className="docs-search__panel">
             <div className="docs-search__box">
-              <span aria-hidden="true">⌕</span>
               <input
                 ref={inputRef}
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => search(event.target.value)}
                 onKeyDown={onInputKeyDown}
-                placeholder="Search docs, commands, headings…"
+                placeholder="Search the docs"
                 aria-label="Search documentation"
                 role="combobox"
                 aria-expanded="true"
@@ -153,11 +120,14 @@ export default function DocsSearch() {
                 aria-activedescendant={results.length ? `docs-search-option-${active}` : undefined}
               />
               <button type="button" className="docs-search__esc" onClick={close}>
-                esc
+                Esc
               </button>
             </div>
+            <p className="sr-only" role="status">
+              {index && query && `${results.length || "No"} ${results.length === 1 ? "result" : "results"}`}
+            </p>
             <div className="docs-search__results" role="listbox" id="docs-search-listbox" aria-label="Documentation results">
-              {index === null && <p className="docs-search__state">Loading the docs index…</p>}
+              {index === null && !loadError && <p className="docs-search__state">Loading the docs index…</p>}
               {loadError && <p className="docs-search__state">The search index could not be loaded.</p>}
               {index !== null && !loadError && results.length === 0 && (
                 <p className="docs-search__state">No docs match “{query}”.</p>
@@ -168,16 +138,16 @@ export default function DocsSearch() {
                   role="option"
                   aria-selected={i === active}
                   id={`docs-search-option-${i}`}
-                  key={result.item.slug}
+                  key={result.item.href}
                   className={`docs-search__result${i === active ? " is-active" : ""}`}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(result)}
                 >
                   <span className="docs-search__result-main">
                     <strong>{result.item.title}</strong>
-                    <span>{result.item.description || result.item.excerpt}</span>
+                    <span>{result.item.description}</span>
                   </span>
-                  <span className="docs-search__result-path">/docs/{result.item.slug}</span>
+                  <span className="docs-search__result-path">{result.item.href}</span>
                 </button>
               ))}
             </div>

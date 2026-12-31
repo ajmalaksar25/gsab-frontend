@@ -8,7 +8,7 @@ summary: Install the Python library, optional extras, or the JavaScript client.
 
 ## Python
 
-GSAB requires Python 3.9+.
+GSAB requires Python 3.10+.
 
 ```bash
 pip install gsab              # core library + CLI
@@ -25,4 +25,4 @@ The companion client requires Node 18+ for authenticated writes; browser reads o
 npm install gsab-js
 ```
 
-That's the whole install. Next, sign in once — see [Authentication](/docs/authentication) — or try a public sheet in the [live playground](/demo).
+That's the whole install. To look around first, [try it without Google](/docs/introduction#try-it-without-google). Next, sign in once — see [Authentication](/docs/authentication) — or try a public sheet in the [live playground](/demo).

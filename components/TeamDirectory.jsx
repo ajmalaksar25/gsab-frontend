@@ -1,188 +1,272 @@
 "use client";
 
-// The /demo Team Directory: a live table over a real public Google Sheet.
-// Reads happen RIGHT HERE in the browser via gsab-js (`useSheet` polls + diffs the sheet);
-// writes go through /api/demo, which uses gsab-js in Node with the demo's own credentials.
-import { useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { connect } from "gsab-js";
 import { useSheet } from "gsab-js/react";
 
-import { DEMO_SHEET_ID, DEMO_SHEET_URL, ROLES, STATUSES } from "../lib/demo-shared";
+import { DEMO_SHEET_ID, DEMO_SHEET_URL, ROLES, SEED_ROWS, STATUSES } from "../lib/demo-shared";
+import { cellOf } from "./FormulaBar";
+import { say } from "../lib/say";
 import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
 
-const db = connect(DEMO_SHEET_ID).sheet(); // public no-auth read, module scope
+const db = connect(DEMO_SHEET_ID).sheet();
+
+function showCall(row, method, body) {
+  const js = (value) => JSON.stringify(value).replace(/"(\w+)":/g, "$1: ").replace(/,(?=\w+: )/g, ", ").replace(/^{(.*)}$/, "{ $1 }");
+  const { id, ...fields } = body ?? {};
+  const code = {
+    POST: () => `await db.insert(${js(body)})`,
+    PATCH: () => `await db.update(${js({ id })}, ${js(fields)})`,
+    DELETE: () => `await db.delete(${js({ id })})`,
+    PUT: () => "await db.deleteAll(); await db.bulkInsert(SEED_ROWS)",
+  }[method]();
+  dispatchEvent(new CustomEvent("gsab-fx", { detail: { cell: cellOf(row), code } }));
+}
 
 function rowLabel(row) {
   return String(row.name || `row ${row.id}`);
 }
 
+const UNSURE = "Look at the table before you try again: the change may still have been saved.";
+
+async function write(method, body) {
+  const res = await fetch("/api/demo", {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(20_000),
+  }).catch(() => {
+    throw new Error(`The server did not answer. ${UNSURE}`);
+  });
+  const data = await res.json().catch(() => null);
+  if (!data || (!res.ok && !data.error)) throw new Error(`The server gave no clear answer (${res.status}). ${UNSURE}`);
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+const EMPTY = { name: "", email: "", role: "member" };
+
+function Choice({ value, options, onSave, ...props }) {
+  const [picked, setPicked] = useState(null);
+
+  async function pick(e) {
+    const next = e.target.value;
+    setPicked(next);
+    await onSave(next);
+    setPicked((now) => (now === next ? null : now));
+  }
+
+  return (
+    <select {...props} value={picked ?? value} onChange={pick}>
+      {options.map((x) => (
+        <option key={x}>{x}</option>
+      ))}
+    </select>
+  );
+}
+
+function AddPerson({ busy, onAdd }) {
+  const [form, setForm] = useState(EMPTY);
+
+  async function add(e) {
+    e.preventDefault();
+    if (busy) return;
+    if (await onAdd(form)) setForm((now) => (now === form ? EMPTY : now));
+  }
+
+  return (
+    <form className="row add" onSubmit={add} data-fx="await db.insert(person)">
+      <input
+        type="text"
+        aria-label="Full name"
+        placeholder="Full name"
+        value={form.name}
+        required
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+      />
+      <input
+        aria-label="Email address"
+        placeholder="email@example.com"
+        type="email"
+        value={form.email}
+        required
+        onChange={(e) => setForm({ ...form, email: e.target.value })}
+      />
+      <select
+        aria-label="Role for new person"
+        value={form.role}
+        onChange={(e) => setForm({ ...form, role: e.target.value })}
+      >
+        {ROLES.map((x) => (
+          <option key={x}>{x}</option>
+        ))}
+      </select>
+      <button className="btn" type="submit" aria-disabled={busy}>
+        {busy ? "Working…" : "Add person"}
+      </button>
+    </form>
+  );
+}
+
 export default function TeamDirectory() {
   const { rows, loading, error, refresh, cache } = useSheet(db, { key: "id", interval: 2500 });
-  usePauseWhenHidden(cache);
+  const ref = useRef(null);
+  usePauseWhenHidden(cache, ref);
   const [busy, setBusy] = useState(false);
-  const [writeError, setWriteError] = useState(null);
-  const [form, setForm] = useState({ name: "", email: "", role: "member" });
+  const [problem, setProblem] = useState(null);
+  const [removed, setRemoved] = useState(null);
+  const undoRef = useRef(null);
+  const queue = useRef(Promise.resolve());
 
-  async function call(method, body) {
+  useEffect(() => undoRef.current?.focus({ preventScroll: true }), [removed]);
+
+  function call(...args) {
+    queue.current = queue.current.then(() => send(...args));
+    return queue.current;
+  }
+
+  async function send(method, body, at, news, nowRemoved = null) {
+    const row = document.activeElement?.closest(".row") ?? document.querySelector(".team-bar");
     setBusy(true);
-    setWriteError(null);
+    setProblem(null);
     try {
-      const res = await fetch("/api/demo", {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
-      await refresh(); // pull the write back through the live read path immediately
-      return true;
+      const data = await write(method, body);
+      showCall(row, method, data.row ?? body);
+      setRemoved(nowRemoved);
+      await refresh();
+      say(news);
+      return data;
     } catch (e) {
-      setWriteError(e.message || String(e));
-      return false;
+      setProblem({ at, message: e.message });
+      return null;
     } finally {
       setBusy(false);
     }
   }
 
-  async function add(e) {
-    e.preventDefault();
-    if (await call("POST", form)) setForm({ name: "", email: "", role: "member" });
+  function remove(r) {
+    if (!busy) call("DELETE", { id: r.id }, r.id, `Removed ${rowLabel(r)}.`, r);
   }
 
-  const sorted = [...rows].sort((a, b) => Number(a.id) - Number(b.id));
+  async function undo() {
+    if (busy) return;
+    const { name, email, role, status } = removed;
+    const data = await call("POST", { name, email, role, status }, removed.id, `${rowLabel(removed)} is back.`);
+    if (data) requestAnimationFrame(() => document.getElementById(`remove-${data.row.id}`)?.focus());
+  }
+
+  function reset() {
+    if (!busy && confirm("Put the four sample people back? This removes everyone else's edits too.")) {
+      call("PUT", undefined, "bar", "The four sample people are back.");
+    }
+  }
+
+  // While the sheet loads, the sample rows hold its space so the page does not jump.
+  const sorted = [...(loading ? SEED_ROWS : rows)].sort((a, b) => Number(a.id) - Number(b.id));
+  const shown = removed && !rows.some((r) => String(r.id) === String(removed.id))
+    ? [...sorted, removed].sort((a, b) => Number(a.id) - Number(b.id))
+    : sorted;
+  const problemAt = problem && (problem.at === "form" || shown.some((r) => r.id === problem.at) ? problem.at : "bar");
+  const problemRow = problem && (
+    <p className="row problem" role="alert">
+      {problem.message}
+    </p>
+  );
   const active = sorted.filter((r) => String(r.status) === "active").length;
 
   return (
-    <div className="demo-card">
-      <div className="demo-toolbar">
-        <span className={`demo-live${error ? " demo-live--down" : ""}`}>
-          <span className="demo-live__dot" />
-          {error ? "sheet unreachable — showing last known rows" : "live from Google Sheets"}
-        </span>
-        <span className="demo-count">
-          {loading ? "…" : `${sorted.length} people · ${active} active`}
-        </span>
+    <div ref={ref}>
+      <div className="row team-bar" data-fx="await db.read()">
+        <p className={error ? "is-suspended" : ""}>
+          {error
+            ? `Sheet unreachable, trying again${sorted.length ? ". These are the last known rows" : ""}`
+            : loading
+              ? "Reading the sheet…"
+              : "Live from Google Sheets"}
+          {!loading && sorted.length > 0 && `: ${sorted.length} people, ${active} active`}
+        </p>
         <a href={DEMO_SHEET_URL} target="_blank" rel="noreferrer">
-          open the actual sheet ↗
+          Open the actual sheet ↗
         </a>
-        <button className="demo-reset" disabled={busy} onClick={() => call("PUT")}>
-          reset demo
+        <button type="button" className="plain" aria-disabled={busy} onClick={reset}>
+          Reset demo
         </button>
+        <p className="team-bar__notice">
+          Public sheet: use made-up names and emails. Anyone can see, edit, delete or reset what you
+          enter.
+        </p>
       </div>
 
-      <p className="demo-notice">
-        Public shared sheet — use fictional names and emails. Anything entered is world-readable
-        and may be edited or reset.
-      </p>
+      {problemAt === "bar" && problemRow}
 
-      {writeError && (
-        <p className="demo-error" role="alert">
-          {writeError}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="demo-loading">Reading the sheet…</p>
-      ) : (
-        <div className="demo-table-wrap">
-        <table className="demo-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th aria-label="actions" />
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((r) => (
-              <tr key={String(r.id)}>
-                <td className="demo-id">{String(r.id)}</td>
-                <td>{String(r.name ?? "")}</td>
-                <td className="demo-email">{String(r.email ?? "")}</td>
-                <td>
-                  <select
+      <div className="team" inert={loading} role="table" aria-label="Team directory" data-fx='useSheet(db, { key: "id", interval: 2500 })'>
+        <div className="row team__row team__row--head" role="row">
+          {["id", "name", "email", "role", "status"].map((name) => (
+            <span key={name} className={`team__${name}`} role="columnheader">
+              {name}
+            </span>
+          ))}
+          <span className="team__del" role="columnheader">
+            <span className="sr-only">actions</span>
+          </span>
+        </div>
+        {shown.map((r) => (
+          <Fragment key={String(r.id)}>
+            {r === removed ? (
+              <div className="row team__row" role="row">
+                <span role="cell">
+                  Removed {rowLabel(r)}.
+                  <button ref={undoRef} type="button" className="plain" aria-disabled={busy} onClick={undo}>
+                    Undo
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <div className="row team__row" role="row">
+                <span className="team__id" role="cell">{String(r.id)}</span>
+                <span className="team__name" role="cell">{String(r.name ?? "")}</span>
+                <span className="team__email" role="cell">{String(r.email ?? "")}</span>
+                <span className="team__role" role="cell">
+                  <Choice
                     aria-label={`Role for ${rowLabel(r)}`}
                     value={String(r.role ?? "member")}
-                    disabled={busy}
-                    onChange={(e) => call("PATCH", { id: r.id, role: e.target.value })}
-                  >
-                    {ROLES.map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <select
+                    options={ROLES}
+                    onSave={(role) => call("PATCH", { id: r.id, role }, r.id, `${rowLabel(r)}: role ${role}.`)}
+                  />
+                </span>
+                <span className="team__status" role="cell">
+                  <Choice
                     aria-label={`Status for ${rowLabel(r)}`}
-                    className={`demo-status demo-status--${String(r.status)}`}
+                    className={`is-${String(r.status)}`}
                     value={String(r.status ?? "active")}
-                    disabled={busy}
-                    onChange={(e) => call("PATCH", { id: r.id, status: e.target.value })}
-                  >
-                    {STATUSES.map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                </td>
-                <td>
+                    options={STATUSES}
+                    onSave={(status) => call("PATCH", { id: r.id, status }, r.id, `${rowLabel(r)}: status ${status}.`)}
+                  />
+                </span>
+                <span className="team__del" role="cell">
                   <button
-                    className="demo-del"
+                    id={`remove-${r.id}`}
+                    type="button"
                     title="Remove"
                     aria-label={`Remove ${rowLabel(r)}`}
-                    disabled={busy}
-                    onClick={() => call("DELETE", { id: r.id })}
+                    aria-disabled={busy}
+                    onClick={() => remove(r)}
                   >
                     ×
                   </button>
-                </td>
-              </tr>
-            ))}
-            {!sorted.length && (
-              <tr>
-                <td colSpan={6} className="demo-empty">
-                  Nobody here — add someone below, or hit “reset demo”.
-                </td>
-              </tr>
+                </span>
+              </div>
             )}
-          </tbody>
-        </table>
-        </div>
-      )}
+            {problemAt === r.id && problemRow}
+          </Fragment>
+        ))}
+        {!shown.length && !error && (
+          <p className="row team-empty">Nobody here. Add someone below, or reset the demo.</p>
+        )}
+      </div>
 
-      <form className="demo-add" onSubmit={add}>
-        <input
-          aria-label="Full name"
-          placeholder="Full name"
-          value={form.name}
-          maxLength={60}
-          required
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          aria-label="Email address"
-          placeholder="email@company.com"
-          type="email"
-          value={form.email}
-          maxLength={80}
-          required
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
-        <select
-          aria-label="Role for new person"
-          value={form.role}
-          onChange={(e) => setForm({ ...form, role: e.target.value })}
-        >
-          {ROLES.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <button className="btn btn--primary" type="submit" disabled={busy}>
-          {busy ? "Working…" : "Add person"}
-        </button>
-      </form>
+      <AddPerson busy={busy} onAdd={(person) => call("POST", person, "form", `Added ${person.name}.`)} />
+      {problemAt === "form" && problemRow}
     </div>
   );
 }

@@ -9,16 +9,13 @@ import CodeTabs from "../../../components/CodeTabs";
 import CopyCodeButtons from "../../../components/CopyCodeButtons";
 import CopyPageButton from "../../../components/CopyPageButton";
 import { extractHeadings, getAllDocs, getDoc, getDocSlugs } from "../../../lib/docs";
-import { JS_VERSION, PY_VERSION, SITE_URL } from "../../../lib/links";
+import { JS_VERSION, PY_VERSION } from "../../../lib/links";
+import { pageMeta } from "../../../lib/page-meta";
 import rehypeHeadingAnchors from "../../../lib/rehype-heading-anchors";
 
-/** A ```python fence immediately followed by a ```js fence renders as ONE tabbed block
- *  (the raw .md twins and llms.txt keep both fences in sequence — nothing agent-facing
- *  changes). Split the markdown into plain segments and python/js pairs. */
 const PAIR = /(```python\n[\s\S]*?\n```)[ \t]*\n+[ \t]*(```(?:js|javascript)\n[\s\S]*?\n```)/g;
 
-function splitPairs(raw) {
-  const md = raw.replace(/\r\n/g, "\n"); // content files may be CRLF on Windows
+function splitPairs(md) {
   const parts = [];
   let last = 0;
   for (const m of md.matchAll(PAIR)) {
@@ -56,14 +53,6 @@ function Markdown({ children }) {
   );
 }
 
-function CodePanel({ children }) {
-  return (
-    <ReactMarkdown rehypePlugins={rehypePlugins} components={markdownComponents}>
-      {children}
-    </ReactMarkdown>
-  );
-}
-
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -82,23 +71,13 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const doc = load(slug);
   if (!doc) return {};
-  const url = `${SITE_URL}/docs/${doc.slug}`;
-  return {
+  return pageMeta({
     title: doc.title,
+    shareTitle: `${doc.title} — GSAB Docs`,
     description: doc.summary,
-    alternates: { canonical: `/docs/${doc.slug}` },
-    openGraph: {
-      title: `${doc.title} — GSAB Docs`,
-      description: doc.summary,
-      url,
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${doc.title} — GSAB Docs`,
-      description: doc.summary,
-    },
-  };
+    path: `/docs/${doc.slug}`,
+    type: "article",
+  });
 }
 
 export default async function DocPage({ params }) {
@@ -108,16 +87,16 @@ export default async function DocPage({ params }) {
 
   const all = getAllDocs();
   const idx = all.findIndex((d) => d.slug === slug);
-  const prev = idx > 0 ? all[idx - 1] : null;
-  const next = idx < all.length - 1 ? all[idx + 1] : null;
+  const prev = all[idx - 1];
+  const next = all[idx + 1];
   const toc = extractHeadings(doc.content, { minDepth: 2, maxDepth: 3 });
 
   return (
     <>
       <div className="docpage__top">
-        <span className="eyebrow">
-          Docs · py v{PY_VERSION} · js v{JS_VERSION}
-        </span>
+        <p>
+          Python {PY_VERSION}, JavaScript {JS_VERSION}
+        </p>
         <CopyPageButton slug={doc.slug} title={doc.title} markdown={doc.content} />
       </div>
 
@@ -131,8 +110,8 @@ export default async function DocPage({ params }) {
                 key={i}
                 tabs={[{ label: "Python" }, { label: "JavaScript" }]}
                 panels={[
-                  <CodePanel key="py">{part.python}</CodePanel>,
-                  <CodePanel key="js">{part.js}</CodePanel>,
+                  <Markdown key="py">{part.python}</Markdown>,
+                  <Markdown key="js">{part.js}</Markdown>,
                 ]}
               />
             ),
@@ -155,7 +134,7 @@ export default async function DocPage({ params }) {
 
       <nav className="docpage__pager" aria-label="Documentation pagination">
         {prev ? (
-          <Link href={`/docs/${prev.slug}`} className="docpage__prev">
+          <Link href={`/docs/${prev.slug}`}>
             ← {prev.title}
           </Link>
         ) : (

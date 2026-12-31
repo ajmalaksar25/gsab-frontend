@@ -22,7 +22,7 @@ npm start        # serve the production build
 
 ## What's here
 
-- `/` — landing page: live sheet hero, feature tiles, paired Python/JS quickstart, lightweight SVG chart showcase and install switcher.
+- `/` — landing page: a headline drawn in cells, a live sheet that turns over into the code that writes it, Python/JS samples and the install switcher.
 - `/docs` — Markdown-rendered documentation from `content/docs/*.md` with Python/JS code tabs, copy buttons, Cmd+K search, on-page table of contents and raw `.md` twins. Canonical links/versions live in `lib/links.js`; run `npm run docs` after editing documentation.
 - `/demo` — a live team directory backed by a public Google Sheet, plus a zero-backend playground for reading/querying any public sheet with `gsab-js` in the browser.
 - `/api/demo` — write-only demo API used by the team directory (add/edit/delete/reset). Reads do **not** use this route; the browser reads the public sheet directly.
@@ -41,7 +41,8 @@ For local development the API falls back to `loopbackAuth()`, reusing the `gsab 
 
 - Copy / sections live in `app/page.jsx` and `app/demo/page.jsx`.
 - Design system (colours, type, spacing, motion) lives in `app/globals.css` under `:root` and `[data-theme="dark"]`.
-- Fonts: Fraunces (display), Hanken Grotesk (body), JetBrains Mono (code) via `app/layout.jsx`.
+- Font: Recursive, one variable family for people (casual) and code (mono), via `app/layout.jsx`.
+- What the design means and how to extend it: `DESIGN.md`. The letters made of cells are in `lib/cells.js`.
 
 ## Deploy (Vercel)
 

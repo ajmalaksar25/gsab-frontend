@@ -1,27 +1,12 @@
-import { Fraunces, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Recursive } from "next/font/google";
 import "./globals.css";
 
 import { AUTHOR_SITE, JS_VERSION, NPM_JS, PY_VERSION, PYPI, SITE_URL } from "../lib/links";
 
-const display = Fraunces({
+const recursive = Recursive({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const body = Hanken_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-mono",
+  axes: ["CASL", "MONO"],
+  variable: "--font",
   display: "swap",
 });
 
@@ -32,13 +17,13 @@ export const metadata = {
     template: "%s — GSAB",
   },
   description:
-    "A database-like interface for Google Sheets, with Python and JavaScript clients. Schemas, validation, encryption, CRUD, realtime reads, MCP and CLI tooling.",
+    "A database-like interface for Google Sheets, with Python and JavaScript clients. Schemas, validation, encryption, CRUD, live polling, MCP and CLI tooling.",
   keywords: ["google sheets", "database", "backend", "python", "javascript", "typescript", "gsab", "gsab-js", "cli", "mcp"],
   authors: [{ name: "Ajmal Aksar", url: AUTHOR_SITE }],
   openGraph: {
     title: "GSAB — Google Sheets as a Backend",
     description:
-      "Turn Google Sheets into a real backend with Python or JavaScript. Schemas, encryption, CRUD, realtime reads, MCP and CLI tooling.",
+      "Turn a Google Sheet into an app backend with Python or JavaScript. Schemas, encryption, CRUD, live polling, MCP and CLI tooling.",
     url: SITE_URL,
     siteName: "GSAB",
     type: "website",
@@ -47,14 +32,14 @@ export const metadata = {
     card: "summary_large_image",
     title: "GSAB — Google Sheets as a Backend",
     description:
-      "Turn Google Sheets into a real backend with Python or JavaScript. Schemas, encryption, CRUD, realtime reads, MCP and CLI tooling.",
+      "Turn a Google Sheet into an app backend with Python or JavaScript. Schemas, encryption, CRUD, live polling, MCP and CLI tooling.",
   },
 };
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#101210" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#11131c" },
   ],
 };
 
@@ -105,7 +90,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={recursive.variable}
     >
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInit }} />
@@ -118,8 +103,8 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <div className="grain" aria-hidden="true" />
         {children}
+        <p id="say" className="sr-only" role="status" />
       </body>
     </html>
   );

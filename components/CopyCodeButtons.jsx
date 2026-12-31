@@ -2,59 +2,41 @@
 
 import { useEffect, useRef } from "react";
 
+import { focusIfScrolling } from "../lib/focus-if-scrolling";
+import { say } from "../lib/say";
+
 export default function CopyCodeButtons({ children, className = "" }) {
   const ref = useRef(null);
 
   useEffect(() => {
-    const root = ref.current;
-    if (!root) return undefined;
-    const installed = [];
-
-    const install = (pre) => {
-      if (!(pre instanceof HTMLElement) || pre.dataset.copyReady === "true") return;
-      pre.dataset.copyReady = "true";
+    const blocks = [...ref.current.querySelectorAll("pre")];
+    const buttons = blocks.map((pre) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "code-copy";
       button.setAttribute("aria-label", "Copy code");
-      button.textContent = "copy";
-      let timer = null;
+      button.textContent = "Copy";
+      let timer = 0;
       button.addEventListener("click", async () => {
-        const clone = pre.cloneNode(true);
-        clone.querySelectorAll(".code-copy").forEach((el) => el.remove());
         try {
-          await navigator.clipboard.writeText(clone.textContent.trim());
-          button.textContent = "copied";
-          button.classList.add("is-copied");
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            button.textContent = "copy";
-            button.classList.remove("is-copied");
-          }, 1400);
+          await navigator.clipboard.writeText(pre.querySelector("code").textContent.trim());
+          button.textContent = "Copied";
         } catch {
-          button.textContent = "select";
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            button.textContent = "copy";
-          }, 1400);
+          button.textContent = "Select it";
         }
+        say(button.textContent);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          button.textContent = "Copy";
+        }, 1400);
       });
       pre.appendChild(button);
-      installed.push({ pre, button });
-    };
-
-    const installAll = () => root.querySelectorAll("pre").forEach(install);
-    installAll();
-
-    const observer = new MutationObserver(installAll);
-    observer.observe(root, { childList: true, subtree: true });
-
+      return button;
+    });
+    const stops = blocks.flatMap((pre) => [pre, pre.querySelector("code")]).map(focusIfScrolling);
     return () => {
-      observer.disconnect();
-      for (const { pre, button } of installed) {
-        button.remove();
-        delete pre.dataset.copyReady;
-      }
+      stops.forEach((stop) => stop());
+      buttons.forEach((button) => button.remove());
     };
   }, []);
 

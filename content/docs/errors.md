@@ -41,15 +41,17 @@ try {
 
 | Exception | Meaning / what to do |
 |---|---|
-| `AuthError` | Not authenticated, or the saved session expired/was revoked → run `gsab auth login`. |
+| `AuthError` | HTTP 401. Not authenticated, or the saved session expired/was revoked → run `gsab auth login`. |
 | `ConnectionError` | Could not reach Google (network drop/timeout). Check your connection. |
-| `NotFoundError` | The spreadsheet or tab does not exist. Check the id and tab name. |
-| `PermissionDeniedError` | The account may not access the spreadsheet, or the scope wasn't granted. |
-| `QuotaExceededError` | Rate limit / quota hit. GSAB retries 429/5xx with backoff; try again later. |
+| `NotFoundError` | HTTP 404. The spreadsheet or tab does not exist. Check the id and tab name. |
+| `PermissionDeniedError` | HTTP 403, permission denied. The default login reaches only sheets GSAB created. For another sheet, run `gsab auth login --full`, or share it with the account or service account you sign in with. |
+| `QuotaExceededError` | HTTP 429. Rate limit / quota hit. GSAB retries 429/5xx with backoff; try again later. |
 | `ValidationError` | A record, filter, argument or query was rejected (also a `ValueError` in Python). |
 | `DuplicateKeyError` | A write would duplicate a `unique` / `primary_key` value. Use [`upsert()`](/docs/crud) to insert-or-update instead. |
 | `EncryptionError` | An encrypted field is missing its key, or ciphertext cannot be decrypted. Check the Fernet key/configuration. |
 | `PolicyError` | An [`AccessPolicy`](/docs/access-control) blocked the operation (read-only, sheet outside the allowlist, share role too high, or destructive op unconfirmed). |
 | `APIError` | An unexpected Google Sheets API error. |
 
-GSAB automatically retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff before raising. Both Python `gsab` (`0.12.0`) and `gsab-js` (`0.4.0`) share the core CRUD, connection, validation, and `PolicyError` types; `EncryptionError` is Python-only.
+Google allows 60 reads and 60 writes a minute for each user, and 300 of each for a whole Google Cloud project ([current limits](https://developers.google.com/workspace/sheets/api/limits)).
+
+GSAB retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Both Python `gsab` (`0.12.0`) and `gsab-js` (`0.4.0`) share the core error types; `EncryptionError` is Python-only.

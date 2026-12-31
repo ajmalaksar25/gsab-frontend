@@ -1,31 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { connect, parseSheetId } from "gsab-js";
 
+import { columnLetter } from "../lib/cells";
 import { DEMO_SHEET_ID, DEMO_SHEET_URL } from "../lib/demo-shared";
+import { focusIfScrolling } from "../lib/focus-if-scrolling";
+import { say } from "../lib/say";
+import { useCopy } from "../lib/use-copy";
 
 const MAX_ROWS_SHOWN = 12;
-
-function columnLetter(index) {
-  let n = index + 1;
-  let out = "";
-  while (n > 0) {
-    const rem = (n - 1) % 26;
-    out = String.fromCharCode(65 + rem) + out;
-    n = Math.floor((n - 1) / 26);
-  }
-  return out;
-}
+const SHARING = "Make sure sharing is set to “Anyone with the link” (viewer is enough).";
 
 function columnsFromRows(rows) {
-  const cols = [];
-  for (const row of rows ?? []) {
-    for (const key of Object.keys(row ?? {})) {
-      if (!cols.includes(key)) cols.push(key);
-    }
+  const cols = new Set();
+  for (const row of rows) {
+    for (const key of Object.keys(row)) cols.add(key);
   }
-  return cols;
+  return [...cols];
 }
 
 function normalizeSheetInput(value) {
@@ -35,17 +27,7 @@ function normalizeSheetInput(value) {
   if (!/^[a-zA-Z0-9_-]{20,}$/.test(id)) {
     throw new Error("That does not look like a Google Sheets URL or id. Paste the full share link.");
   }
-  let gid = "";
-  try {
-    const parsed = new URL(trimmed);
-    const queryGid = parsed.searchParams.get("gid");
-    const hashMatch = parsed.hash.match(/(?:^|[#&])gid=(\d+)/);
-    const found = queryGid ?? hashMatch?.[1] ?? "";
-    if (/^\d+$/.test(found)) gid = found;
-  } catch {
-    // Plain spreadsheet id without URL syntax.
-  }
-  return { id, gid };
+  return { id, gid: trimmed.match(/[?#&]gid=(\d+)/)?.[1] ?? "" };
 }
 
 function sheetUrl(id, gid = "") {
@@ -55,11 +37,16 @@ function sheetUrl(id, gid = "") {
 async function fetchPublicGviz(id, sql, gid = "") {
   let url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tq=${encodeURIComponent(sql)}&tqx=out:json&headers=1`;
   if (gid) url += `&gid=${encodeURIComponent(gid)}`;
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error(`Google returned HTTP ${resp.status}.`);
+  const resp = await fetch(url).catch(() => {
+    throw new Error(`Google did not send it. ${SHARING}`);
+  });
+  if (!resp.ok) {
+    const busy = resp.status === 429 || resp.status >= 500;
+    throw new Error(`Google returned HTTP ${resp.status}. ${busy ? "Try again in a minute." : SHARING}`);
+  }
   const text = await resp.text();
   if (text.trimStart().startsWith("<")) {
-    throw new Error("Google returned a sign-in page — share the sheet as “Anyone with the link” (Viewer).");
+    throw new Error(`Google asked for a sign-in. ${SHARING}`);
   }
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
@@ -70,22 +57,18 @@ async function fetchPublicGviz(id, sql, gid = "") {
     throw new Error(err.detailed_message || err.message || "Query rejected by Google.");
   }
   const table = payload.table ?? {};
-  const cols = (table.cols ?? []).map((c, i) => ({
-    id: c.id || columnLetter(i),
-    label: c.label || "",
-    labeled: Boolean(c.label),
-  }));
-  const labeledCols = cols.filter((c) => c.labeled);
+  const labels = (table.cols ?? []).map((c) => c.label);
+  const cols = (table.cols ?? [])
+    .map((c, i) => ({ id: c.id || columnLetter(i), label: c.label }))
+    .filter((c) => c.label);
   const rows = (table.rows ?? []).map((r) => {
-    const cells = r.c ?? [];
     const row = {};
-    cols.forEach((col, i) => {
-      if (!col.labeled) return;
-      row[col.label] = cells[i] ? (cells[i].v ?? null) : null;
+    labels.forEach((label, i) => {
+      if (label) row[label] = r.c?.[i]?.v ?? null;
     });
     return row;
   });
-  return { rows, cols: labeledCols };
+  return { rows, cols };
 }
 
 function formatCell(value) {
@@ -104,19 +87,10 @@ function inferType(values) {
   return "string";
 }
 
-function pythonType(type) {
-  return {
-    string: "FieldType.STRING",
-    integer: "FieldType.INTEGER",
-    float: "FieldType.FLOAT",
-    boolean: "FieldType.BOOLEAN",
-  }[type] ?? "FieldType.STRING";
-}
-
 function makePythonSnippet(id, columns, rows, tabName) {
   const fields = columns.slice(0, 8).map((name) => {
     const type = inferType(rows.map((row) => row[name]));
-    return `    Field(${JSON.stringify(name)}, ${pythonType(type)}),`;
+    return `    Field(${JSON.stringify(name)}, FieldType.${type.toUpperCase()}),`;
   });
   return `# pip install gsab
 # For an existing sheet you did not create with GSAB, run: gsab auth login --full
@@ -153,60 +127,51 @@ console.log(result);
 }
 
 function CopySnippetButton({ text }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy();
   return (
-    <button
-      type="button"
-      className={`snippet-copy${copied ? " is-copied" : ""}`}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1400);
-        } catch {
-        }
-      }}
-    >
-      {copied ? "copied" : "copy"}
+    <button type="button" className="snippet-copy" onClick={() => copy(text)}>
+      {copied || "Copy"}
     </button>
   );
 }
 
-function Snippet({ title, language, children }) {
+function Snippet({ title, children }) {
   return (
     <figure className="snippet">
       <figcaption>
         <span>{title}</span>
-        <code>{language}</code>
         <CopySnippetButton text={children} />
       </figcaption>
-      <pre>
+      <pre ref={focusIfScrolling}>
         <code>{children}</code>
       </pre>
     </figure>
   );
 }
 
-function ResultTable({ rows, empty = "No rows returned." }) {
+const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
+  if (!rows.length) return <p className="playground__empty">{empty}</p>;
   const columns = columnsFromRows(rows);
-  if (!rows?.length) return <p className="playground__empty">{empty}</p>;
   const shown = rows.slice(0, MAX_ROWS_SHOWN);
   return (
     <>
-      <div className="playground__tablewrap">
+      <div className="playground__tablewrap" ref={focusIfScrolling}>
         <table className="playground__table">
           <thead>
             <tr>
-              {columns.map((column, columnIndex) => (
-                <th key={`${column}-${columnIndex}`}>{column}</th>
+              {columns.map((column) => (
+                <th key={column}>
+                  {letters[column] && <code>{letters[column]}</code>}
+                  {column}
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {shown.map((row, index) => (
               <tr key={index}>
-                {columns.map((column, columnIndex) => (
-                  <td key={`${column}-${columnIndex}`}>{formatCell(row[column])}</td>
+                {columns.map((column) => (
+                  <td key={column}>{formatCell(row[column])}</td>
                 ))}
               </tr>
             ))}
@@ -218,14 +183,11 @@ function ResultTable({ rows, empty = "No rows returned." }) {
       )}
     </>
   );
-}
+});
 
 export default function SheetPlayground() {
   const [input, setInput] = useState(DEMO_SHEET_URL);
-  const [sheetId, setSheetId] = useState("");
-  const [sheetGid, setSheetGid] = useState("");
-  const [rows, setRows] = useState([]);
-  const [columns, setColumns] = useState([]);
+  const [sheet, setSheet] = useState(null);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [query, setQuery] = useState("SELECT A, B, C LIMIT 10");
@@ -234,10 +196,10 @@ export default function SheetPlayground() {
   const [queryError, setQueryError] = useState("");
   const requestSeq = useRef(0);
   const querySeq = useRef(0);
-  const loadedOnce = useRef(false);
 
-  async function loadSheet(value = input) {
+  async function loadSheet(value) {
     const seq = ++requestSeq.current;
+    querySeq.current += 1;
     setStatus("loading");
     setError("");
     setQueryRows(null);
@@ -245,44 +207,49 @@ export default function SheetPlayground() {
     setQueryError("");
     try {
       const { id, gid } = normalizeSheetInput(value);
-      // Fetch through Google's public gviz endpoint directly so linked ?gid/#gid tabs
-      // AND physical column letters (even across blank header columns) are preserved.
-      const { rows: data, cols } = await fetchPublicGviz(id, "SELECT *", gid);
+      // gsab-js read() drops blank header columns, and query() needs the real column letters.
+      const { rows, cols } = await fetchPublicGviz(id, "SELECT *", gid);
       if (seq !== requestSeq.current) return;
-      const columnMeta = cols.length
-        ? cols
-        : columnsFromRows(data).map((label, i) => ({ id: columnLetter(i), label }));
-      setSheetId(id);
-      setSheetGid(gid);
-      setRows(data);
-      setColumns(columnMeta);
-      const selected = columnMeta.slice(0, Math.min(4, columnMeta.length)).map((c) => c.id).join(", ");
+      setSheet({
+        id,
+        gid,
+        rows,
+        columnCount: cols.length,
+        letters: Object.fromEntries(cols.map((c) => [c.label, c.id])),
+        python: makePythonSnippet(id, cols.map((c) => c.label), rows, id === DEMO_SHEET_ID ? "team" : "Sheet1"),
+      });
+      const selected = cols.slice(0, 4).map((c) => c.id).join(", ");
       setQuery(selected ? `SELECT ${selected} LIMIT 10` : "SELECT * LIMIT 10");
       setStatus("ready");
+      return `Read ${rows.length} rows.`;
     } catch (e) {
       if (seq !== requestSeq.current) return;
-      setRows([]);
-      setColumns([]);
-      setSheetId("");
-      setSheetGid("");
+      setSheet(null);
       setStatus("error");
       setError(e?.message ?? "The sheet could not be read.");
     }
   }
 
+  async function openSheet(value) {
+    if (status === "loading") return;
+    const news = await loadSheet(value);
+    if (news) say(news);
+  }
+
   async function runQuery() {
+    if (queryStatus === "loading") return;
     const seq = ++querySeq.current;
     setQueryStatus("loading");
     setQueryError("");
     try {
-      if (!sheetId) throw new Error("Load a public sheet first before running a query.");
       if (!query.trim()) throw new Error("Write a gviz query first — for example SELECT A, B LIMIT 10.");
-      const result = sheetGid
-        ? (await fetchPublicGviz(sheetId, query.trim(), sheetGid)).rows
-        : await connect(sheetId).sheet().query(query.trim());
+      const result = sheet.gid
+        ? (await fetchPublicGviz(sheet.id, query.trim(), sheet.gid)).rows
+        : await connect(sheet.id).sheet().query(query.trim());
       if (seq !== querySeq.current) return;
       setQueryRows(result);
       setQueryStatus("ready");
+      say(`The query returned ${result.length} rows.`);
     } catch (e) {
       if (seq !== querySeq.current) return;
       setQueryRows(null);
@@ -292,138 +259,124 @@ export default function SheetPlayground() {
   }
 
   useEffect(() => {
-    if (loadedOnce.current) return;
-    loadedOnce.current = true;
     loadSheet(DEMO_SHEET_URL);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const columnNames = columns.map((c) => c.label);
-  const pythonSnippet = sheetId
-    ? makePythonSnippet(sheetId, columnNames, rows, sheetId === DEMO_SHEET_ID ? "team" : "Sheet1")
-    : "";
-  const jsSnippet = sheetId ? makeJsSnippet(sheetId, query, sheetGid) : "";
 
   return (
     <section className="playground" aria-labelledby="playground-title">
-      <div className="playground__intro">
-        <span className="eyebrow">Zero backend</span>
+      <div className="row playground__intro" data-fx="await db.read()">
         <h2 id="playground-title">Try any public Google Sheet, live in your browser</h2>
         <p>
           Paste a sheet shared as <strong>“Anyone with the link”</strong>. <code>gsab-js</code> reads it
-          through Google&apos;s gviz endpoint directly from this page — no proxy, no API key, no sign-in.
+          straight from Google Sheets in your browser: no proxy, no API key, no sign-in.
         </p>
-      </div>
-
-      <form
-        className="playground__controls"
-        onSubmit={(event) => {
-          event.preventDefault();
-          loadSheet();
-        }}
-      >
-        <label htmlFor="sheet-url">Public sheet URL or id</label>
-        <div className="playground__inputrow">
-          <input
-            id="sheet-url"
-            type="text"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder="https://docs.google.com/spreadsheets/d/…/edit"
-            spellCheck="false"
-          />
-          <button type="submit" className="btn btn--primary" disabled={status === "loading"}>
-            {status === "loading" ? "Reading…" : "Read sheet"}
-          </button>
-        </div>
-        <div className="playground__quick">
-          <button type="button" onClick={() => {
-            setInput(DEMO_SHEET_URL);
-            loadSheet(DEMO_SHEET_URL);
-          }}>
-            use the live demo sheet
-          </button>
-          {sheetId && (
-            <a href={sheetUrl(sheetId, sheetGid)} target="_blank" rel="noreferrer">
-              open this sheet ↗
-            </a>
-          )}
-        </div>
-      </form>
-
-      {error && (
-        <div className="playground__error" role="alert">
-          <strong>Couldn&apos;t read that sheet.</strong> {error} Make sure sharing is set to
-          “Anyone with the link” (viewer is enough).
-        </div>
-      )}
-
-      {status === "ready" && (
-        <div className="playground__grid">
-          <section className="playground__panel" aria-labelledby="playground-read-title">
-            <div className="playground__panelhead">
-              <div>
-                <h3 id="playground-read-title">read()</h3>
-                <p>{rows.length} rows · {columns.length} columns</p>
-              </div>
-              <span className="playground__badge">browser-side</span>
-            </div>
-            {columns.length > 0 && (
-              <div className="playground__letters" aria-label="Column letter mapping">
-                {columns.map((column, i) => (
-                  <span key={`${column.id}-${column.label}-${i}`}><code>{column.id}</code> {column.label}</span>
-                ))}
-              </div>
-            )}
-            <ResultTable rows={rows} empty="The sheet read successfully, but it has no data rows." />
-          </section>
-
-          <section className="playground__panel" aria-labelledby="playground-query-title">
-            <div className="playground__panelhead">
-              <div>
-                <h3 id="playground-query-title">query()</h3>
-                <p>Google Visualization SQL, server-side</p>
-              </div>
-              <span className="playground__badge">gviz</span>
-            </div>
-            <label className="playground__querylabel" htmlFor="gviz-query">Query</label>
-            <textarea
-              id="gviz-query"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              rows={4}
+        <form
+          className="playground__controls"
+          onSubmit={(event) => {
+            event.preventDefault();
+            openSheet(input);
+          }}
+        >
+          <label htmlFor="sheet-url">Public sheet URL or id</label>
+          <div className="playground__inputrow">
+            <input
+              id="sheet-url"
+              type="text"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="https://docs.google.com/spreadsheets/d/…/edit"
               spellCheck="false"
             />
-            <div className="playground__queryactions">
-              <button type="button" className="btn btn--primary" onClick={runQuery} disabled={queryStatus === "loading"}>
-                {queryStatus === "loading" ? "Querying…" : "Run query()"}
-              </button>
-              <button type="button" className="playground__ghost" onClick={() => setQuery("SELECT * LIMIT 10")}>
-                reset SQL
-              </button>
-            </div>
-            {queryError && (
-              <div className="playground__error" role="alert">
-                <strong>Query failed.</strong> {queryError}
-              </div>
+            <button type="submit" className="btn" aria-disabled={status === "loading"}>
+              {status === "loading" ? "Reading…" : "Read sheet"}
+            </button>
+          </div>
+          <div className="playground__quick">
+            <button
+              type="button"
+              className="plain"
+              onClick={() => {
+                setInput(DEMO_SHEET_URL);
+                openSheet(DEMO_SHEET_URL);
+              }}
+            >
+              Use the live demo sheet
+            </button>
+            {sheet && (
+              <a href={sheetUrl(sheet.id, sheet.gid)} target="_blank" rel="noreferrer">
+                Open this sheet ↗
+              </a>
             )}
-            {queryStatus === "ready" && queryRows && <ResultTable rows={queryRows} empty="The query ran, but returned no rows." />}
-            {queryStatus === "idle" && <p className="playground__empty">Run the query to see rows here.</p>}
-          </section>
+          </div>
+        </form>
+      </div>
+
+      {error && (
+        <div className="row problem" role="alert">
+          <strong>Couldn&apos;t read that sheet.</strong> {error}
         </div>
       )}
 
       {status === "ready" && (
-        <div className="playground__snippets">
-          <div className="playground__snippetshead">
-            <h3>Take it with you</h3>
-            <p>Starter snippets prefilled with this sheet id. The JS one reads public sheets as-is; Python needs a signed-in user who can access the sheet.</p>
-          </div>
-          <div className="playground__snippetgrid">
-            <Snippet title="Browser / Node starter" language="js">{jsSnippet}</Snippet>
-            <Snippet title="Python starter" language="py">{pythonSnippet}</Snippet>
-          </div>
-        </div>
+        <>
+          <section className="row result" aria-labelledby="playground-read-title" data-fx="await db.read()">
+            <div className="result__head">
+              <h3 id="playground-read-title">read()</h3>
+              <p>
+                {sheet.rows.length} rows, {sheet.columnCount} columns, read in your browser
+              </p>
+            </div>
+            <div className="result__body">
+              <ResultTable rows={sheet.rows} letters={sheet.letters} empty="The sheet read successfully, but it has no data rows." />
+            </div>
+          </section>
+
+          <section className="row result" aria-labelledby="playground-query-title" data-fx={`await db.query(${JSON.stringify(query)})`}>
+            <div className="result__head">
+              <h3 id="playground-query-title">query()</h3>
+              <p>Google Visualization SQL, run by Google</p>
+            </div>
+            <div className="result__body">
+              <label htmlFor="gviz-query">Query</label>
+              <textarea
+                id="gviz-query"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                rows={3}
+                spellCheck="false"
+              />
+              <div className="playground__quick">
+                <button type="button" className="btn" onClick={runQuery} aria-disabled={queryStatus === "loading"}>
+                  {queryStatus === "loading" ? "Querying…" : "Run query()"}
+                </button>
+                <button type="button" className="plain" onClick={() => setQuery("SELECT * LIMIT 10")}>
+                  Reset SQL
+                </button>
+              </div>
+              {queryError && (
+                <div className="problem" role="alert">
+                  <strong>Query failed.</strong> {queryError}
+                </div>
+              )}
+              {queryStatus === "ready" && queryRows && (
+                <ResultTable rows={queryRows} letters={sheet.letters} empty="The query ran, but returned no rows." />
+              )}
+              {queryStatus === "idle" && <p className="playground__empty">Run the query to see rows here.</p>}
+            </div>
+          </section>
+
+          <section className="row take" aria-labelledby="take-title">
+            <h3 id="take-title">Take it with you</h3>
+            <p>
+              Starter snippets prefilled with this sheet id. The JS one reads public sheets as-is;
+              Python needs a signed-in user who can access the sheet.
+            </p>
+            <div className="take__code">
+              <Snippet title="Browser / Node starter">{makeJsSnippet(sheet.id, query, sheet.gid)}</Snippet>
+              <Snippet title="Python starter">{sheet.python}</Snippet>
+            </div>
+          </section>
+        </>
       )}
     </section>
   );

@@ -8,3 +8,5 @@ python your_app.py     # SheetConnection() picks it up automatically
 ```
 
 `GOOGLE_APPLICATION_CREDENTIALS` is also honoured, so GSAB works out of the box wherever Google application-default credentials are already configured.
+
+On Node or Edge servers with `gsab-js`, use `serviceAccountAuth()`, which reads `GSAB_SERVICE_ACCOUNT_JSON`, or `refreshTokenAuth()`, which reads `GSAB_CREDENTIALS`. See the [JavaScript client](/docs/javascript).

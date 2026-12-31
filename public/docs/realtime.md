@@ -1,19 +1,19 @@
 # Realtime — `watch()`
 
-> **Experimental.** Google Sheets has no change-stream, so `watch()` **polls and diffs** (~1–2s) — it is not push. See the [use-case envelope](#when-to-use-it) below.
+> **Experimental.** Google Sheets has no change-stream, so `watch()` **polls and diffs** (~1–2s) — it is not push. See [when to use it](#when-to-use-it) below.
 
 `watch()` turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from **anyone**: this library, another connection, or a person editing in the Google Sheets UI.
 
 ```python
 async for change in db.watch(interval=2.0):
     # change = {"added": [...], "updated": [...], "removed": [...]}  (rows keyed on the primary key)
-    apply(change)
+    print(change)
 ```
 
 ```js
 for await (const change of db.watch({ interval: 2000 })) {
   // change = { added: [...], updated: [...], removed: [...] }
-  apply(change);
+  console.log(change);
 }
 ```
 
@@ -26,17 +26,21 @@ Don't make each browser poll Google (N× the rate cost). Run **one** `watch()` l
 ```python
 # FastAPI — one watcher, broadcast to all SSE clients. Full recipe:
 #   gsab cookbook show realtime_api
+subscribers = set()                     # one asyncio.Queue per connected browser
+
 async def poller():
     async for change in db.watch(interval=2.0):
-        for q in subscribers:           # one queue per connected browser
+        for q in subscribers:
             q.put_nowait(change)
 ```
 
 ```js
 // Node — one watcher, broadcast to all SSE clients.
+const subscribers = new Set();                     // one send function per connected browser
+
 async function poller() {
   for await (const change of db.watch({ interval: 2000 })) {
-    for (const send of subscribers) send(change); // one sender per connected browser
+    for (const send of subscribers) send(change);
   }
 }
 ```
@@ -47,10 +51,8 @@ A runnable side-by-side Python demo (the real sheet on the left, a `watch()`-dri
 
 ## When to use it
 
-A clear envelope — and inside it, no compromise:
+**Good fit:** live dashboards, internal tools and admin panels, small-team apps where a few people edit and others watch, form feeds, config or content that your team edits, and prototypes. Apps that read a lot and write at human speed.
 
-**Great fit:** live dashboards · internal tools & admin panels · small-team collaborative apps (a few edit, others watch) · forms / submission feeds · config or content a non-dev edits in the Sheet · prototypes and MVPs. Read-heavy, human-speed writes.
+**Wrong tool:** high-frequency writes (chat, games, IoT or financial ticks), strict transactions or stock limits, sub-second guarantees, very large or busy tables, or many writers editing the same rows.
 
-**Wrong tool:** high-frequency writes (chat, games, IoT/financial ticks) · strict transactions or oversold-inventory protection · sub-second SLAs · very large or hot, high-QPS tables · many writers hammering the same rows.
-
-GSAB gives a Convex-*feel* for that envelope — a sheet that updates live for everyone watching — not a database replacement. It's honest polling, clearly labeled.
+`watch()` updates everyone who is viewing the sheet by asking Google again every few seconds. Google does not push changes, and this is not a replacement for a database.

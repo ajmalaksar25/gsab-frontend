@@ -6,9 +6,9 @@ summary: What GSAB is and how it treats a Google Sheet like a database.
 
 # Using GSAB
 
-GSAB is a Python library and CLI — with a JavaScript/TypeScript companion client — that treats a Google Spreadsheet like a database: a tab is a table, a schema gives it types and validation, and async methods give you CRUD — including upsert with enforced primary keys. It also offers server-side queries (the Google Visualization query language), field encryption in Python, a pandas bridge, native in-sheet charts, an MCP server, and an access-control TUI.
+GSAB turns a Google Sheet into an app backend for Python and JavaScript ([gsab-js](/docs/javascript)). Each tab is a table with a typed schema, checks on every write, primary keys, and async methods to create, read, update, delete and upsert rows. It also has server-side queries and an MCP server for AI agents. Python adds field encryption, pandas, in-sheet charts and a terminal screen for access control.
 
-Sign in once with `gsab auth login` — no Google Cloud project required. Samples are shown in Python and JavaScript ([gsab-js](/docs/javascript)); pick your language once and every paired block on the site follows.
+To run the quickstart below, [install](/docs/install) `gsab` and sign in once with `gsab auth login`. You don't need a Google Cloud project. Pick Python or JavaScript once and every paired block on the site follows. No Google account at hand? [Try it in memory](#try-it-without-google) first.
 
 ## Quickstart
 
@@ -36,10 +36,10 @@ asyncio.run(main())
 ```
 
 ```js
-import { connect } from "gsab-js";
+import { connect, defineSchema } from "gsab-js";
 import { loopbackAuth } from "gsab-js/node";
 
-const schema = {
+const schema = defineSchema({
   name: "users",
   fields: {
     id: { type: "integer", primaryKey: true },
@@ -47,15 +47,42 @@ const schema = {
     plan: { type: "string", default: "free" },
     price: { type: "float" },
   },
-};
+});
 
 const db = connect({ auth: await loopbackAuth() }).sheet(schema);
 await db.createSheet("My App DB");                 // creates the spreadsheet
 await db.insert({ id: 1, name: "Ada", plan: "pro", price: 9.5 });
-await db.upsert({ id: 1, plan: "free" });          // idempotent insert-or-update
+await db.upsert({ id: 1, name: "Ada", plan: "free" }); // idempotent insert-or-update
 const rows = await db.read({ plan: "free" });      // client-side filter
 const hits = await db.query("SELECT A, D WHERE D > 5"); // server-side query
 console.log(rows, hits);
 ```
+
+GSAB's methods are async: call them with `await` inside an `async def` function and start that function with `asyncio.run()`, as above. In JavaScript, `await` works at the top level of an `.mjs` file, and writing needs a Google OAuth client file as well: see [Writes](/docs/javascript#writes-node). The shorter examples on the other pages leave this wrapper out.
+
+## Try it without Google
+
+In Python, `MemoryConnection` keeps the sheet in memory, so this runs after `pip install gsab` with no sign-in:
+
+```python
+import asyncio
+from gsab import MemoryConnection, SheetManager, Schema, Field, FieldType
+
+schema = Schema("users", [
+    Field("id",   FieldType.INTEGER, primary_key=True),
+    Field("name", FieldType.STRING),
+    Field("plan", FieldType.STRING, default="free"),
+])
+
+async def main():
+    db = SheetManager(MemoryConnection(), schema)
+    await db.create_sheet("Practice")
+    await db.insert({"id": 1, "name": "Ada", "plan": "pro"})
+    print(await db.read({"plan": "pro"}))   # [{'id': 1, 'name': 'Ada', 'plan': 'pro'}]
+
+asyncio.run(main())
+```
+
+Swap `MemoryConnection()` for `SheetConnection()` to use a real sheet. In a browser, the [live demo](/demo) needs no account either.
 
 Start with [Install](/docs/install) and [Authentication](/docs/authentication), then define a [Schema](/docs/schemas) and read/write your sheet.

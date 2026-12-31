@@ -1,14 +1,11 @@
 "use client";
 
-// Python ⇄ JavaScript switcher for code samples. The chosen language is remembered
-// (localStorage) and every CodeTabs on the site follows it, so a reader who picks
-// JavaScript once reads the whole docs in JavaScript.
 import { useEffect, useId, useRef, useState } from "react";
 
 const KEY = "gsab-lang";
 const EVT = "gsab-lang-change";
 
-export default function CodeTabs({ tabs, panels, chrome = false }) {
+export default function CodeTabs({ tabs, panels }) {
   const [idx, setIdx] = useState(0);
   const baseId = useId().replace(/:/g, "");
   const buttonRefs = useRef([]);
@@ -31,15 +28,13 @@ export default function CodeTabs({ tabs, panels, chrome = false }) {
       window.removeEventListener(EVT, apply);
       window.removeEventListener("storage", apply);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tabs]);
 
   const pick = (i) => {
     setIdx(i);
     try {
       window.localStorage.setItem(KEY, tabs[i].label);
     } catch {
-      // The selection still applies for this session when persistence is unavailable.
     }
     window.dispatchEvent(new Event(EVT));
   };
@@ -87,23 +82,6 @@ export default function CodeTabs({ tabs, panels, chrome = false }) {
       {p}
     </div>
   ));
-
-  if (chrome) {
-    return (
-      <div className="editor editor--wide demo-editor">
-        <div className="editor__bar">
-          <i />
-          <i />
-          <i />
-          <span className="editor__file">{tabs[idx].file}</span>
-          <div className="lang-tabs__bar lang-tabs__bar--chrome" role="tablist" aria-label="Code language">
-            {buttons}
-          </div>
-        </div>
-        {renderedPanels}
-      </div>
-    );
-  }
 
   return (
     <div className="lang-tabs">

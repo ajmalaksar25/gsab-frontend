@@ -5,7 +5,7 @@ import { AUTHOR_SITE, EMAIL, GITHUB, ISSUES, NPM_JS, PYPI, ROADMAP } from "../li
 export default function SiteFooter() {
   return (
     <footer className="foot">
-      <div className="wrap foot__inner">
+      <div className="foot__inner">
         <div className="foot__brand">
           GSAB
           <span>Google Sheets as a Backend</span>

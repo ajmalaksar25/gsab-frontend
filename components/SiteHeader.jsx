@@ -1,32 +1,34 @@
 import Link from "next/link";
 
-import { GITHUB } from "../lib/links";
 import DocsSearch from "./DocsSearch";
+import FormulaBar from "./FormulaBar";
+import SheetTabs from "./SheetTabs";
 import ThemeToggle from "./ThemeToggle";
+
+function Mark() {
+  return (
+    <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path className="mark__front" d="M2 2h20v12l-8 8H2z" />
+      <path className="mark__back" d="M22 14h-8v8z" />
+    </svg>
+  );
+}
 
 export default function SiteHeader() {
   return (
-    <header className="site-head">
-      <div className="wrap site-head__inner">
+    <>
+      <header className="head">
         <Link className="brand" href="/" aria-label="GSAB home">
-          <span className="brand__mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+          <Mark />
           GSAB
         </Link>
-        <nav className="site-nav" aria-label="Primary navigation">
-          <Link href="/docs">Docs</Link>
-          <Link href="/demo">Demo</Link>
-          <a className="hide-sm" href={GITHUB} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+        <FormulaBar />
+        <div className="head__tools">
           <DocsSearch />
           <ThemeToggle />
-        </nav>
-      </div>
-    </header>
+        </div>
+      </header>
+      <SheetTabs />
+    </>
   );
 }
