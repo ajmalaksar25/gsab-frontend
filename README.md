@@ -22,7 +22,7 @@ npm start        # serve the production build
 
 ## What's here
 
-- `/` — landing page: live sheet hero, feature tiles, paired Python/JS quickstart, lightweight SVG chart showcase and install switcher.
+- `/` — landing page: a headline drawn in cells, a live sheet that turns over into the code that writes it, Python/JS samples and the install switcher.
 - `/docs` — Markdown-rendered documentation from `content/docs/*.md` with Python/JS code tabs, copy buttons, Cmd+K search, on-page table of contents and raw `.md` twins. Canonical links/versions live in `lib/links.js`; run `npm run docs` after editing documentation.
 - `/demo` — a live team directory backed by a public Google Sheet, plus a zero-backend playground for reading/querying any public sheet with `gsab-js` in the browser.
 - `/api/demo` — write-only demo API used by the team directory (add/edit/delete/reset). Reads do **not** use this route; the browser reads the public sheet directly.

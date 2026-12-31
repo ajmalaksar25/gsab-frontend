@@ -1,14 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { connect } from "gsab-js";
-import { useSheet } from "gsab-js/react";
+import { useEffect, useRef, useState } from "react";
 
-import { DEMO_SHEET_ID, SEED_ROWS } from "../lib/demo-shared";
-import { usePauseWhenHidden } from "../lib/use-pause-when-hidden";
+import { SEED_ROWS } from "../lib/demo-shared";
 
-const db = connect(DEMO_SHEET_ID).sheet();
+const TeamFeed = dynamic(() => import("./TeamFeed"), { ssr: false });
 // Shares of the scroll through this section: the front holds, the rows turn, the back holds.
 const HOLD_FRONT = 0.12;
 const TURNING = 0.72;
@@ -20,10 +18,9 @@ function insertCall(row) {
 }
 
 export default function TurnSheet({ children }) {
-  const { rows, loading, cache } = useSheet(db, { key: "id", interval: 3000 });
-  usePauseWhenHidden(cache);
-  const live = !loading && rows.length > 0;
-  const data = (live ? [...rows].sort((a, b) => Number(a.id) - Number(b.id)) : SEED_ROWS).slice(0, 5);
+  const [rows, setRows] = useState(SEED_ROWS);
+  const data = [...rows].sort((a, b) => Number(a.id) - Number(b.id)).slice(0, 5);
+  const ids = data.map((row) => row.id).join();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -62,10 +59,11 @@ export default function TurnSheet({ children }) {
       removeEventListener("scroll", ask);
       removeEventListener("resize", fit);
     };
-  }, [data.length]);
+  }, [ids]);
 
   return (
     <section className="turn" ref={ref} data-fx='useSheet(db, { key: "id" })'>
+      <TeamFeed section={ref} onRows={setRows} />
       <div className="turn__stage">
         <div className="row turn__intro">
           {children}
