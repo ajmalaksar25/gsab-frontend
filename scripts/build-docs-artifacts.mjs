@@ -5,33 +5,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import matter from "gray-matter";
-
-import { extractHeadings, plainTextExcerpt } from "../lib/docs.js";
+import { extractHeadings, getAllDocs, plainTextExcerpt } from "../lib/docs.js";
 import { GITHUB, GITHUB_JS, JS_VERSION, NPM_JS, PY_VERSION, PYPI, SITE_URL } from "../lib/links.js";
 import { searchableText } from "./searchable-text.mjs";
 
-const ROOT = process.cwd();
-const DOCS_DIR = path.join(ROOT, "content", "docs");
-const PUB = path.join(ROOT, "public");
+const PUB = path.join(process.cwd(), "public");
 
-const docs = fs
-  .readdirSync(DOCS_DIR)
-  .filter((f) => f.endsWith(".md"))
-  .map((f) => {
-    const { data, content } = matter(fs.readFileSync(path.join(DOCS_DIR, f), "utf8"));
-    const body = content.trim();
-    return {
-      slug: f.replace(/\.md$/, ""),
-      title: data.title || f,
-      order: data.order ?? 999,
-      summary: data.summary || "",
-      content: body,
-      headings: extractHeadings(body, { minDepth: 1, maxDepth: 3 }),
-      excerpt: plainTextExcerpt(body),
-    };
-  })
-  .sort((a, b) => a.order - b.order);
+const docs = getAllDocs();
 
 // 1) per-page raw markdown at /docs/<slug>.md. This directory is generated output, so
 // remove stale files before writing the current set (renamed/deleted docs must not linger).
@@ -49,8 +29,8 @@ const searchIndex = docs.map((d) => ({
   slug: d.slug,
   title: d.title,
   description: d.summary,
-  headings: d.headings,
-  excerpt: d.excerpt,
+  headings: extractHeadings(d.content),
+  excerpt: plainTextExcerpt(d.content),
   searchable: searchableText(d.content),
 }));
 fs.writeFileSync(path.join(outDocs, "search-index.json"), `${JSON.stringify(searchIndex, null, 2)}\n`);

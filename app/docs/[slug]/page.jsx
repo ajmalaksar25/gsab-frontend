@@ -56,14 +56,6 @@ function Markdown({ children }) {
   );
 }
 
-function CodePanel({ children }) {
-  return (
-    <ReactMarkdown rehypePlugins={rehypePlugins} components={markdownComponents}>
-      {children}
-    </ReactMarkdown>
-  );
-}
-
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -108,8 +100,8 @@ export default async function DocPage({ params }) {
 
   const all = getAllDocs();
   const idx = all.findIndex((d) => d.slug === slug);
-  const prev = idx > 0 ? all[idx - 1] : null;
-  const next = idx < all.length - 1 ? all[idx + 1] : null;
+  const prev = all[idx - 1];
+  const next = all[idx + 1];
   const toc = extractHeadings(doc.content, { minDepth: 2, maxDepth: 3 });
 
   return (
@@ -131,8 +123,8 @@ export default async function DocPage({ params }) {
                 key={i}
                 tabs={[{ label: "Python" }, { label: "JavaScript" }]}
                 panels={[
-                  <CodePanel key="py">{part.python}</CodePanel>,
-                  <CodePanel key="js">{part.js}</CodePanel>,
+                  <Markdown key="py">{part.python}</Markdown>,
+                  <Markdown key="js">{part.js}</Markdown>,
                 ]}
               />
             ),
@@ -155,7 +147,7 @@ export default async function DocPage({ params }) {
 
       <nav className="docpage__pager" aria-label="Documentation pagination">
         {prev ? (
-          <Link href={`/docs/${prev.slug}`} className="docpage__prev">
+          <Link href={`/docs/${prev.slug}`}>
             ← {prev.title}
           </Link>
         ) : (
