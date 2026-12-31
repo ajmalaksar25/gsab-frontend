@@ -106,7 +106,25 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
     dispatchEvent(new CustomEvent("gsab-fx", { detail: { cell, code } }));
   };
 
-  const paths = AUTHORS.map((by) => [by, cellsPath(cells.filter((c) => c.by === by))]);
+  const letters = useMemo(
+    () => (
+      <>
+        <defs>
+          {AUTHORS.map((by) => (
+            <path key={by} id={`${id}-${by}`} d={cellsPath(cells.filter((c) => c.by === by))} />
+          ))}
+        </defs>
+        {Array.from({ length: layers }, (_, i) => (
+          <g key={i} className={i === layers - 1 ? undefined : "cellart__side"} style={{ "--down": ((layers - 1 - i) * DEPTH) / (layers - 1) }}>
+            {AUTHORS.map((by) => (
+              <use key={by} href={`#${id}-${by}`} className={`by-${by}`} />
+            ))}
+          </g>
+        ))}
+      </>
+    ),
+    [cells, id, layers],
+  );
 
   return (
     <div
@@ -142,18 +160,7 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
       }}
     >
       <svg viewBox={`0 0 ${cols} ${rows}`} focusable="false">
-        <defs>
-          {paths.map(([by, d]) => (
-            <path key={by} id={`${id}-${by}`} d={d} />
-          ))}
-        </defs>
-        {Array.from({ length: layers }, (_, i) => (
-          <g key={i} className={i === layers - 1 ? "cellart__top" : "cellart__side"} style={{ "--down": ((layers - 1 - i) * DEPTH) / (layers - 1) }}>
-            {AUTHORS.map((by) => (
-              <use key={by} href={`#${id}-${by}`} className={`by-${by}`} />
-            ))}
-          </g>
-        ))}
+        {letters}
         {hover && <rect className="cellart__hover" x={hover.x} y={hover.y} width="0.93" height="0.93" />}
       </svg>
       {children}

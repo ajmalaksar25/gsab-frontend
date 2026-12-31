@@ -51,12 +51,15 @@ export default function DocsSearch() {
 
   const results = useMemo(() => (index ? searchDocs(index, query) : []), [index, query]);
 
-  useEffect(() => setActive(0), [query, open]);
-
   useEffect(() => {
     if (!open) return;
     document.getElementById(`docs-search-option-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, open]);
+
+  function search(text) {
+    setQuery(text);
+    setActive(0);
+  }
 
   function close() {
     dialogRef.current?.close();
@@ -86,7 +89,7 @@ export default function DocsSearch() {
   return (
     <>
       <button type="button" className="docs-search-trigger" onClick={() => setOpen(true)} aria-keyshortcuts="Meta+K Control+K">
-        <span className="docs-search-trigger__label">Search</span>
+        <span>Search</span>
         <kbd>⌘K</kbd>
       </button>
       {open && (
@@ -96,7 +99,7 @@ export default function DocsSearch() {
           aria-label="Search documentation"
           onClose={() => {
             setOpen(false);
-            setQuery("");
+            search("");
           }}
           onClick={(event) => {
             if (event.target === event.currentTarget) close();
@@ -108,7 +111,7 @@ export default function DocsSearch() {
                 ref={inputRef}
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => search(event.target.value)}
                 onKeyDown={onInputKeyDown}
                 placeholder="Search the docs"
                 aria-label="Search documentation"
