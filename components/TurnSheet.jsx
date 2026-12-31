@@ -33,14 +33,15 @@ export default function TurnSheet({ children }) {
       frame = 0;
       const box = el.getBoundingClientRect();
       const run = box.height - innerHeight;
-      if (run <= 0) return;
       const turning = [...el.querySelectorAll(".turn__row")];
       // Hold the front for a moment, turn the rows one after another, then hold the back.
-      const progress = Math.min(1, Math.max(0, (-box.top / run - 0.12) / 0.72)) * (turning.length + 1);
+      const scrolled = run > 0 ? -box.top / run : 0;
+      const progress = Math.min(1, Math.max(0, (scrolled - 0.12) / 0.72)) * (turning.length + 1);
       turning.forEach((row, i) => {
         const t = Math.min(1, Math.max(0, (progress - i) / 2));
         const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
         row.style.setProperty("--turn", `${(eased * 180).toFixed(1)}deg`);
+        row.toggleAttribute("data-turned", eased > 0.5);
       });
     };
     const ask = () => {
@@ -72,7 +73,7 @@ export default function TurnSheet({ children }) {
               ))}
             </div>
             <div className="turn__face turn__back" aria-hidden="true">
-              <code>{'db = SheetManager(SheetConnection(), team)'}</code>
+              <code>{'db = SheetManager(conn, team)'}</code>
             </div>
           </div>
           {data.map((row) => (

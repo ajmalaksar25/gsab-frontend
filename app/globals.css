@@ -662,8 +662,12 @@ kbd {
   align-items: center;
   border-bottom: 1px solid var(--grid);
   background: var(--front);
-  backface-visibility: hidden;
   transform: rotateX(var(--turn, 0deg));
+}
+
+.turn__row[data-turned] > .turn__front,
+.turn__row:not([data-turned]) > .turn__back {
+  opacity: 0;
 }
 
 .turn__face::before {
@@ -918,7 +922,7 @@ kbd {
 .install-switch__copy,
 .snippet-copy,
 .cmd__state {
-  min-height: 32px;
+  min-height: 40px;
   padding: 2px 12px;
   border: 1px solid currentColor;
   font-family: var(--font), sans-serif;
@@ -997,6 +1001,7 @@ kbd {
 }
 
 .plain {
+  min-height: 44px;
   padding: 4px 0;
   color: var(--people);
   text-decoration: underline;
@@ -1072,6 +1077,12 @@ select option {
   font-weight: 600;
 }
 
+.team-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .team-bar__notice {
   flex-basis: 100%;
   font-size: 0.9375rem;
@@ -1114,6 +1125,14 @@ select option {
 .team__row select {
   align-self: stretch;
   padding: 0 12px;
+}
+
+.team__row > span:only-child {
+  grid-column: 1 / -1;
+  gap: 16px;
+  padding-inline: var(--pad);
+  border-right: 0;
+  color: var(--ink-2);
 }
 
 .team__row--head {
@@ -1159,7 +1178,7 @@ select option {
 /* the row you type in */
 .add {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(112px, 0.5fr) auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(160px, 0.5fr) auto;
   box-shadow: inset 0 0 0 2px var(--people);
 }
 
