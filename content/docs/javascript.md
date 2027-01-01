@@ -24,7 +24,7 @@ Save this as `index.html`. Run `python -m http.server 3030` in the same folder a
   <title>GSAB team</title>
   <pre id="team"></pre>
   <script type="module">
-    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.6.0/dist/index.js";
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.6.1/dist/index.js";
 
     const db = connect("1BMBNi1bfavrJEeYt_86yuxE-ImBC5-UXyCG-8OqF65g").sheet();
     const rows = await db.read();
