@@ -10,5 +10,6 @@ export function generateStaticParams() {
 
 export async function GET(request, { params }) {
   const { slug } = await params;
-  return shareImage(getDoc(slug).title);
+  const { seoTitle, title } = getDoc(slug);
+  return shareImage(seoTitle ?? title);
 }

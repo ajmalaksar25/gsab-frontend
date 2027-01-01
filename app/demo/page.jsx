@@ -92,18 +92,22 @@ export default function Demo() {
                 tabs={[{ label: "JavaScript" }, { label: "Python" }]}
                 panels={[
                   <div key="js">
-                    <p>Client read in <code>components/TeamDirectory.jsx</code>, simplified</p>
-                    <pre>
-                      <code dangerouslySetInnerHTML={{ __html: clientCode }} />
-                    </pre>
-                    <p>
-                      Server insert in <code>lib/demo-api.js</code>, simplified. The POST handler
-                      validates the fields first. <code>teamDb()</code> uses the team schema and{" "}
-                      <code>refreshTokenAuth()</code> on the deployed site.
-                    </p>
-                    <pre>
-                      <code dangerouslySetInnerHTML={{ __html: serverCode }} />
-                    </pre>
+                    <div className="code-file">
+                      <p>Client read in <code>components/TeamDirectory.jsx</code>, simplified</p>
+                      <pre>
+                        <code dangerouslySetInnerHTML={{ __html: clientCode }} />
+                      </pre>
+                    </div>
+                    <div className="code-file">
+                      <p>
+                        Server insert in <code>lib/demo-api.js</code>, simplified. The POST handler
+                        validates the fields first. <code>teamDb()</code> uses the team schema and{" "}
+                        <code>refreshTokenAuth()</code> on the deployed site.
+                      </p>
+                      <pre>
+                        <code dangerouslySetInnerHTML={{ __html: serverCode }} />
+                      </pre>
+                    </div>
                   </div>,
                   <pre key="py">
                     <code dangerouslySetInnerHTML={{ __html: pyCode }} />

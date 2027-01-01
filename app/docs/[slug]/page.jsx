@@ -77,7 +77,7 @@ export async function generateMetadata({ params }) {
     description: doc.summary,
     path: `/docs/${doc.slug}`,
     type: "article",
-    image: { url: `/docs/${doc.slug}/share.png`, alt: `GSAB Docs: ${doc.title}` },
+    image: { url: `/docs/${doc.slug}/share.png`, alt: `GSAB Docs: ${doc.seoTitle ?? doc.title}` },
   });
   if (doc.seoTitle) {
     metadata.title = { absolute: doc.seoTitle };

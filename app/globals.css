@@ -930,6 +930,19 @@ kbd {
   right: 0;
 }
 
+.code-file {
+  position: relative;
+  padding-top: 24px;
+}
+
+.code-file > p {
+  padding-right: 88px;
+}
+
+.lang-tabs .code-file .code-copy {
+  top: 16px;
+}
+
 .code-copy:hover,
 .install-switch__copy:hover {
   background: var(--on-back);
