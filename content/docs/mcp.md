@@ -1,23 +1,59 @@
 ---
 title: MCP server
-seoTitle: Run a Google Sheets MCP server for Claude and AI agents
+seoTitle: Google Sheets MCP server for Claude Code, Codex and Cursor
 order: 10.5
-summary: Use your Google Sheet as a database from any MCP client — Claude, Codex, Cursor, Zed and more.
+summary: Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give your agent a sheet your team can open, with access controls and no Cloud project.
 ---
 
 # MCP server
 
-`gsab mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io) server so **any MCP client** can use a Google Sheet as a database directly, with your existing GSAB sign-in. MCP is an open standard — GSAB works the same with Claude (Desktop/Code), Codex, Cursor, Zed, Cline, OpenCode, Continue, and anything else that speaks MCP.
+`gsab mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io) server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. Access stays limited to the sheets you allow, and you do not need a Google Cloud project to set it up.
+
+MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other MCP client.
+
+## Quick setup for Claude Code
+
+Install the MCP extra, sign in once with Google, and register the Google Sheets MCP server in Claude Code:
 
 ```bash
 pip install "gsab[mcp]"
 gsab auth login          # one-time (or set GSAB_SERVICE_ACCOUNT for headless)
-gsab mcp                 # runs the server over stdio
+claude mcp add gsab -- gsab mcp
 ```
+
+Check that your sign-in and server connection work:
+
+```bash
+gsab auth status
+claude mcp list
+```
+
+`claude mcp list` checks each configured server and prints its status. Inside a Claude Code session, you can also run `/mcp` to check the server, or ask Claude to create a test sheet and return its URL.
 
 ## Configure your client
 
-Every MCP client needs the same thing — a stdio server launched with **command `gsab`, args `["mcp"]`**. The config format differs per client; most use a JSON block like this:
+Every MCP client runs the same local stdio server: command `gsab` with args `["mcp"]`. You can also run `gsab mcp` directly over stdio if a client asks for a command line.
+
+### Codex
+
+Register the server with the Codex CLI and check the list:
+
+```bash
+codex mcp add gsab -- gsab mcp
+codex mcp list
+```
+
+You can also run `/mcp` inside the `codex` TUI, or add the server directly to `~/.codex/config.toml` (or `.codex/config.toml` in a trusted project):
+
+```toml
+[mcp_servers.gsab]
+command = "gsab"
+args = ["mcp"]
+```
+
+### Cursor
+
+Add `gsab` to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 ```json
 {
@@ -27,11 +63,64 @@ Every MCP client needs the same thing — a stdio server launched with **command
 }
 ```
 
-- **Claude Desktop** → `claude_desktop_config.json` (the block above).
-- **Claude Code** → `claude mcp add gsab -- gsab mcp`.
-- **Codex / Cursor / Zed / Cline / Continue / OpenCode** → add a stdio MCP server with the same `command` + `args` in that client's MCP settings.
+### Claude Desktop and other MCP clients
 
-If `gsab` isn't on the client's PATH, use the absolute path to the `gsab` executable (e.g. from your venv) as `command`.
+Most other MCP clients use the same JSON block:
+
+- **Claude Desktop**: add the `mcpServers` block above to `claude_desktop_config.json`.
+- **Zed / Cline / Continue / OpenCode**: add a stdio MCP server with command `gsab` and args `["mcp"]` in that client's MCP settings.
+
+If `gsab` is not on the client's `PATH`, use the absolute path to the `gsab` executable (for example, from your virtual environment) as `command`.
+
+## Example conversation
+
+This example uses sample data to show the tool calls an agent makes with `gsab mcp`.
+
+> **You:** Create a Google Sheet called "Sample Bug Triage" with columns `id`, `title`, `owner`, and `status`, using `id` as the primary key. Add two sample rows and share a read-only link for the team.
+
+The agent calls:
+
+```text
+create_sheet(
+  title="Sample Bug Triage",
+  columns=["id", "title", "owner", "status"],
+  primary_key="id"
+)
+# -> {"sheet_id": "<sheet_id>", "url": "https://docs.google.com/spreadsheets/d/<sheet_id>/edit"}
+
+insert(
+  sheet_id="<sheet_id>",
+  row={"id": "BUG-1", "title": "Login button clipped on mobile", "owner": "Sam", "status": "open"}
+)
+# -> "inserted 1 row"
+
+insert(
+  sheet_id="<sheet_id>",
+  row={"id": "BUG-2", "title": "CSV export drops header", "owner": "Lee", "status": "open"}
+)
+# -> "inserted 1 row"
+
+share(sheet_id="<sheet_id>", role="reader")
+# -> {"url": "...", "csv_url": "...", "role": "reader"}
+```
+
+> **You:** Mark `BUG-1` as `fixed` and list the open bugs.
+
+The agent calls:
+
+```text
+update(
+  sheet_id="<sheet_id>",
+  filters={"id": "BUG-1"},
+  changes={"status": "fixed"}
+)
+# -> "updated 1 row(s)"
+
+read(sheet_id="<sheet_id>", filters={"status": "open"})
+# -> [{"id": "BUG-2", "title": "CSV export drops header", "owner": "Lee", "status": "open"}]
+```
+
+Anyone with the link can open the sheet in Google Sheets and see the updated rows.
 
 ## Tools
 
@@ -47,15 +136,19 @@ If `gsab` isn't on the client's PATH, use the absolute path to the `gsab` execut
 | `query(sheet_id, sql)` | Server-side query (columns are letters: `SELECT A, B WHERE C = 'x'`). |
 | `share(sheet_id, role?)` | Make it public (`reader`/`commenter`/`writer`); returns the link + CSV URL. |
 
-Columns are treated as text. The server reuses your GSAB credentials, so it only ever touches the sheets you've authorized (`drive.file` easy mode, or your DIY scope). Useful env vars: `GSAB_NO_KEYRING=1` (skip the macOS Keychain prompt), `GSAB_SERVICE_ACCOUNT` (headless auth).
+Columns are treated as text. The server reuses your GSAB credentials, so it only ever touches the sheets you have authorized (`drive.file` easy mode, or your DIY scope). To open an existing sheet that GSAB did not create, sign in with `gsab auth login --full` (see [Authentication](/docs/authentication)).
+
+Useful env vars: `GSAB_NO_KEYRING=1` (skip the macOS Keychain prompt), `GSAB_SERVICE_ACCOUNT` (headless auth).
 
 ## Access control
 
-Run the server under an [`AccessPolicy`](/docs/access-control) to bound what an agent can do — safe defaults, control as flags, not env-var soup:
+Run the server under an [`AccessPolicy`](/docs/access-control) to limit what an agent can do with flags instead of extra environment variables:
 
 ```bash
-gsab mcp --read-only                 # only the read / query tools (no writes, deletes, sharing)
+gsab mcp --read-only                 # only columns, read, and query (no writes, deletes, or sharing)
 gsab mcp --policy team-policy.json   # allowed sheets, share-role cap, destructive-confirm
 ```
+
+Pass the same flags in your client configuration, for example `claude mcp add gsab -- gsab mcp --read-only` or `"args": ["mcp", "--policy", "team-policy.json"]`.
 
 With `allowed_sheets` set, the server refuses any sheet outside the list **before it makes a network call**. After removing rows, the `delete` tool returns a "permanent, cannot be undone" warning.
