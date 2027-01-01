@@ -36,7 +36,8 @@ By default, GSAB requests only the minimal, non-sensitive `drive.file` scope. Wi
 To use a sheet you already have, choose it in Google's own file window:
 
 ```bash
-gsab open "https://docs.google.com/spreadsheets/d/..."   # or `gsab open` to browse your sheets
+gsab open "https://docs.google.com/spreadsheets/d/..."
+gsab open   # without a link: browse your sheets
 ```
 
 GSAB can then read and write that sheet, and nothing else in your Drive. Its link works wherever GSAB takes a sheet id. See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).

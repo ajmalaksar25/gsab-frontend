@@ -44,7 +44,8 @@ A [`SheetManager`](/docs/crud) binds the connection to a [schema](/docs/schemas)
 The default sign-in reaches the sheets GSAB created and the ones you choose. Choose a sheet once, in Google's own file window:
 
 ```bash
-gsab open "https://docs.google.com/spreadsheets/d/..."   # or `gsab open` to browse your sheets
+gsab open "https://docs.google.com/spreadsheets/d/..."
+gsab open   # without a link: browse your sheets
 ```
 
 It signs you in if needed and prints the sheet's tabs. Then use the same link in your code:
