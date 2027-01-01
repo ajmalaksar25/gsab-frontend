@@ -75,23 +75,60 @@
   {
     "slug": "authentication",
     "title": "Authentication",
-    "description": "Sign in once with the minimal drive.file scope — no Cloud project needed. DIY and service-account modes too.",
+    "description": "Write to Google Sheets from Python after one browser sign-in, without your own Google Cloud project. Uses Google's API and OAuth underneath.",
     "headings": [
       {
         "depth": 1,
         "text": "Authentication",
         "id": "authentication",
         "examples": {
-          "client_secret": 2,
+          "fieldtype": 3,
+          "sheetconnection": 2,
+          "sheetmanager": 2,
+          "primary_key": 1,
+          "sheet_id": 2,
+          "create_sheet": 1
+        }
+      },
+      {
+        "depth": 2,
+        "text": "Default scope and existing sheets",
+        "id": "default-scope-and-existing-sheets"
+      },
+      {
+        "depth": 2,
+        "text": "Sign in from the CLI",
+        "id": "sign-in-from-the-cli",
+        "examples": {
+          "client_secret": 2
+        }
+      },
+      {
+        "depth": 2,
+        "text": "Non-interactive auth",
+        "id": "non-interactive-auth",
+        "examples": {
           "gsab_service_account": 1,
           "google_application_credentials": 1,
-          "resolve_credentials": 2,
+          "resolve_credentials": 2
+        }
+      },
+      {
+        "depth": 2,
+        "text": "Token storage and macOS Keychain",
+        "id": "token-storage-and-macos-keychain",
+        "examples": {
           "gsab_no_keyring": 1
         }
+      },
+      {
+        "depth": 2,
+        "text": "Staying up to date",
+        "id": "staying-up-to-date"
       }
     ],
-    "excerpt": "Authentication Easy mode (default). One browser sign-in with the minimal, non-sensitive drive.file scope. GSAB can then create and manage the sheets it owns — no Google Cloud project required from your users. DIY mode. -c selects your OAuth client and keeps…",
-    "searchable": "Authentication Easy mode (default). One browser sign-in with the minimal, non-sensitive drive.file scope. GSAB can then create and manage the sheets it owns — no Google Cloud project required from your users. gsab auth login DIY mode. -c selects your OAuth client and keeps the default drive.file scope. --full requests access to all your spreadsheets and Drive files. Use both flags for wider access with your own client. gsab auth login -c client_secret.json gsab auth login --full gsab auth login -c client_secret.json --full Check or clear the cached token: gsab auth status which credential sources are available gsab auth logout remove the cached token Non-interactive. The resolver checks these in order: a service account, then a cached login token, then gcloud ADC. Point at a service account with an environment variable: export GSAB_SERVICE_ACCOUNT=/path/to/service-account.json (GOOGLE_APPLICATION_CREDENTIALS is also honoured) In code, credentials resolve automatically — or do it yourself: from gsab import resolve_credentials creds = resolve_credentials() service account / cached token / ADC Tokens are stored in your OS keychain (keyring), with a 0600-file fallback. macOS: stop the Keychain password prompt. If every gsab command re-asks for your Keychain password, that's macOS prompting because the CLI binary isn't in the keychain item's ACL. Either click \"Always Allow\" when prompted, or skip the keychain entirely and use the token file: export GSAB_NO_KEYRING=1 store the token in a 0600 file instead of the Keychain Staying up to date. The CLI prints a one-line notice (to stderr) when a newer gsab is on PyPI — checked at most once a day, cached, and never blocking. Silence it with GSAB_NO_UPDATE_CHECK=1 ."
+    "excerpt": "Authentication Write to a Google Sheet from Python after one browser sign-in, without creating your own Google Cloud project or service account. GSAB still uses the Google Sheets API and OAuth underneath. The gsab package on PyPI ships with a bundled Desktop…",
+    "searchable": "Authentication Write to a Google Sheet from Python after one browser sign-in, without creating your own Google Cloud project or service account. GSAB still uses the Google Sheets API and OAuth underneath. The gsab package on PyPI ships with a bundled Desktop OAuth client, so you do not have to set up a Cloud project, consent screen, or client credentials yourself. pip install gsab import asyncio from gsab import Field, FieldType, Schema, SheetConnection, SheetManager schema = Schema(\"notes\", [ Field(\"id\", FieldType.INTEGER, primary_key=True), Field(\"text\", FieldType.STRING), ]) async def main(): db = SheetManager(SheetConnection(interactive=True), schema) sheet_id = await db.create_sheet(\"My Notes\") await db.insert({\"id\": 1, \"text\": \"Hello from Python\"}) rows = await db.read() print(sheet_id, rows) asyncio.run(main()) On the first run, SheetConnection(interactive=True) opens your browser once to sign in and caches the token. Later runs reuse that cached token without prompting again. Default scope and existing sheets By default, GSAB requests only the minimal, non-sensitive drive.file scope. That means it reaches only the sheets it created. To read or write an existing spreadsheet that GSAB did not create, sign in with --full to request access to all your spreadsheets and Drive files, then pass the spreadsheet id to SheetManager (or set db.sheet_id ). See Use an existing spreadsheet. gsab auth login --full Sign in from the CLI Easy mode (default). Sign in once in your browser with the drive.file scope. No Google Cloud project is required from your users, and your Python code can then use plain SheetConnection() . gsab auth login Pass --no-browser if you want the CLI to print the sign-in URL instead of opening a browser. DIY mode. -c ( --client-secrets ) selects your own OAuth client JSON and keeps the default drive.file scope. --full requests access to all your spreadsheets and Drive files. Use both flags together for wider access with your own client. gsab auth login -c client_secret.json gsab auth login --full gsab auth login -c client_secret.json --full Check or clear the cached token: gsab auth status which credential sources are available gsab auth logout remove the cached token Non-interactive auth When you run on a server or in CI, the resolver checks these sources in order: a service account, then a cached login token, then gcloud ADC. Point at a service account with an environment variable: export GSAB_SERVICE_ACCOUNT=/path/to/service-account.json (GOOGLE_APPLICATION_CREDENTIALS is also honoured) In code, credentials resolve automatically, or you can resolve them yourself: from gsab import resolve_credentials creds = resolve_credentials() service account / cached token / ADC Token storage and macOS Keychain Tokens are stored in your OS keychain (keyring), with a 0600 -file fallback. macOS: stop the Keychain password prompt. If every gsab command re-asks for your Keychain password, that is macOS prompting because the CLI binary is not in the keychain item's ACL. Either click \"Always Allow\" when prompted, or skip the keychain and use the token file: export GSAB_NO_KEYRING=1 store the token in a 0600 file instead of the Keychain Staying up to date The CLI prints a one-line notice to stderr when a newer gsab is on PyPI. It checks at most once a day, caches the result, uses a 1.5-second timeout, and never fails a command (it is skipped for gsab mcp ). Silence it with GSAB_NO_UPDATE_CHECK=1 ."
   },
   {
     "slug": "schemas",
@@ -457,12 +494,17 @@
   {
     "slug": "mcp",
     "title": "MCP server",
-    "description": "Use your Google Sheet as a database from any MCP client — Claude, Codex, Cursor, Zed and more.",
+    "description": "Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give your agent a sheet your team can open, with access controls and no Cloud project.",
     "headings": [
       {
         "depth": 1,
         "text": "MCP server",
-        "id": "mcp-server",
+        "id": "mcp-server"
+      },
+      {
+        "depth": 2,
+        "text": "Quick setup for Claude Code",
+        "id": "quick-setup-for-claude-code",
         "examples": {
           "gsab_service_account": 1
         }
@@ -470,9 +512,38 @@
       {
         "depth": 2,
         "text": "Configure your client",
-        "id": "configure-your-client",
+        "id": "configure-your-client"
+      },
+      {
+        "depth": 3,
+        "text": "Codex",
+        "id": "codex",
+        "examples": {
+          "mcp_servers": 1
+        }
+      },
+      {
+        "depth": 3,
+        "text": "Cursor",
+        "id": "cursor",
         "examples": {
           "mcpservers": 1
+        }
+      },
+      {
+        "depth": 3,
+        "text": "Claude Desktop and other MCP clients",
+        "id": "claude-desktop-and-other-mcp-clients"
+      },
+      {
+        "depth": 2,
+        "text": "Example conversation",
+        "id": "example-conversation",
+        "examples": {
+          "create_sheet": 1,
+          "primary_key": 1,
+          "sheet_id": 13,
+          "csv_url": 1
         }
       },
       {
@@ -486,8 +557,8 @@
         "id": "access-control"
       }
     ],
-    "excerpt": "MCP server gsab mcp runs a Model Context Protocol server so any MCP client can use a Google Sheet as a database directly, with your existing GSAB sign-in. MCP is an open standard — GSAB works the same with Claude (Desktop/Code), Codex, Cursor, Zed, Cline,…",
-    "searchable": "MCP server gsab mcp runs a Model Context Protocol server so any MCP client can use a Google Sheet as a database directly, with your existing GSAB sign-in. MCP is an open standard — GSAB works the same with Claude (Desktop/Code), Codex, Cursor, Zed, Cline, OpenCode, Continue, and anything else that speaks MCP. pip install \"gsab[mcp]\" gsab auth login one-time (or set GSAB_SERVICE_ACCOUNT for headless) gsab mcp runs the server over stdio Configure your client Every MCP client needs the same thing — a stdio server launched with command gsab , args [\"mcp\"] . The config format differs per client; most use a JSON block like this: { \"mcpServers\": { \"gsab\": { \"command\": \"gsab\", \"args\": [\"mcp\"] } } } - Claude Desktop → claude_desktop_config.json (the block above). - Claude Code → claude mcp add gsab -- gsab mcp . - Codex / Cursor / Zed / Cline / Continue / OpenCode → add a stdio MCP server with the same command + args in that client's MCP settings. If gsab isn't on the client's PATH, use the absolute path to the gsab executable (e.g. from your venv) as command . Tools Tool What it does --- --- create_sheet(title, columns, primary_key?) Create a sheet; returns its id + URL. A primary_key enables enforced uniqueness + upsert . columns(sheet_id) List the column names. insert(sheet_id, row) Add a row. read(sheet_id, filters?, limit?) Read rows; filter by {col: value} or {col: {op: value}} . update(sheet_id, filters, changes) Update matching rows. delete(sheet_id, filters, confirm?) Delete matching rows, permanently. Needs confirm=True when the policy requires confirmation. upsert(sheet_id, row, key?) Insert or update on the key (default: the primary key). query(sheet_id, sql) Server-side query (columns are letters: SELECT A, B WHERE C = 'x' ). share(sheet_id, role?) Make it public ( reader / commenter / writer ); returns the link + CSV URL. Columns are treated as text. The server reuses your GSAB credentials, so it only ever touches the sheets you've authorized ( drive.file easy mode, or your DIY scope). Useful env vars: GSAB_NO_KEYRING=1 (skip the macOS Keychain prompt), GSAB_SERVICE_ACCOUNT (headless auth). Access control Run the server under an AccessPolicy to bound what an agent can do — safe defaults, control as flags, not env-var soup: gsab mcp --read-only only the read / query tools (no writes, deletes, sharing) gsab mcp --policy team-policy.json allowed sheets, share-role cap, destructive-confirm With allowed_sheets set, the server refuses any sheet outside the list before it makes a network call . After removing rows, the delete tool returns a \"permanent, cannot be undone\" warning."
+    "excerpt": "MCP server gsab mcp runs a local Model Context Protocol server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. By default it reaches only the sheets GSAB created, and you do not need a Google Cloud project to…",
+    "searchable": "MCP server gsab mcp runs a local Model Context Protocol server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. By default it reaches only the sheets GSAB created, and you do not need a Google Cloud project to set it up. MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other MCP client. Quick setup for Claude Code Install the MCP extra, sign in once with Google, and register the Google Sheets MCP server in Claude Code: pip install \"gsab[mcp]\" gsab auth login one-time (or set GSAB_SERVICE_ACCOUNT for headless) claude mcp add gsab -- gsab mcp Check that your sign-in and server connection work: gsab auth status claude mcp list claude mcp list checks each configured server and prints its status. Inside a Claude Code session, you can also run /mcp to check the server, or ask Claude to create a test sheet and return its URL. Configure your client Every MCP client runs the same local stdio server: command gsab with args [\"mcp\"] . You can also run gsab mcp directly over stdio if a client asks for a command line. Codex Register the server with the Codex CLI and check the list: codex mcp add gsab -- gsab mcp codex mcp list You can also run /mcp inside the codex TUI, or add the server directly to /.codex/config.toml (or .codex/config.toml in a trusted project): [mcp_servers.gsab] command = \"gsab\" args = [\"mcp\"] Cursor Add gsab to .cursor/mcp.json (project) or /.cursor/mcp.json (global): { \"mcpServers\": { \"gsab\": { \"command\": \"gsab\", \"args\": [\"mcp\"] } } } Claude Desktop and other MCP clients Most other MCP clients use the same JSON block: - Claude Desktop : add the mcpServers block above to claude_desktop_config.json . - Zed / Cline / Continue / OpenCode : add a stdio MCP server with command gsab and args [\"mcp\"] in that client's MCP settings. If gsab is not on the client's PATH , use the absolute path to the gsab executable (for example, from your virtual environment) as command . Example conversation This example uses sample data to show the tool calls an agent makes with gsab mcp . You: Create a Google Sheet called \"Sample Bug Triage\" with columns id , title , owner , and status , using id as the primary key. Add two sample rows and share a read-only link for the team. The agent calls: create_sheet( title=\"Sample Bug Triage\", columns=[\"id\", \"title\", \"owner\", \"status\"], primary_key=\"id\" ) - {\"sheet_id\": \"<sheet_id \", \"url\": \"https://docs.google.com/spreadsheets/d/<sheet_id /edit\"} insert( sheet_id=\"<sheet_id \", row={\"id\": \"BUG-1\", \"title\": \"Login button clipped on mobile\", \"owner\": \"Sam\", \"status\": \"open\"} ) - \"inserted 1 row\" insert( sheet_id=\"<sheet_id \", row={\"id\": \"BUG-2\", \"title\": \"CSV export drops header\", \"owner\": \"Lee\", \"status\": \"open\"} ) - \"inserted 1 row\" share(sheet_id=\"<sheet_id \", role=\"reader\") - {\"url\": \"...\", \"csv_url\": \"...\", \"role\": \"reader\"} You: Mark BUG-1 as fixed and list the open bugs. The agent calls: update( sheet_id=\"<sheet_id \", filters={\"id\": \"BUG-1\"}, changes={\"status\": \"fixed\"} ) - \"updated 1 row(s)\" read(sheet_id=\"<sheet_id \", filters={\"status\": \"open\"}) - [{\"id\": \"BUG-2\", \"title\": \"CSV export drops header\", \"owner\": \"Lee\", \"status\": \"open\"}] Anyone with the link can open the sheet in Google Sheets and see the updated rows. Tools Tool What it does --- --- create_sheet(title, columns, primary_key?) Create a sheet; returns its id + URL. A primary_key enables enforced uniqueness + upsert . columns(sheet_id) List the column names. insert(sheet_id, row) Add a row. read(sheet_id, filters?, limit?) Read rows; filter by {col: value} or {col: {op: value}} . update(sheet_id, filters, changes) Update matching rows. delete(sheet_id, filters, confirm?) Delete matching rows, permanently. Needs confirm=True when the policy requires confirmation. upsert(sheet_id, row, key?) Insert or update on the key (default: the primary key). query(sheet_id, sql) Server-side query (columns are letters: SELECT A, B WHERE C = 'x' ). share(sheet_id, role?) Make it public ( reader / commenter / writer ); returns the link + CSV URL. Columns are treated as text. The server reuses your GSAB credentials, so it only ever touches the sheets you have authorized ( drive.file easy mode, or your DIY scope). To open an existing sheet that GSAB did not create, sign in with gsab auth login --full (see Authentication). Useful env vars: GSAB_NO_KEYRING=1 (skip the macOS Keychain prompt), GSAB_SERVICE_ACCOUNT (headless auth). Access control Run the server under an AccessPolicy to limit what an agent can do with flags instead of extra environment variables: gsab mcp --read-only only columns, read, and query (no writes, deletes, or sharing) gsab mcp --policy team-policy.json allowed sheets, share-role cap, destructive-confirm Pass the same flags in your client configuration, for example claude mcp add gsab -- gsab mcp --read-only or \"args\": [\"mcp\", \"--policy\", \"team-policy.json\"] . With allowed_sheets set, the server refuses any sheet outside the list before it makes a network call . After removing rows, the delete tool returns a \"permanent, cannot be undone\" warning."
   },
   {
     "slug": "access-control",

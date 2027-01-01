@@ -7,7 +7,7 @@ summary: Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give
 
 # MCP server
 
-`gsab mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io) server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. Access stays limited to the sheets you allow, and you do not need a Google Cloud project to set it up.
+`gsab mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io) server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. By default it reaches only the sheets GSAB created, and you do not need a Google Cloud project to set it up.
 
 MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other MCP client.
 
