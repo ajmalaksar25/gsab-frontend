@@ -6,7 +6,7 @@ one side or the other, and looks like it. `test/design.test.mjs` checks the rule
 | | Front | Back |
 |---|---|---|
 | Who | People | Code |
-| Surface | `--front` | `--back`, only for short code on the home page and the demo. Docs use `--back-tint` |
+| Surface | `--front` | `--back`, only for short code on the home page, the demo and the AI agents page. Docs use `--back-tint` |
 | Voice | Recursive, casual and proportional | Recursive, straight and monospaced |
 | Marks | `--people`: selection, links, Ada's cursor | `--back`: code, app.py's cursor |
 

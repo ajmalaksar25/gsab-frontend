@@ -29,6 +29,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 - [JavaScript / TypeScript client](https://gsab.ajmalaksar.com/docs/javascript.md): Read public sheets, validate rows, share a cache across React components and sign in from Node, Edge or a browser.
 
 ## More
+- [Connect an AI agent to Google Sheets](https://gsab.ajmalaksar.com/ai-agents): setup and a worked example
 - [Full docs as one file](https://gsab.ajmalaksar.com/llms-full.txt)
 - [Python package on PyPI](https://pypi.org/project/gsab/)
 - [Python source on GitHub](https://github.com/ajmalaksar25/gsab)

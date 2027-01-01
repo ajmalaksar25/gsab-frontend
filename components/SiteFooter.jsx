@@ -12,6 +12,7 @@ export default function SiteFooter() {
         </div>
         <nav className="foot__links" aria-label="Footer navigation">
           <Link href="/docs">Docs</Link>
+          <Link href="/ai-agents">AI agents</Link>
           <a href={PYPI} target="_blank" rel="noreferrer">
             PyPI
           </a>
