@@ -26,7 +26,7 @@ for await (const change of db.watch({ key: "id", interval: 2000 })) {
 
 Use a stable, unique column such as `id` to match rows between polls. Without a key or a schema primary key, an edit looks like a removal and an addition instead of an update.
 
-Python uses seconds and JavaScript uses milliseconds. By default, the first poll reports existing rows in `added`. An empty sheet sends no initial event. Set `emit_initial=False` in Python or `emitInitial: false` in JavaScript to skip the initial rows. Both clients accept `filters`. JavaScript also accepts an abort `signal`.
+The default interval is 2 seconds in Python and 2000 milliseconds in JavaScript. By default, the first poll reports existing rows in `added`. An empty sheet sends no initial event. Set `emit_initial=False` in Python or `emitInitial: false` in JavaScript to skip the initial rows. Both clients accept `filters`. JavaScript also accepts an abort `signal`.
 
 ## Drive many viewers — one poller, fan out
 
@@ -57,7 +57,7 @@ async function poller() {
 
 For the FastAPI example, run `gsab cookbook show realtime_api`.
 
-In a browser, `createCache(db)` and the React `useSheet(db)` hook wrap the same polling idea in a small reactive cache — one poller can feed many components. See [JavaScript / TypeScript client](/docs/javascript).
+In JavaScript, a failed read ends the `watch()` loop unless you handle the error and restart it. For automatic retries and one poller shared by several components, use a [reactive cache](/docs/javascript#reactive-cache). The [React hooks](/docs/javascript#react) can also poll a server-side query. See [JavaScript / TypeScript client](/docs/javascript).
 
 A runnable side-by-side Python demo (the real sheet on the left, a `watch()`-driven table on the right) lives in `examples/realtime-demo/` in the repo — `python server.py`, then edit the sheet and watch the app update.
 

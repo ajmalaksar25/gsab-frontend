@@ -35,53 +35,84 @@ await db.read({"$or": [{"plan": "pro"}, {"age": {"$gte": 30}}], "active": True})
 await db.read({ $or: [{ plan: "pro" }, { age: { $gte: 30 } }], active: true });
 ```
 
-`$or` can nest, and works in every call that takes a filter: `read`, `count`, `update`, `delete`, `watch` and the lookups. An empty list, `{"$or": []}`, matches no rows. The `select()` builder below has no OR; its `where()` calls are always combined with AND.
+`$or` can nest. Use it in `read`, `count`, `update`, `delete`, `watch` and `find_one` / `findOne`. JavaScript caches and `useSheet` accept it in `filters` too. An empty list, `{"$or": []}`, matches no rows. The `select()` builder combines its `where()` calls with AND.
 
-Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. In JavaScript, tables without a schema skip this check. With a schema and a validator, reads skip it, but `update()` and `delete()` still check filter fields.
+Filters run in your process. Values convert to the column's type, so `"1"` and `1` match the same integer. With a schema, an unknown field raises `ValidationError` and lists the available fields, even inside `$or`. JavaScript checks before making a request. Without a schema it accepts any field name. A [validator](/docs/javascript#standard-schema) can add fields, so reads with a validator skip this check. Updates and deletes still check against the schema.
 
-For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
+## Sort and page through rows
+
+Sort by plan, then by age from oldest to youngest. Skip 40 matches and return just the id and name of the next 20.
 
 ```python
-# Injection-safe query builder (translates field names + escapes literals)
+page = await db.read(
+    {"active": True}, sort=["plan", "-age"], offset=40, limit=20, fields=["id", "name"]
+)
+```
+
+```js
+const page = await db.read(
+  { active: true },
+  { sort: ["plan", "-age"], offset: 40, limit: 20, fields: ["id", "name"] },
+);
+```
+
+`sort` and `fields` each take one name or a list. A leading `-` sorts in descending order. Nulls come last. `offset` and `limit` take nonnegative integers. A limit of zero returns `[]` without a network call.
+
+## Build a server-side query
+
+Use `select()` to write a query with field names. The builder converts the names to column letters and quotes values for Google. Use `query()` for raw Google Visualization queries.
+
+```python
 rows = await (
     db.select("id", "name", "plan")
-    .where("plan", "=", "pro")
-    .order_by("id", desc=True)
+    .where("age", ">=", 30)
+    .where("name", "contains", "Ada")
+    .where("id", "in", [1, 2, 3])
+    .order_by("age", desc=True)
     .limit(10)
+    .offset(0)
     .run()
 )
 
-# Or raw gviz SQL:
-rows = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10")
-db.column("plan")   # -> "D"
-
-# Client-side sorting, projection & pagination on read():
-page = await db.read({"plan": "pro"}, sort="-id", fields=["id", "name"], offset=0, limit=10)
+raw = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10")
+db.column("plan")  # "D"
+print(db.select("id").where("plan", "=", "pro").to_sql())
+# SELECT A WHERE D = 'pro'
 ```
 
 ```js
-// Injection-safe query builder (translates field names + escapes literals)
 const rows = await db
   .select("id", "name", "plan")
-  .where("plan", "=", "pro")
-  .orderBy("id", true)
+  .where("age", ">=", 30)
+  .where("name", "contains", "Ada")
+  .where("id", "in", [1, 2, 3])
+  .orderBy("age", true)
   .limit(10)
+  .offset(0)
   .run();
 
-// Or raw gviz SQL:
 const raw = await db.query("SELECT A, D WHERE D = 'pro' ORDER BY A DESC LIMIT 10");
-db.column("plan");  // -> "D"
-
-// Client-side sorting, projection & pagination on read():
-const page = await db.read({ plan: "pro" }, { sort: "-id", fields: ["id", "name"], offset: 0, limit: 10 });
+db.column("plan");  // "D"
+console.log(db.select("id").where("plan", "=", "pro").toSql());
+// SELECT A WHERE D = 'pro'
 ```
+
+`where()` accepts `=`, `!=`, `<`, `<=`, `>`, `>=`, `contains`, `starts_with`, `ends_with`, `in`, `is_null` and `is_not_null`. The two null tests take no value. Give `in` a nonempty list or set. Google has no `IN` operator, so the builder joins equality tests with OR.
+
+For comparisons, use strings, finite numbers, booleans, `None` / `null`, dates or datetimes (JavaScript `Date`). Unsupported literals, nonfinite numbers and text containing both single and double quotes raise `ValidationError`. Use `read()` for text that Google cannot quote. Text operators convert their inputs to strings first.
 
 `query()` returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching `read()`; aggregates like `SUM(D)` keep the values Google returns. In JavaScript, `query()` returns Google's values as they are; use `select()` for rows in your schema's types.
 
-In JavaScript, `await db.columns()` lists the sheet's header names with their letters, even without a schema:
+For a query that names fields, `run()` first reads the live header so it can follow reordered columns. JavaScript's `column()` and `toSql()` use schema order. Python's `column()` and `to_sql()` use the last header the manager read, or schema order before that. Letters continue with AA, AB and so on after Z.
+
+On public and signed-in sheets, JavaScript's `columns()` reads the current header even without a schema. It skips blank headers and preserves gaps. In this example B is blank between `id` and `plan`.
 
 ```js
-await db.columns(); // [{ name: "id", letter: "A" }, { name: "plan", letter: "D" }, ...]
+import { connect } from "gsab-js";
+
+const tab = connect(sheetUrl).sheet();
+await tab.columns(); // [{ name: "id", letter: "A" }, { name: "plan", letter: "C" }]
+await tab.query("SELECT A, C");
 ```
 
 ## How heavy can the filtering get?
@@ -108,7 +139,7 @@ await db.query(
 
 For dashboards, leaderboards and reports, push the work into `query()` and let Google do it. It has two limits. It runs against one tab, and it has **no SQL joins**. Join rows in your app, or with [`join()`](/docs/crud#join-two-tabs-python-beta) in Python.
 
-**`read()` vs `query()`:** `read()` fetches the rows and filters in **your process**, so its operators (`$in`, `$regex`, `$contains`, …) are convenient but it pulls the whole tab first — fine for small/medium sheets. `query()` filters/sorts/aggregates **server-side** and returns only what matched — use it when the sheet is large or the filtering is heavy.
+**`read()` vs `query()`:** A filtered `read()` fetches the whole tab before it checks for matches. For large sheets, `query()` lets Google filter, sort and aggregate the data before sending back the results.
 
 > GSAB stores `DATE` and `DATETIME` values as ISO text, and `select()` compares them as text. For a column that holds real Google Sheets dates, pass `native_dates=True` to `select()` in Python, or write `date 'YYYY-MM-DD'` in `query()`.
 

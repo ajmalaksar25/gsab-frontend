@@ -41,7 +41,7 @@ gsab open "https://docs.google.com/spreadsheets/d/..."
 gsab open   # without a link: browse your sheets
 ```
 
-It signs you in if needed and prints the sheet's tabs. Then use the same link in your code:
+It signs you in if needed and prints the sheet's tabs. Use the same link wherever GSAB takes a spreadsheet id. Copy it from the address bar or **Share**. A **Publish to web** link (`…/d/e/…`) lacks the spreadsheet id and raises `ValidationError`.
 
 ```python
 from gsab import SheetConnection, SheetManager
@@ -86,4 +86,8 @@ orders = await SheetManager.from_sheet(conn, "<orders sheet link>")
 customers = await SheetManager.from_sheet(conn, "<customers sheet link>")
 ```
 
-Both budgets are off until you set them. Retries count, and a batch counts once. `query()` itself and Drive calls such as sharing are not counted. Other connections and programs still use the same Google quota, so leave room for them.
+Set either budget to a positive integer. Omitted budgets are off. Managers on one connection can use the whole allowance at once. When the last 60 seconds are full, requests wait in arrival order for a slot.
+
+Each Sheets API attempt counts, including retries. A batch counts once. An insert also reads headers or checks keys. Metadata and header reads count, including the lookup in `select().run()`. The Visualization query itself and Drive calls such as sharing use neither budget.
+
+Leave room for other connections and processes using the same Google quota. A busy machine can send a request a little after its slot opens. Treat the budget as a target. GSAB still [retries rate limits](/docs/errors) with backoff.

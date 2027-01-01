@@ -1,6 +1,6 @@
 # Authentication
 
-Write to a Google Sheet from Python after one browser sign-in, without creating your own Google Cloud project or service account.
+Sign in to write rows or read private sheets. JavaScript can [read a public sheet](/docs/javascript#read-a-public-sheet--no-auth-no-api-key) without an account or API key.
 
 GSAB still uses the Google Sheets API and OAuth underneath. The `gsab` package on PyPI ships with a bundled Desktop OAuth client, so you do not have to set up a Cloud project, consent screen, or client credentials yourself.
 
@@ -27,7 +27,30 @@ async def main():
 asyncio.run(main())
 ```
 
+```js
+import { connect } from "gsab-js";
+import { loopbackAuth } from "gsab-js/node";
+
+const auth = await loopbackAuth();
+const db = connect({ auth }).sheet({
+  name: "notes",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    text: { type: "string", required: true },
+  },
+});
+const sheetId = await db.createSheet("My Notes");
+await db.insert({ id: 1, text: "Hello from Node" });
+console.log(sheetId, await db.read());
+```
+
 If GSAB finds no credentials, `SheetConnection(interactive=True)` opens your browser to sign in and caches the token. Later runs reuse it. If Google rejects the saved login, run `gsab auth login` again.
+
+For Node, first run `gsab auth login` to save the Desktop OAuth client or [supply your own client file](/docs/javascript#writes-node). Node signs in separately and caches its own token.
+
+For a server, use a [refresh token](/docs/javascript#deploying-vercel--serverless--ci) or service account. For a browser, use [Google Identity Services](/docs/javascript#edge-runtimes--browser-sign-in).
+
+JavaScript credentials supply `getToken()`, which returns a promise for an access token or `null` for public reads. An optional `invalidate()` clears a cached token. `refreshTokenAuth`, `serviceAccountAuth` and `gisAuth` reuse tokens until 60 seconds before expiry. Concurrent callers share a refresh. Node's `loopbackAuth` delegates refresh to `google-auth-library`. See [retry behavior](/docs/errors) for expired tokens.
 
 ## Default scope and existing sheets
 
@@ -86,7 +109,7 @@ creds = resolve_credentials()        # service account / cached token / ADC
 
 ## Token storage and macOS Keychain
 
-Tokens are stored in your OS keychain (keyring), with a `0600`-file fallback.
+Python stores tokens in your OS keychain (keyring), with a `0600`-file fallback.
 
 **macOS: stop the Keychain password prompt.** If every `gsab` command re-asks for your Keychain password, that is macOS prompting because the CLI binary is not in the keychain item's ACL. Either click **"Always Allow"** when prompted, or skip the keychain and use the token file:
 

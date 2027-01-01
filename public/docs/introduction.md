@@ -80,3 +80,11 @@ asyncio.run(main())
 Swap `MemoryConnection()` for `SheetConnection()` to use a real sheet. In a browser, the [live demo](/demo) needs no account either.
 
 Start with [Install](/docs/install) and [Authentication](/docs/authentication), then define a [Schema](/docs/schemas) and read/write your sheet.
+
+## Releases and roadmap
+
+Python GSAB 0.14.1 includes [shared request budgets](/docs/connecting#share-a-request-budget-python-beta) and [joins](/docs/crud#join-two-tabs-python-beta) in beta. These APIs may change. Automatic batching, more CLI support for pipes and hosted sign-in are planned. See the [roadmap](/#roadmap) or the [full stability guide](https://github.com/ajmalaksar25/gsab/blob/master/ROADMAP.md).
+
+Python releases follow [semantic versioning](https://semver.org/). See the [changelog](https://github.com/ajmalaksar25/gsab/blob/master/CHANGELOG.md). GitHub Actions publishes `vX.Y.Z` tags to PyPI after checks pass. Security checks use Bandit and pip-audit.
+
+GSAB is an independent project under the [MIT license](https://github.com/ajmalaksar25/gsab/blob/master/LICENSE.md). It has no affiliation with Google LLC.

@@ -125,7 +125,7 @@ If no window opens, run `gsab open` with the sheet's link in a terminal. To give
 
 | Tool | What it does |
 |---|---|
-| `create_sheet(title, columns, primary_key?)` | Create a sheet; returns its id + URL. A `primary_key` enables enforced uniqueness + `upsert` until the server restarts. |
+| `create_sheet(title, columns, primary_key?)` | Create a sheet; returns its id + URL. If supplied, `primary_key` must name one of the `columns`. It enables enforced uniqueness + `upsert` until the server restarts. |
 | `open_sheet(link?)` | Use a sheet you already have. Opens Google's file window if GSAB has no access yet; returns the sheet's title and tabs. |
 | `columns(sheet_id)` | List the column names. |
 | `insert(sheet_id, row)` | Add a row. |

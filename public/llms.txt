@@ -13,7 +13,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 ## Docs
 - [Introduction](https://gsab.ajmalaksar.com/docs/introduction.md): Use Google Sheets as a typed database from Python or JavaScript. Run the quickstart or test in memory with no Google account.
 - [Install](https://gsab.ajmalaksar.com/docs/install.md): Install gsab for Python (with optional pandas, MCP and TUI extras) via pip, or gsab-js for JavaScript and TypeScript via npm.
-- [Authentication](https://gsab.ajmalaksar.com/docs/authentication.md): Write to Google Sheets from Python after one browser sign-in, without your own Google Cloud project. Uses Google's API and OAuth underneath.
+- [Authentication](https://gsab.ajmalaksar.com/docs/authentication.md): Sign in from Python or JavaScript, choose which sheets to access and reuse credentials for private reads and writes.
 - [Schemas](https://gsab.ajmalaksar.com/docs/schemas.md): Declare a tab's typed columns, validation rules, keys and uniqueness.
 - [Connecting](https://gsab.ajmalaksar.com/docs/connecting.md): Connect Python or JavaScript to Google Sheets using a cached login, service accounts, refresh tokens, existing sheet ids, or no-auth public reads.
 - [CRUD](https://gsab.ajmalaksar.com/docs/crud.md): Async create, read, update, delete — plus bulk insert and upsert.
@@ -26,7 +26,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 - [MCP server](https://gsab.ajmalaksar.com/docs/mcp.md): Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give your agent a sheet your team can open, with access controls and no Cloud project.
 - [Access control](https://gsab.ajmalaksar.com/docs/access-control.md): AccessPolicy — guardrails for what the library, the MCP server, the TUI, or an AI agent may do.
 - [Servers & CI](https://gsab.ajmalaksar.com/docs/servers.md): Authenticate Google Sheets in headless servers and CI with a Python service account or serviceAccountAuth and refreshTokenAuth in gsab-js.
-- [JavaScript / TypeScript client](https://gsab.ajmalaksar.com/docs/javascript.md): gsab-js on npm — no-auth browser reads, Node CRUD, a reactive cache, and a React hook.
+- [JavaScript / TypeScript client](https://gsab.ajmalaksar.com/docs/javascript.md): Read public sheets, validate rows, share a cache across React components and sign in from Node, Edge or a browser.
 
 ## More
 - [Full docs as one file](https://gsab.ajmalaksar.com/llms-full.txt)

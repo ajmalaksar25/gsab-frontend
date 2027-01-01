@@ -20,7 +20,7 @@ pip install "gsab[tui]"       # + the access-control TUI (gsab tui)
 
 ## JavaScript / TypeScript
 
-The companion client requires Node 18+ for authenticated writes; browser reads of public sheets need no auth or API key.
+Use Node 18+ for local sign-in. The client also runs in browsers and Edge runtimes. Public reads need no sign-in or API key.
 
 ```bash
 npm install gsab-js

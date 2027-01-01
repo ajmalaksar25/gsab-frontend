@@ -81,9 +81,17 @@ await db.insert({ id: 1, meta: { tags: ["a", "b"], count: 3 } });
 
 In Python a field is required by default. **Giving a field a `default` makes it optional**: if you omit it on insert, the default is written. So `Field("plan", FieldType.STRING, default="free")` never needs to be supplied. In JavaScript a field is optional unless you set `required: true` or `primaryKey: true`.
 
+A JavaScript default can be a function. GSAB calls it once per inserted row when the field is omitted, `undefined`, `null` or an empty string. For example, use `crypto.randomUUID` through a function in a browser. In Node, including Node 18, you can import it directly.
+
+```js
+import { randomUUID } from "node:crypto";
+
+const id = { type: "string", primaryKey: true, default: () => randomUUID() };
+```
+
 ## Typed models & Standard Schema
 
-Skip defining models twice. In Python, build a `Schema` directly from a standard-library `@dataclass` or a Pydantic v2 `BaseModel` (no mandatory pydantic dependency). In TypeScript, use `defineSchema()` for end-to-end row inference — or plug any **Standard Schema v1** validator (Zod, Valibot, ArkType) straight into `.sheet()`.
+Use a model you already have. In Python, build a `Schema` directly from a standard-library `@dataclass` or a Pydantic v2 `BaseModel` (no mandatory pydantic dependency). In TypeScript, `defineSchema()` lets the compiler infer row and insert types.
 
 ```python
 from dataclasses import dataclass
@@ -109,12 +117,25 @@ const usersSchema = defineSchema({
     id: { type: "integer", primaryKey: true },
     name: { type: "string", required: true },
     plan: { type: "string", default: "free" },
+    age: { type: "integer" },
+    active: { type: "boolean" },
+    meta: { type: "json" },
   },
 });
 
-// End-to-end TypeScript inference — read(), insert(), watch(), useSheet() are all typed:
-const db = connect(url).sheet(usersSchema);
-
-// Or add a Standard Schema v1 validator (Zod / Valibot / ArkType):
-// const validated = connect(url).sheet(usersSchema, { validate: zodUserSchema });
+const db = connect({ spreadsheetId, auth }).sheet(usersSchema);
+const ada = await db.insert({ id: 1, name: "Ada" });
+console.log(ada.plan); // "free"
+const rows = await db.read({ age: { $gte: 30 } });
 ```
+
+TypeScript infers `id` as `number`, `name` and `plan` as `string`, and `age` as `number | null`. You can omit `plan` on insert because it has a default. The types carry through `read()`, `watch()`, `insert()`, `update()`, `upsert()`, caches and `useSheet()`.
+
+```ts
+import type { InferRow, InferInsert } from "gsab-js";
+
+type User = InferRow<typeof usersSchema>;
+type NewUser = InferInsert<typeof usersSchema>;
+```
+
+You can also pass a plain `{ name, fields }` object or `new Schema({ name, fields })`. With no schema, `.sheet()` uses `Record<string, unknown>` rows and preserves numbers and booleans on write. To parse or transform rows, use a [Standard Schema validator](/docs/javascript#standard-schema).
