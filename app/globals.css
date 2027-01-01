@@ -13,7 +13,7 @@
   --people-tint: oklch(0.945 0.03 262);
   --on-people: oklch(0.985 0.004 250);
 
-  --back: oklch(0.7 0.195 39);
+  --back: oklch(0.67 0.195 39);
   --back-side: oklch(0.5 0.16 36);
   --back-line: oklch(0.6 0.17 38);
   --back-tint: oklch(0.96 0.02 50);
@@ -968,6 +968,10 @@ kbd {
   font-variation-settings: var(--voice-plain);
   font-size: 0.8125rem;
   font-weight: 500;
+}
+
+.install-switch__copy {
+  flex: none;
 }
 
 .code-copy {

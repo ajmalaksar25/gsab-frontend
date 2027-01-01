@@ -14,30 +14,28 @@ export const metadata = {
 };
 
 const WIDE = [
-  { text: "A DATABASE", x: 2, y: 2, by: "code" },
-  { text: "YOUR WHOLE", x: 18, y: 11, by: "people" },
-  { text: "TEAM CAN EDIT.", x: 2, y: 20, by: "people" },
+  { text: "A FREE", x: 2, y: 2, by: "code" },
+  { text: "DATABASE", x: 18, y: 11, by: "code" },
+  { text: "YOU CAN EDIT.", x: 2, y: 20, by: "people" },
 ];
 
 const TALL = [
-  { text: "A", x: 2, y: 2, by: "code" },
+  { text: "A FREE", x: 2, y: 2, by: "code" },
   { text: "DATABASE", x: 2, y: 11, by: "code" },
-  { text: "YOUR", x: 26, y: 20, by: "people" },
-  { text: "WHOLE", x: 2, y: 29, by: "people" },
-  { text: "TEAM", x: 26, y: 38, by: "people" },
-  { text: "CAN EDIT.", x: 2, y: 47, by: "people" },
+  { text: "YOU", x: 32, y: 20, by: "people" },
+  { text: "CAN EDIT.", x: 2, y: 29, by: "people" },
 ];
 
 const WIDE_PARK = { code: { x: 60, y: 7 }, people: { x: 7, y: 14 } };
-const TALL_PARK = { code: { x: 11, y: 5 }, people: { x: 9, y: 41 } };
+const TALL_PARK = { code: { x: 38, y: 5 }, people: { x: 9, y: 23 } };
 
 const POINTS = [
-  ["Schemas", "Types, validation and primary keys, checked on every write.", "/docs/schemas", 'Field("id", FieldType.INTEGER, primary_key=True)'],
-  ["Queries", "Let Google filter, sort and total the rows, and get back only the answer.", "/docs/querying", 'await db.query("SELECT D, COUNT(A) GROUP BY D")'],
-  ["Sign-in", "One browser login, limited to sheets GSAB creates and existing ones you pick. JavaScript can sign in too.", "/docs/authentication", "gsab auth login"],
-  ["React", "Show a public sheet on your page and keep it up to date, with no sign-in.", "/docs/javascript", 'const { rows } = useSheet(db, { key: "id" })'],
-  ["Agents", "Give Claude, Codex or Cursor the same sheet through MCP.", "/docs/mcp", "gsab mcp"],
-  ["Encryption", "Mark a field and it is sealed before it reaches Google. Python and JavaScript share it with the same key.", "/docs/encryption", 'Field("secret", FieldType.STRING, encrypted=True)'],
+  ["Catch bad data", "GSAB checks what you write against the rules you set, including unique IDs.", "/docs/schemas", 'Field("id", FieldType.INTEGER, primary_key=True)'],
+  ["Filter and total rows", "Google filters, sorts and totals the sheet for you, then sends back only the answer.", "/docs/querying", 'await db.query("SELECT D, COUNT(A) GROUP BY D")'],
+  ["Share only chosen sheets", "Sign in once in the browser. By default, GSAB reaches only the sheets it makes and the ones you pick.", "/docs/authentication", "gsab auth login"],
+  ["Show live sheet data", "Show a public sheet in React and keep your page updated with no login.", "/docs/javascript", 'const { rows } = useSheet(db, { key: "id" })'],
+  ["Connect your AI tools", "Let Claude, Codex or Cursor read and update the same sheet through MCP.", "/docs/mcp", "gsab mcp"],
+  ["Hide sensitive fields", "Lock marked fields before they reach Google. Python and JavaScript share the same key.", "/docs/encryption", 'Field("secret", FieldType.STRING, encrypted=True)'],
 ];
 
 const pythonCodeHtml = `<span class="tok-key">import</span> asyncio
@@ -83,18 +81,18 @@ export default function Home() {
       <main id="main-content" className="sheet">
         <section className="row hero" data-fx="await db.bulk_insert(cells)">
           <h1>
-            <span className="sr-only">A database your whole team can edit.</span>
+            <span className="sr-only">A free database you can edit.</span>
             <CellArt lines={WIDE} cols={77} rows={29} className="only-wide" park={WIDE_PARK}>
               <span className="hero__hint">Click cells to fill or clear them.</span>
             </CellArt>
-            <CellArt lines={TALL} cols={51} rows={56} className="only-tall" park={TALL_PARK} />
+            <CellArt lines={TALL} cols={51} rows={38} className="only-tall" park={TALL_PARK} />
           </h1>
         </section>
 
         <section className="row offer" data-fx="pip install gsab">
           <p className="lead">
-            GSAB turns a Google Sheet into your app&apos;s backend. Your code uses Python or
-            JavaScript. Everyone else opens the sheet. Free and MIT licensed.
+            GSAB stores your small app&apos;s data in Google Sheets, with no database bill and no card. Use it
+            from Python, JavaScript or an AI agent, and fix any row yourself.
           </p>
           <div className="offer__go">
             <Link className="btn" href="/docs/introduction">
@@ -146,6 +144,14 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="row limits" id="cost" data-fx="LICENSE.md">
+          <h2>What it costs</h2>
+          <p className="lead">
+            Nothing. GSAB is free and MIT licensed, with no card and no monthly bill. Google doesn&apos;t charge for
+            its Sheets API either: past the limit it turns requests away instead of billing you.
+          </p>
         </section>
 
         <section className="row limits" id="roadmap" data-fx="gsab doctor">

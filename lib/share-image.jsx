@@ -8,7 +8,7 @@ import { size } from "./page-meta";
 const FRONT = "#f8fafc";
 const GRID = "#dfe4ec";
 const INK = "#131728";
-const BACK = "#ff6536";
+const BACK = "#f45e26";
 const COLOURS = { code: [BACK, "#a83312"], people: ["#1b4fe4", "#152f8f"] };
 
 const COLS = 77;
@@ -17,9 +17,9 @@ const UNIT = size.width / COLS;
 const LAYERS = 9;
 
 const home = [
-  { text: "A DATABASE", x: 2, y: 3, by: "code" },
-  { text: "YOUR WHOLE", x: 18, y: 12, by: "people" },
-  { text: "TEAM CAN EDIT.", x: 2, y: 21, by: "people" },
+  { text: "A FREE", x: 2, y: 3, by: "code" },
+  { text: "DATABASE", x: 18, y: 12, by: "code" },
+  { text: "YOU CAN EDIT.", x: 2, y: 21, by: "people" },
 ];
 const docs = [
   { text: "GSAB", x: 2, y: 3, by: "code" },
