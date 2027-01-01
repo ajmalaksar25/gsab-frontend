@@ -88,6 +88,16 @@ Swap `MemoryConnection()` for `SheetConnection()` to use a real sheet. In a brow
 
 Start with [Install](/docs/install) and [Authentication](/docs/authentication), then define a [Schema](/docs/schemas) and read/write your sheet.
 
+## When not to use it
+
+- **Large data:** a spreadsheet holds up to 20 million cells or 100 MB, and `read()` fetches the whole tab before it filters.
+- **Many requests:** Google allows 60 reads and 60 writes a minute for each user, and 300 of each for a whole Google Cloud project ([rate limits](/docs/errors)).
+- **Transactions:** Sheets has no transactions or row locks. Two programs that insert the same new key at the same moment can both succeed ([details](/docs/crud#upsert--idempotent-insert-or-update)).
+- **Many programs changing the same rows:** an insert or deletion above a row can move it before an update reaches it.
+- **Joins on the server:** `query()` reads one tab. Combine tabs in your own code, or with [`join()`](/docs/crud#join-two-tabs-python-beta) in Python.
+
+If you need these, use SQLite for a tool on one server, or PostgreSQL for an app with many writers.
+
 ## Releases and roadmap
 
 The [roadmap](https://github.com/ajmalaksar25/gsab/blob/master/ROADMAP.md) says what is stable, in beta and planned. Changes are listed in the [Python changelog](https://github.com/ajmalaksar25/gsab/blob/master/CHANGELOG.md) and the [JavaScript changelog](https://github.com/ajmalaksar25/gsab-js/blob/master/CHANGELOG.md).
