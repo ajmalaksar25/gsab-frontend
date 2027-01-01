@@ -2,12 +2,12 @@
 title: Authentication
 seoTitle: Google Sheets API in Python without a Google Cloud project
 order: 2
-summary: Sign in from Python or JavaScript, choose which sheets to access and reuse credentials for private reads and writes.
+summary: Write to Google Sheets from Python after one browser sign-in, without your own Google Cloud project. Uses Google's API and OAuth underneath.
 ---
 
 # Authentication
 
-Sign in to write rows or read private sheets. JavaScript can [read a public sheet](/docs/javascript#read-a-public-sheet--no-auth-no-api-key) without an account or API key.
+Write to a Google Sheet from Python after one browser sign-in, without creating your own Google Cloud project or service account. JavaScript can [read a public sheet](/docs/javascript#read-a-public-sheet--no-auth-no-api-key) with no sign-in at all.
 
 GSAB still uses the Google Sheets API and OAuth underneath. The `gsab` package on PyPI ships with a bundled Desktop OAuth client, so you do not have to set up a Cloud project, consent screen, or client credentials yourself.
 

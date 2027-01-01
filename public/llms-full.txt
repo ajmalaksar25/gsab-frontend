@@ -89,9 +89,7 @@ Start with [Install](/docs/install) and [Authentication](/docs/authentication), 
 
 ## Releases and roadmap
 
-Python GSAB 0.14.1 includes [shared request budgets](/docs/connecting#share-a-request-budget-python-beta) and [joins](/docs/crud#join-two-tabs-python-beta) in beta. These APIs may change. Automatic batching, more CLI support for pipes and hosted sign-in are planned. See the [roadmap](/#roadmap) or the [full stability guide](https://github.com/ajmalaksar25/gsab/blob/master/ROADMAP.md).
-
-Python releases follow [semantic versioning](https://semver.org/). See the [changelog](https://github.com/ajmalaksar25/gsab/blob/master/CHANGELOG.md). GitHub Actions publishes `vX.Y.Z` tags to PyPI after checks pass. Security checks use Bandit and pip-audit.
+The [roadmap](/#roadmap) says what is stable, in beta and planned. Changes are listed in the [Python changelog](https://github.com/ajmalaksar25/gsab/blob/master/CHANGELOG.md) and the [JavaScript changelog](https://github.com/ajmalaksar25/gsab-js/blob/master/CHANGELOG.md).
 
 GSAB is an independent project under the [MIT license](https://github.com/ajmalaksar25/gsab/blob/master/LICENSE.md). It has no affiliation with Google LLC.
 
@@ -124,7 +122,7 @@ That's the whole install. To look around first, [try it without Google](/docs/in
 
 # Authentication
 
-Sign in to write rows or read private sheets. JavaScript can [read a public sheet](/docs/javascript#read-a-public-sheet--no-auth-no-api-key) without an account or API key.
+Write to a Google Sheet from Python after one browser sign-in, without creating your own Google Cloud project or service account. JavaScript can [read a public sheet](/docs/javascript#read-a-public-sheet--no-auth-no-api-key) with no sign-in at all.
 
 GSAB still uses the Google Sheets API and OAuth underneath. The `gsab` package on PyPI ships with a bundled Desktop OAuth client, so you do not have to set up a Cloud project, consent screen, or client credentials yourself.
 
@@ -552,13 +550,13 @@ await db.updateAll({ plan: "free" });                   // every row, on purpose
 await db.deleteAll();                                   // every row; the header stays
 ```
 
-`read()` returns rows keyed by field name, without internal row numbers. `update()` and `delete()` return the number of matches. Updates write only the fields you supply. Deletion groups adjacent matches into `deleteDimension` ranges and removes them from the bottom up, so identical rows at different positions are handled correctly.
+`read()` returns rows keyed by field name, without internal row numbers. `update()` and `delete()` return the number of matches. Updates write only the fields you supply. Identical rows are handled correctly, because GSAB deletes by position in the sheet.
 
 `insert()` returns the stored row with defaults and converted types. JavaScript builds it from the cells it sent, without another request. With a [validator](/docs/javascript#standard-schema), it returns the parsed row. If parsing fails after the write, you get the unparsed row back. The insert already succeeded.
 
 `bulk_insert()` and `bulkInsert()` return a count. In Python, pass `returning=True` to get the stored rows instead.
 
-GSAB matches fields to the current headers, so you can move columns or add your own. It writes the schema headers on an empty tab and adds missing fields to the right of the data. It quotes tab names in A1 ranges and doubles apostrophes, as in `'Team''s Sheet'!A1`.
+GSAB matches fields to the current headers, so you can move columns or add your own. It writes the schema headers on an empty tab and adds missing fields to the right of the data.
 
 ## Every row, on purpose
 
@@ -701,7 +699,7 @@ const tabId = await orders.ensureTab();           // adds the tab + headers if m
 
 `get()` and `find_one()` / `findOne()` return the first match, or `None` / `null` if there is none. `count()` without a filter counts every row.
 
-Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. JavaScript reads the tab once and checks uniqueness against both existing rows and the batch before writing. It updates individual cells with `values:batchUpdate`, then appends new rows. Each request carries up to 500 cell ranges or 500 appended rows. The same limits apply to `update()` and `bulkInsert()`. If a later request fails, earlier writes can remain.
+Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. JavaScript reads the tab once and checks uniqueness against both existing rows and the batch before writing. It updates existing rows first, then appends new ones. Each request carries up to 500 cell ranges or 500 appended rows. The same limits apply to `update()` and `bulkInsert()`. If a later request fails, earlier writes can remain.
 
 ## Manage tabs and spreadsheets
 
@@ -717,7 +715,7 @@ await orders.renameSheet("Production DB");
 
 Renaming changes the spreadsheet title and leaves tab names alone. **Deleting the spreadsheet removes every tab.** Use `await db.delete_sheet(confirm=True)` or `await db.deleteSheet({ confirm: true })` only for a disposable file.
 
-Both clients use Drive's `DELETE /files/{id}?supportsAllDrives=true`. If Drive reports that its API is disabled, GSAB can clear the current tab from row 2 down instead. JavaScript also tries this for permission or scope errors. After either successful outcome, Python clears the manager's sheet id and JavaScript clears the connection's spreadsheet id.
+If the Drive API is turned off in your Google Cloud project, GSAB can't delete the file, so it clears the current tab below the header instead. JavaScript does the same when Google refuses the deletion.
 
 ## Join two tabs (Python, Beta)
 
@@ -1553,7 +1551,7 @@ On Node or Edge servers with `gsab-js`, use `serviceAccountAuth()`, which reads 
 
 # JavaScript / TypeScript client
 
-Use `gsab-js` to read a public sheet or sign in to read private sheets and write rows. It runs in browsers, Node 18+ and Edge runtimes. Version 0.6.0 includes TypeScript types. The API is still evolving.
+Use `gsab-js` to read a public sheet or sign in to read private sheets and write rows. It runs in browsers, Node 18+ and Edge runtimes. TypeScript types are included.
 
 ```bash
 npm install gsab-js
@@ -1827,7 +1825,7 @@ If you already initialized a Google token client, pass it as `gisAuth({ client }
 
 ## Coding agents
 
-The package includes an [agent skill](https://github.com/ajmalaksar25/gsab-js#teach-your-coding-agent) with quickstarts, sign-in choices and deployment examples. Use either command to install it for Claude Code.
+The package includes an [agent skill](https://github.com/ajmalaksar25/gsab-js/tree/master/skills/gsab-js) with quickstarts, sign-in choices and deployment examples. Use either command to install it for Claude Code.
 
 ```bash
 npx degit ajmalaksar25/gsab-js/skills/gsab-js ~/.claude/skills/gsab-js

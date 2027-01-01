@@ -70,13 +70,13 @@ await db.updateAll({ plan: "free" });                   // every row, on purpose
 await db.deleteAll();                                   // every row; the header stays
 ```
 
-`read()` returns rows keyed by field name, without internal row numbers. `update()` and `delete()` return the number of matches. Updates write only the fields you supply. Deletion groups adjacent matches into `deleteDimension` ranges and removes them from the bottom up, so identical rows at different positions are handled correctly.
+`read()` returns rows keyed by field name, without internal row numbers. `update()` and `delete()` return the number of matches. Updates write only the fields you supply. Identical rows are handled correctly, because GSAB deletes by position in the sheet.
 
 `insert()` returns the stored row with defaults and converted types. JavaScript builds it from the cells it sent, without another request. With a [validator](/docs/javascript#standard-schema), it returns the parsed row. If parsing fails after the write, you get the unparsed row back. The insert already succeeded.
 
 `bulk_insert()` and `bulkInsert()` return a count. In Python, pass `returning=True` to get the stored rows instead.
 
-GSAB matches fields to the current headers, so you can move columns or add your own. It writes the schema headers on an empty tab and adds missing fields to the right of the data. It quotes tab names in A1 ranges and doubles apostrophes, as in `'Team''s Sheet'!A1`.
+GSAB matches fields to the current headers, so you can move columns or add your own. It writes the schema headers on an empty tab and adds missing fields to the right of the data.
 
 ## Every row, on purpose
 
@@ -219,7 +219,7 @@ const tabId = await orders.ensureTab();           // adds the tab + headers if m
 
 `get()` and `find_one()` / `findOne()` return the first match, or `None` / `null` if there is none. `count()` without a filter counts every row.
 
-Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. JavaScript reads the tab once and checks uniqueness against both existing rows and the batch before writing. It updates individual cells with `values:batchUpdate`, then appends new rows. Each request carries up to 500 cell ranges or 500 appended rows. The same limits apply to `update()` and `bulkInsert()`. If a later request fails, earlier writes can remain.
+Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. JavaScript reads the tab once and checks uniqueness against both existing rows and the batch before writing. It updates existing rows first, then appends new ones. Each request carries up to 500 cell ranges or 500 appended rows. The same limits apply to `update()` and `bulkInsert()`. If a later request fails, earlier writes can remain.
 
 ## Manage tabs and spreadsheets
 
@@ -235,7 +235,7 @@ await orders.renameSheet("Production DB");
 
 Renaming changes the spreadsheet title and leaves tab names alone. **Deleting the spreadsheet removes every tab.** Use `await db.delete_sheet(confirm=True)` or `await db.deleteSheet({ confirm: true })` only for a disposable file.
 
-Both clients use Drive's `DELETE /files/{id}?supportsAllDrives=true`. If Drive reports that its API is disabled, GSAB can clear the current tab from row 2 down instead. JavaScript also tries this for permission or scope errors. After either successful outcome, Python clears the manager's sheet id and JavaScript clears the connection's spreadsheet id.
+If the Drive API is turned off in your Google Cloud project, GSAB can't delete the file, so it clears the current tab below the header instead. JavaScript does the same when Google refuses the deletion.
 
 ## Join two tabs (Python, Beta)
 

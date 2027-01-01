@@ -13,7 +13,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 ## Docs
 - [Introduction](https://gsab.ajmalaksar.com/docs/introduction.md): Use Google Sheets as a typed database from Python or JavaScript. Run the quickstart or test in memory with no Google account.
 - [Install](https://gsab.ajmalaksar.com/docs/install.md): Install gsab for Python (with optional pandas, MCP and TUI extras) via pip, or gsab-js for JavaScript and TypeScript via npm.
-- [Authentication](https://gsab.ajmalaksar.com/docs/authentication.md): Sign in from Python or JavaScript, choose which sheets to access and reuse credentials for private reads and writes.
+- [Authentication](https://gsab.ajmalaksar.com/docs/authentication.md): Write to Google Sheets from Python after one browser sign-in, without your own Google Cloud project. Uses Google's API and OAuth underneath.
 - [Schemas](https://gsab.ajmalaksar.com/docs/schemas.md): Declare a tab's typed columns, validation rules, keys and uniqueness.
 - [Connecting](https://gsab.ajmalaksar.com/docs/connecting.md): Connect Python or JavaScript to Google Sheets using a cached login, service accounts, refresh tokens, existing sheet ids, or no-auth public reads.
 - [CRUD](https://gsab.ajmalaksar.com/docs/crud.md): Async create, read, update, delete — plus bulk insert and upsert.

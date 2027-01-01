@@ -7,7 +7,7 @@ summary: Read public sheets, validate rows, share a cache across React component
 
 # JavaScript / TypeScript client
 
-Use `gsab-js` to read a public sheet or sign in to read private sheets and write rows. It runs in browsers, Node 18+ and Edge runtimes. Version 0.6.0 includes TypeScript types. The API is still evolving.
+Use `gsab-js` to read a public sheet or sign in to read private sheets and write rows. It runs in browsers, Node 18+ and Edge runtimes. TypeScript types are included.
 
 ```bash
 npm install gsab-js
@@ -281,7 +281,7 @@ If you already initialized a Google token client, pass it as `gisAuth({ client }
 
 ## Coding agents
 
-The package includes an [agent skill](https://github.com/ajmalaksar25/gsab-js#teach-your-coding-agent) with quickstarts, sign-in choices and deployment examples. Use either command to install it for Claude Code.
+The package includes an [agent skill](https://github.com/ajmalaksar25/gsab-js/tree/master/skills/gsab-js) with quickstarts, sign-in choices and deployment examples. Use either command to install it for Claude Code.
 
 ```bash
 npx degit ajmalaksar25/gsab-js/skills/gsab-js ~/.claude/skills/gsab-js
