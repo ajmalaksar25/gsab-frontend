@@ -128,6 +128,36 @@ A `primary_key` / `unique` field is **enforced**: a plain `insert()` of a key th
 
 > **Heads-up — no conditional write & row-index shifting.** Enforcement and upsert are a *read-check-write*: GSAB reads the tab, then writes. Google Sheets has no atomic conditional write, so two clients upserting the *same new key* at the same moment can both insert. Because `update()`/`upsert()` write only the cells you changed, concurrent edits to **different fields of the same row** don't clobber each other — only a true **same-cell** edit is last-write-wins — **provided no rows above were inserted or deleted in between**. A concurrent `delete()` or row insertion above shifts physical row indices, so serialize structural mutations on the same tab.
 
+## Catch conflicting edits
+
+People and programs can edit the same sheet. Pass the values you last read as `expect`. GSAB then cancels the whole write if any matching row now differs in one of those fields:
+
+```python
+from gsab import ConflictError
+
+try:
+    await db.update({"id": 1}, {"plan": "pro"}, expect={"plan": "free"})
+except ConflictError as error:
+    print(len(error.conflicts), "row(s) changed. Read them again.")
+```
+
+```js
+import { ConflictError } from "gsab-js";
+
+try {
+  await db.update({ id: 1 }, { plan: "pro" }, { expect: { plan: "free" } });
+} catch (error) {
+  if (!(error instanceof ConflictError)) throw error;
+  console.log(error.conflicts.length, "row(s) changed. Read them again.");
+}
+```
+
+`delete()` takes `expect` too. Only the fields in `expect` are checked. If no row matches the filter any more, nothing is written and the call returns `0`. Values compare by column type, and `None` / `null` means an empty cell.
+
+`conflicts` lists the rows that differ: in Python the checked fields and the primary key (or the filter's fields if there is none), in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
+
+The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed.
+
 ## Lookups, multi-tab & batch upsert
 
 Both Python and JS support single-record lookups, counts, multi-tab tables in one spreadsheet, and batched upserts:
@@ -166,6 +196,28 @@ const orders = connect({ spreadsheetId: sheetId, auth }).sheet(ordersSchema);
 await orders.ensureTab();                         // adds the tab + headers if missing
 ```
 
+## Join two tabs (Python, Beta)
+
+Google Sheets has no joins, so `join()` combines two `read()` results in Python:
+
+```python
+from gsab import join
+
+orders = [{"id": 1, "customer_id": 7, "total": 20.0}]   # usually from read()
+customers = [{"id": 7, "name": "Ada"}]                  # usually from read()
+
+rows = join(
+    orders,
+    customers,
+    on=("customer_id", "id"),   # or on="id" when both use the same name
+    how="left",                 # keep orders without a customer; the default is "inner"
+    suffix="_customer",         # renames the customer's fields that clash
+)
+# -> [{"id": 1, "customer_id": 7, "total": 20.0, "id_customer": 7, "name": "Ada"}]
+```
+
+It makes no requests. Keys must have the same type, so `"1"` does not match `1`.
+
 ## Testing your app (Python)
 
 `MemoryConnection` keeps sheets in memory, so your tests need no Google account or network. It runs the same validation, filters and type conversion. Only `query()` and `select().run()` are unavailable, because Google runs those.
@@ -191,7 +243,7 @@ asyncio.run(main())
 
 ## Publish a sheet (public link)
 
-Use `share()` to let anyone with the link read the sheet. Your OAuth scope must cover sharing that file, and your account must have permission to share it.
+Use `share()` to let anyone with the link read the sheet. Your OAuth scope must cover sharing that file, and your account must have permission to share it. The default sign-in covers sheets GSAB created and sheets you chose with `gsab open`.
 
 ```python
 url = await db.share()

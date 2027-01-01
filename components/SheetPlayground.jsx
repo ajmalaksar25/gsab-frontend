@@ -19,7 +19,6 @@ const PLACEHOLDER_SHEET = {
   rows: SEED_ROWS,
   columnCount: Object.keys(SEED_ROWS[0]).length,
   letters: DEMO_LETTERS,
-  python: makePythonSnippet(DEMO_SHEET_ID, Object.keys(SEED_ROWS[0]), SEED_ROWS, "team"),
 };
 const SHARING = "Make sure sharing is set to “Anyone with the link” (viewer is enough).";
 
@@ -89,33 +88,22 @@ function formatCell(value) {
   return String(value);
 }
 
-function inferType(values) {
-  const present = values.filter((v) => v !== null && v !== undefined && v !== "");
-  if (!present.length) return "string";
-  if (present.every((v) => typeof v === "boolean")) return "boolean";
-  if (present.every((v) => typeof v === "number" && Number.isInteger(v))) return "integer";
-  if (present.every((v) => typeof v === "number")) return "float";
-  return "string";
-}
-
-function makePythonSnippet(id, columns, rows, tabName) {
-  const fields = columns.slice(0, 8).map((name) => {
-    const type = inferType(rows.map((row) => row[name]));
-    return `    Field(${JSON.stringify(name)}, FieldType.${type.toUpperCase()}),`;
-  });
+function makePythonSnippet(id, gid = "") {
+  const link = JSON.stringify(sheetUrl(id, gid));
   return `# pip install gsab
-# For an existing sheet you did not create with GSAB, run: gsab auth login --full
+# Not your sheet? Make a copy and
+# use the copy's link below.
+# Run once in a terminal:
+# gsab open ${link}
 import asyncio
-from gsab import SheetConnection, SheetManager, Schema, Field, FieldType
+from gsab import SheetConnection, SheetManager
 
-# Change this if your worksheet tab has a different name.
-schema = Schema(${JSON.stringify(tabName)}, [
-${fields.join("\n") || "    # add fields matching your header row"}
-])
+link = ${link}
 
 async def main():
-    db = SheetManager(SheetConnection(), schema)
-    db.sheet_id = ${JSON.stringify(id)}
+    conn = SheetConnection()
+    db = await SheetManager.from_sheet(conn, link)
+    # every column comes back as text
     rows = await db.read()
     print(rows[:10])
 
@@ -252,7 +240,6 @@ export default function SheetPlayground() {
         read: seq,
         columnCount: cols.length,
         letters: Object.fromEntries(cols.map((c) => [c.label, c.id])),
-        python: makePythonSnippet(id, cols.map((c) => c.label), rows, id === DEMO_SHEET_ID ? "team" : "Sheet1"),
       });
       const selected = cols.slice(0, 4).map((c) => c.id).join(", ");
       setQuery(selected ? `SELECT ${selected} LIMIT 10` : "SELECT * LIMIT 10");
@@ -421,11 +408,12 @@ export default function SheetPlayground() {
             <h3 id="take-title">Take it with you</h3>
             <p>
               Starter snippets prefilled with this sheet id. The JS one reads public sheets as-is;
-              Python needs a signed-in user who can access the sheet.
+              Python needs a signed-in user who can access the sheet,
+              and a different name in every column header.
             </p>
             <div className="take__code">
               <Snippet title="Browser / Node starter">{makeJsSnippet(view.id, query, view.gid)}</Snippet>
-              <Snippet title="Python starter">{view.python}</Snippet>
+              <Snippet title="Python starter">{makePythonSnippet(view.id, view.gid)}</Snippet>
             </div>
           </section>
         </>

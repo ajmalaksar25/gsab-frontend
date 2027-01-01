@@ -38,13 +38,16 @@ If GSAB finds no credentials, `SheetConnection(interactive=True)` opens your bro
 
 ## Default scope and existing sheets
 
-By default, GSAB requests only the minimal, non-sensitive `drive.file` scope. With it, GSAB reaches the sheets it created.
+By default, GSAB requests only the minimal, non-sensitive `drive.file` scope. With it, GSAB reaches the sheets it created and the ones you choose.
 
-To read or write an existing spreadsheet that GSAB did not create, sign in with `--full` to request access to all your spreadsheets and Drive files, then pass the spreadsheet id to `SheetManager` (or set `db.sheet_id`). See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
+To use a sheet you already have, choose it in Google's own file window:
 
 ```bash
-gsab auth login --full
+gsab open "https://docs.google.com/spreadsheets/d/..."
+gsab open   # without a link: browse your sheets
 ```
+
+This adds the chosen sheet to what GSAB can reach. You can edit it if your Google account can. Use its link as the sheet id in your code. See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
 
 ## Sign in from the CLI
 
@@ -56,7 +59,7 @@ gsab auth login
 
 Pass `--no-browser` if you want the CLI to print the sign-in URL instead of opening a browser.
 
-**DIY mode.** `-c` (`--client-secrets`) selects your own OAuth client JSON and keeps the default `drive.file` scope. `--full` requests access to all your spreadsheets and Drive files. Use both flags together for wider access with your own client.
+**DIY mode.** `-c` (`--client-secrets`) selects your own OAuth client JSON and keeps the default `drive.file` scope. `--full` requests access to all your spreadsheets and Drive files, for when choosing sheets with `gsab open` is not enough. Use both flags together for wider access with your own client.
 
 ```bash
 gsab auth login -c client_secret.json

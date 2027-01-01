@@ -34,30 +34,56 @@ A [`SheetManager`](/docs/crud) binds the connection to a [schema](/docs/schemas)
 
 ## Use an existing spreadsheet
 
-For a spreadsheet outside the default `drive.file` scope, request broader access with `--full`. The second command also selects your own OAuth client. Using `-c` alone keeps the default scope. See [Authentication](/docs/authentication).
+The default sign-in reaches the sheets GSAB created and the ones you choose. Choose a sheet once, in Google's own file window:
 
 ```bash
-gsab auth login --full
-gsab auth login -c client_secret.json --full
+gsab open "https://docs.google.com/spreadsheets/d/..."
+gsab open   # without a link: browse your sheets
 ```
+
+It signs you in if needed and prints the sheet's tabs. Then use the same link in your code:
 
 ```python
 from gsab import SheetConnection, SheetManager
 
-db = SheetManager(SheetConnection(), schema)
-db.sheet_id = "1AbC...your-spreadsheet-id"   # the tab must match schema.name
+link = "https://docs.google.com/spreadsheets/d/..."
+
+# columns come from the header row, as text; a link to a tab opens that tab
+db = await SheetManager.from_sheet(SheetConnection(), link)
 rows = await db.read()
+
+# for your own types, pass a schema instead; the tab must match schema.name
+# db = SheetManager(SheetConnection(), schema, sheet_id=link)
 ```
 
 ```js
 import { connect } from "gsab-js";
-import { FULL_SCOPES, loopbackAuth } from "gsab-js/node";
+import { loopbackAuth } from "gsab-js/node";
 
-const db = connect({
-  spreadsheetId: "1AbC...your-spreadsheet-id",
-  auth: await loopbackAuth({ scopes: FULL_SCOPES }), // reach sheets gsab did not create
-}).sheet(schema);             // schema.name selects the tab
-const rows = await db.read();
+const link = "https://docs.google.com/spreadsheets/d/...";
+const sheets = connect({ spreadsheetId: link, auth: await loopbackAuth() });
+
+// without a schema, a link to a tab opens that tab
+const rows = await sheets.sheet().read();
+
+// for your own types, pass a schema instead; schema.name selects the tab
+// const db = sheets.sheet(schema);
 ```
 
+One choice covers Python and Node, as long as you sign in to both with the same Google account and OAuth client. They use the same client by default, and Node asks you to sign in once.
+
+To reach every sheet in your account without choosing, sign in with `gsab auth login --full`, or pass `{ scopes: FULL_SCOPES }` (from `gsab-js/node`) to `loopbackAuth()`. See [Authentication](/docs/authentication).
+
 For a **public** sheet, the JavaScript client can skip auth entirely: `connect(urlOrId).sheet().read()` runs directly in a browser.
+
+## Share a request budget (Python, Beta)
+
+Google limits how many Sheets requests you can make each minute ([current limits](https://developers.google.com/workspace/sheets/api/limits)). Give a connection a budget, and its managers wait for a free slot instead of hitting that limit:
+
+```python
+conn = SheetConnection(reads_per_minute=60, writes_per_minute=60)
+orders = await SheetManager.from_sheet(conn, "<orders sheet link>")
+customers = await SheetManager.from_sheet(conn, "<customers sheet link>")
+```
+
+Both budgets are off until you set them. Retries count, and a batch counts once. `query()` itself and Drive calls such as sharing are not counted. Other connections and programs still use the same Google quota, so leave room for them.

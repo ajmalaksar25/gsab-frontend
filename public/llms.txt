@@ -5,9 +5,9 @@
 > server-side queries, an MCP server and an access-control TUI. Sign in once with
 > `gsab auth login` — no Google Cloud project required.
 
-Python 0.13.0: `pip install gsab` (extras: `pip install "gsab[mcp]"`,
+Python 0.14.0: `pip install gsab` (extras: `pip install "gsab[mcp]"`,
 `pip install "gsab[tui]"`, `pip install "gsab[pandas]"`). Python 3.10+.
-JavaScript/TypeScript 0.5.0: `npm install gsab-js` — browser reads/queries on
+JavaScript/TypeScript 0.6.0: `npm install gsab-js` — browser reads/queries on
 public sheets, authenticated CRUD in Node, React bindings.
 
 ## Docs
@@ -19,8 +19,8 @@ public sheets, authenticated CRUD in Node, React bindings.
 - [CRUD](https://gsab.ajmalaksar.com/docs/crud.md): Async create, read, update, delete — plus bulk insert and upsert.
 - [Querying](https://gsab.ajmalaksar.com/docs/querying.md): Rich read() filters, plus server-side query() in the Google Visualization query language.
 - [Realtime](https://gsab.ajmalaksar.com/docs/realtime.md): Reactive watch() — your sheet, live. Experimental polling, not push.
-- [Charts](https://gsab.ajmalaksar.com/docs/charts.md): Embed native Google charts in the sheet, or plot with matplotlib/Plotly via to_dataframe().
-- [Field encryption](https://gsab.ajmalaksar.com/docs/encryption.md): Encrypt sensitive Google Sheets fields with Fernet before writing and decrypt them on read. Python-only.
+- [Charts](https://gsab.ajmalaksar.com/docs/charts.md): Add native Google charts to a sheet from Python or JavaScript, or plot with matplotlib/Plotly via to_dataframe().
+- [Field encryption](https://gsab.ajmalaksar.com/docs/encryption.md): Encrypt sensitive Google Sheets fields with Fernet before writing and decrypt them on read, in Python or JavaScript.
 - [Errors & exceptions](https://gsab.ajmalaksar.com/docs/errors.md): Handle GSABError exceptions in Python and JavaScript, including auth, permission, validation, duplicate key, and Google Sheets rate-limit retries.
 - [CLI reference](https://gsab.ajmalaksar.com/docs/cli.md): The gsab command — auth, MCP, TUI, scaffolding and utilities from your shell.
 - [MCP server](https://gsab.ajmalaksar.com/docs/mcp.md): Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give your agent a sheet your team can open, with access controls and no Cloud project.

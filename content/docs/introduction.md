@@ -7,7 +7,7 @@ summary: Use Google Sheets as a typed database from Python or JavaScript. Run th
 
 # Using GSAB
 
-GSAB turns a Google Sheet into an app backend for Python and JavaScript ([gsab-js](/docs/javascript)). Each tab is a table with a typed schema, checks on every write, primary keys, and async methods to create, read, update, delete and upsert rows. It also has server-side queries and an MCP server for AI agents. Python adds field encryption, pandas, in-sheet charts and a terminal screen for access control.
+GSAB turns a Google Sheet into an app backend for Python and JavaScript ([gsab-js](/docs/javascript)). Each tab is a table with a typed schema, checks on every write, primary keys, and async methods to create, read, update, delete and upsert rows. It also has server-side queries, field encryption, in-sheet charts and an MCP server for AI agents. Python adds pandas and a terminal screen for access control.
 
 To run the quickstart below, [install](/docs/install) `gsab` and sign in once with `gsab auth login`. You don't need a Google Cloud project. Pick Python or JavaScript once and every paired block on the site follows. No Google account at hand? [Try it in memory](#try-it-without-google) first.
 

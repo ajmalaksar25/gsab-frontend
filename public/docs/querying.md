@@ -1,6 +1,6 @@
 # Querying
 
-The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one.
+The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one. Add `age` (an integer) and `active` (a boolean) to its schema. In Python, give both `required=False`, so rows without them still insert.
 
 `read()` filters support these operators: `$eq $ne $gt $gte $lt $lte $in $nin $contains $regex`.
 
@@ -30,7 +30,7 @@ await db.read({ $or: [{ plan: "pro" }, { age: { $gte: 30 } }], active: true });
 
 `$or` can nest, and works in every call that takes a filter: `read`, `count`, `update`, `delete`, `watch` and the lookups. An empty list, `{"$or": []}`, matches no rows. The `select()` builder below has no OR; its `where()` calls are always combined with AND.
 
-Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column.
+Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. In JavaScript, tables without a schema skip this check. With a schema and a validator, reads skip it, but `update()` and `delete()` still check filter fields.
 
 For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
 
@@ -71,6 +71,12 @@ const page = await db.read({ plan: "pro" }, { sort: "-id", fields: ["id", "name"
 
 `query()` returns rows keyed by the sheet's header labels. In Python, columns that map to a schema field come back in that field's type (and decrypted), matching `read()`; aggregates like `SUM(D)` keep the values Google returns. In JavaScript, `query()` returns Google's values as they are; use `select()` for rows in your schema's types.
 
+In JavaScript, `await db.columns()` lists the sheet's header names with their letters, even without a schema:
+
+```js
+await db.columns(); // [{ name: "id", letter: "A" }, { name: "plan", letter: "D" }, ...]
+```
+
 ## How heavy can the filtering get?
 
 `query()` exposes the full **Google Visualization query language** — close to SQL, run on Google's servers:
@@ -93,7 +99,7 @@ await db.query(
 );
 ```
 
-So for read-heavy analytics — dashboards, leaderboards, reports — push the work into `query()` and let Google do it. Two honest limits: there are **no SQL joins** (Sheets has no relations — join across sheets in your app), and `query()` runs against one tab.
+For dashboards, leaderboards and reports, push the work into `query()` and let Google do it. It has two limits. It runs against one tab, and it has **no SQL joins**. Join rows in your app, or with [`join()`](/docs/crud#join-two-tabs-python-beta) in Python.
 
 **`read()` vs `query()`:** `read()` fetches the rows and filters in **your process**, so its operators (`$in`, `$regex`, `$contains`, …) are convenient but it pulls the whole tab first — fine for small/medium sheets. `query()` filters/sorts/aggregates **server-side** and returns only what matched — use it when the sheet is large or the filtering is heavy.
 

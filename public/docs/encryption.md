@@ -1,6 +1,6 @@
 # Field encryption
 
-Field encryption is Python-only. Fields flagged `encrypted=True` are encrypted with Fernet before they reach the sheet and decrypted on read. Pass `encryption_key` to `SheetManager`, or set the `ENCRYPTION_KEY` environment variable.
+Fields marked as encrypted are encrypted with Fernet before they reach the sheet and decrypted on read. Python and `gsab-js` can share the same cells with the same key. Pass the key in code, or set the `ENCRYPTION_KEY` environment variable (Python and Node).
 
 ```python
 from cryptography.fernet import Fernet
@@ -15,4 +15,23 @@ key = Fernet.generate_key().decode()   # store this safely, e.g. in an env var
 db = SheetManager(SheetConnection(), schema, encryption_key=key)
 ```
 
-Without a key, `SheetManager` raises `EncryptionError` and refuses to write plaintext. Keep the key out of source control and unchanged across runs, or old rows cannot be decrypted. In `gsab-js`, `encrypted: true` raises `ValidationError`.
+```js
+import { randomBytes } from "node:crypto";
+import { connect, defineSchema } from "gsab-js";
+import { loopbackAuth } from "gsab-js/node";
+
+const schema = defineSchema({
+  name: "users",
+  fields: {
+    id: { type: "integer", primaryKey: true },
+    secret: { type: "string", encrypted: true },
+  },
+});
+const encryptionKey = randomBytes(32).toString("base64url") + "="; // store this safely, e.g. in an env var
+
+const db = connect({ auth: await loopbackAuth() }).sheet(schema, { encryptionKey });
+```
+
+Without a key, GSAB raises `EncryptionError` and refuses to write plaintext. Keep the key out of source control and unchanged across runs, or old rows cannot be decrypted. Keep it out of browser code too: anyone who can open the page can read it.
+
+Filter and sort encrypted fields with `read()`, which decrypts them first. `query()` runs at Google and sees only the encrypted text. People who can open the sheet still see its column names, row count and empty cells.
