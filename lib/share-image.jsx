@@ -8,7 +8,7 @@ import { size } from "./page-meta";
 const FRONT = "#f8fafc";
 const GRID = "#dfe4ec";
 const INK = "#131728";
-const BACK = "#ff6536";
+const BACK = "#f45e26";
 const COLOURS = { code: [BACK, "#a83312"], people: ["#1b4fe4", "#152f8f"] };
 
 const COLS = 77;
