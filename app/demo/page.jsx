@@ -51,7 +51,9 @@ schema = <span class="tok-fn">Schema</span>("team", [
 
 <span class="tok-key">async def</span> <span class="tok-fn">main</span>():
     db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, sheet_id="&lt;your copy's link&gt;")
-    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({"id": 5, "name": "You", "email": "you@example.com"})
+    rows = <span class="tok-key">await</span> db.<span class="tok-fn">read</span>()
+    next_id = <span class="tok-fn">max</span>((row["id"] <span class="tok-key">for</span> row <span class="tok-key">in</span> rows), default=0) + 1
+    <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({"id": next_id, "name": "You", "email": "you@example.com"})
     <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({"status": "active"}))
 
 asyncio.<span class="tok-fn">run</span>(main())`;

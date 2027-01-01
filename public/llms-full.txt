@@ -416,8 +416,8 @@ Google limits how many Sheets requests you can make each minute ([current limits
 
 ```python
 conn = SheetConnection(reads_per_minute=60, writes_per_minute=60)
-orders = SheetManager(conn, orders_schema, sheet_id=orders_id)
-customers = SheetManager(conn, customers_schema, sheet_id=customers_id)
+orders = await SheetManager.from_sheet(conn, "<orders sheet link>")
+customers = await SheetManager.from_sheet(conn, "<customers sheet link>")
 ```
 
 Both budgets are off until you set them. Retries count, and a batch counts once. `query()` itself and Drive calls such as sharing are not counted. Other connections and programs still use the same Google quota, so leave room for them.
@@ -580,7 +580,7 @@ try {
 
 `delete()` takes `expect` too. Only the fields in `expect` are checked. If no row matches the filter any more, nothing is written and the call returns `0`. Values compare by column type, and `None` / `null` means an empty cell.
 
-`conflicts` lists the rows that differ: in Python the checked fields and the key, in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
+`conflicts` lists the rows that differ: in Python the checked fields and the primary key (or the filter's fields if there is none), in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
 
 The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed.
 
@@ -696,7 +696,7 @@ For filter operators and server-side queries, see [Querying](/docs/querying).
 
 # Querying
 
-The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one. Add `age` (an integer) and `active` (a boolean) to its schema.
+The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one. Add `age` (an integer) and `active` (a boolean) to its schema. In Python, give both `required=False`, so rows without them still insert.
 
 `read()` filters support these operators: `$eq $ne $gt $gte $lt $lte $in $nin $contains $regex`.
 
@@ -726,7 +726,7 @@ await db.read({ $or: [{ plan: "pro" }, { age: { $gte: 30 } }], active: true });
 
 `$or` can nest, and works in every call that takes a filter: `read`, `count`, `update`, `delete`, `watch` and the lookups. An empty list, `{"$or": []}`, matches no rows. The `select()` builder below has no OR; its `where()` calls are always combined with AND.
 
-Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. JavaScript skips that check for a sheet without a schema or with a validator.
+Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. In JavaScript, `read()` skips that check when the table has no schema or has a validator.
 
 For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
 

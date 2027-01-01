@@ -82,8 +82,8 @@ Google limits how many Sheets requests you can make each minute ([current limits
 
 ```python
 conn = SheetConnection(reads_per_minute=60, writes_per_minute=60)
-orders = SheetManager(conn, orders_schema, sheet_id=orders_id)
-customers = SheetManager(conn, customers_schema, sheet_id=customers_id)
+orders = await SheetManager.from_sheet(conn, "<orders sheet link>")
+customers = await SheetManager.from_sheet(conn, "<customers sheet link>")
 ```
 
 Both budgets are off until you set them. Retries count, and a batch counts once. `query()` itself and Drive calls such as sharing are not counted. Other connections and programs still use the same Google quota, so leave room for them.

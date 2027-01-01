@@ -408,7 +408,8 @@ export default function SheetPlayground() {
             <h3 id="take-title">Take it with you</h3>
             <p>
               Starter snippets prefilled with this sheet id. The JS one reads public sheets as-is;
-              Python needs a signed-in user who can access the sheet.
+              Python needs a signed-in user who can access the sheet,
+              and a different name in every column header.
             </p>
             <div className="take__code">
               <Snippet title="Browser / Node starter">{makeJsSnippet(view.id, query, view.gid)}</Snippet>

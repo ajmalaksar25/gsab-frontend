@@ -161,7 +161,7 @@ try {
 
 `delete()` takes `expect` too. Only the fields in `expect` are checked. If no row matches the filter any more, nothing is written and the call returns `0`. Values compare by column type, and `None` / `null` means an empty cell.
 
-`conflicts` lists the rows that differ: in Python the checked fields and the key, in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
+`conflicts` lists the rows that differ: in Python the checked fields and the primary key (or the filter's fields if there is none), in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
 
 The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed.
 

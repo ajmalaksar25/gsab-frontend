@@ -7,7 +7,7 @@ summary: Rich read() filters, plus server-side query() in the Google Visualizati
 
 # Querying
 
-The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one. Add `age` (an integer) and `active` (a boolean) to its schema.
+The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one. Add `age` (an integer) and `active` (a boolean) to its schema. In Python, give both `required=False`, so rows without them still insert.
 
 `read()` filters support these operators: `$eq $ne $gt $gte $lt $lte $in $nin $contains $regex`.
 
@@ -37,7 +37,7 @@ await db.read({ $or: [{ plan: "pro" }, { age: { $gte: 30 } }], active: true });
 
 `$or` can nest, and works in every call that takes a filter: `read`, `count`, `update`, `delete`, `watch` and the lookups. An empty list, `{"$or": []}`, matches no rows. The `select()` builder below has no OR; its `where()` calls are always combined with AND.
 
-Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. JavaScript skips that check for a sheet without a schema or with a validator.
+Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. In JavaScript, `read()` skips that check when the table has no schema or has a validator.
 
 For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
 
