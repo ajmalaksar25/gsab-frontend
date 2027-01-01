@@ -9,7 +9,7 @@ const index = buildIndex(
   getAllDocs().map((doc) => ({
     ...doc,
     description: doc.summary,
-    headings: extractHeadings(doc.content),
+    headings: extractHeadings(doc.content, { includeExamples: true }),
     searchable: searchableText(doc.content),
   })),
 );
@@ -45,4 +45,16 @@ test("a result links to the matching heading", () => {
 test("an empty search lists every page and nonsense lists nothing", () => {
   assert.equal(searchDocs(index, "").length, index.length);
   assert.deepEqual(searchDocs(index, "zzqqxx"), []);
+});
+
+test("exact API names link to the section that uses them in an example", () => {
+  for (const [query, href] of [
+    ["useSheet", "/docs/javascript#react"],
+    ["usesheet", "/docs/javascript#react"],
+    ["useSheet()", "/docs/javascript#react"],
+    ["get_csv_url", "/docs/crud#lookups-multi-tab--batch-upsert"],
+    ["GSAB_CREDENTIALS", "/docs/javascript#deploying-vercel--serverless--ci"],
+  ]) {
+    assert.equal(searchDocs(index, query)[0].href, href, query);
+  }
 });

@@ -6,33 +6,46 @@ summary: SheetConnection resolves credentials and builds the API client.
 
 # Connecting
 
-`SheetConnection` resolves credentials and builds the API client. With no arguments it uses your cached login.
+**On your computer.** Run `gsab auth login` once. Python uses the cached login. Node uses the same OAuth client and opens a browser on its first sign-in.
 
 ```python
 from gsab import SheetConnection
 
-conn = SheetConnection()                 # easy mode (cached login)
-await conn.connect()
+conn = SheetConnection()
+```
 
-# servers / CI:
+```js
+import { connect } from "gsab-js";
+import { loopbackAuth } from "gsab-js/node";
+
+const conn = connect({ auth: await loopbackAuth() });
+```
+
+**On a server or in CI.** Give the Python service account access to the sheet. For Node, set [`GSAB_CREDENTIALS`](/docs/javascript#deploying-vercel--serverless--ci) on the server.
+
+```python
+from gsab import SheetConnection
+
 conn = SheetConnection(service_account_file="service-account.json")
 ```
 
 ```js
 import { connect } from "gsab-js";
-import { loopbackAuth, refreshTokenAuth } from "gsab-js/node";
+import { refreshTokenAuth } from "gsab-js/node";
 
-const conn = connect({ auth: await loopbackAuth() }); // easy mode (cached/browser login)
-
-// servers / CI (GSAB_CREDENTIALS in the environment):
-const serverConn = connect({ auth: refreshTokenAuth() });
+const conn = connect({ auth: refreshTokenAuth() });
 ```
 
-A `SheetManager` (see [CRUD](/docs/crud)) binds this connection to a [schema](/docs/schemas) and connects lazily on first use, so calling `connect()` yourself is optional.
+A [`SheetManager`](/docs/crud) binds the connection to a [schema](/docs/schemas). Python connects on first use.
 
 ## Use an existing spreadsheet
 
-Easy mode (`drive.file`) covers sheets GSAB created. To work with a spreadsheet you already have, set its id directly — and use **DIY auth** (`gsab auth login --full`, or your own OAuth client with `-c`) so the broader scope can reach it. See [Authentication](/docs/authentication).
+For a spreadsheet outside the default `drive.file` scope, request broader access with `--full`. The second command also selects your own OAuth client. Using `-c` alone keeps the default scope. See [Authentication](/docs/authentication).
+
+```bash
+gsab auth login --full
+gsab auth login -c client_secret.json --full
+```
 
 ```python
 from gsab import SheetConnection, SheetManager

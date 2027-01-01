@@ -8,18 +8,20 @@ summary: AccessPolicy — guardrails for what the library, the MCP server, the T
 
 An `AccessPolicy` is a small set of **guardrails** you construct in Python or JavaScript (`gsab-js`) and pass where you use GSAB — to a `SheetManager`, or to the MCP server. Save it as a small JSON profile to share the exact same config across Python, `gsab-js`, the MCP server, and the TUI.
 
-> **What it is, honestly.** `AccessPolicy` is a *client-side guardrail* for safety, control and visibility — **not** the security boundary. The real boundary stays your OAuth **scope** (`drive.file` = only the sheets GSAB created). A determined caller of the raw library can ignore the policy; Google still enforces the real permissions.
+> **What it is, honestly.** `AccessPolicy` is a *client-side guardrail* for safety, control and visibility — **not** the security boundary. The real boundary stays your OAuth **scope** and your permissions on the file. A determined caller of the raw library can ignore the policy; Google still enforces the real permissions.
+
+Read-only mode blocks deletes even with confirmation. If you later allow writes, keep destructive confirmation on to require an explicit choice before deleting.
 
 ```python
 from gsab import AccessPolicy, SheetConnection, SheetManager
 
 policy = AccessPolicy(
-    read_only=False,            # block every write / delete / share / lifecycle op
+    read_only=True,             # block every write / delete / share / lifecycle op
     allowed_sheets=None,        # None = any the credential can reach; or ["<id>", ...]
     allow_share=True,           # permit public sharing at all
     default_share_role="reader",
     max_share_role="writer",    # cap; "reader" forbids public-edit
-    confirm_destructive=False,  # require confirm=True on delete / delete_sheet
+    confirm_destructive=True,   # require confirm=True on delete / delete_sheet
     on_activity=print,          # one event per op — the feed a UI renders
 )
 
@@ -30,12 +32,12 @@ db = SheetManager(SheetConnection(), schema, policy=policy)
 import { AccessPolicy, connect } from "gsab-js";
 
 const policy = new AccessPolicy({
-  readOnly: false,              // block every write / delete / share / lifecycle op
+  readOnly: true,               // block every write / delete / share / lifecycle op
   allowedSheets: null,          // null = any the credential can reach; or ["<id>", ...]
   allowShare: true,             // permit public sharing at all
   defaultShareRole: "reader",
   maxShareRole: "writer",       // cap; "reader" forbids public-edit
-  confirmDestructive: false,    // require { confirm: true } on delete / deleteSheet
+  confirmDestructive: true,     // require { confirm: true } on delete / deleteSheet
   onActivity: console.log,      // one event per op
 });
 

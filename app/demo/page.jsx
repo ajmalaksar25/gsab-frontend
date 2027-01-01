@@ -9,17 +9,32 @@ import { DEMO_SHEET_URL } from "../../lib/demo-shared";
 import { GITHUB_JS, JS_VERSION, NPM_JS, PYPI } from "../../lib/links";
 import { pageMeta } from "../../lib/page-meta";
 
-const jsCode = `<span class="tok-com">// in your browser — no auth, it's a public sheet</span>
-<span class="tok-key">import</span> { connect } <span class="tok-key">from</span> "gsab-js";
-<span class="tok-key">import</span> { useSheet } <span class="tok-key">from</span> "gsab-js/react";
+const clientCode = `"use client";
 
-<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>("&lt;sheet url or id&gt;").<span class="tok-fn">sheet</span>();
-<span class="tok-key">const</span> { rows, loading, error } = <span class="tok-fn">useSheet</span>(db, { key: "id" });
+import { connect } from "gsab-js";
+import { useSheet } from "gsab-js/react";
+import { DEMO_SHEET_ID } from "../lib/demo-shared";
 
-<span class="tok-com">// on the server — writes need a Google sign-in</span>
-<span class="tok-key">import</span> { refreshTokenAuth } <span class="tok-key">from</span> "gsab-js/node";
-<span class="tok-key">const</span> serverDb = <span class="tok-fn">connect</span>({ spreadsheetId, auth: <span class="tok-fn">refreshTokenAuth</span>() }).<span class="tok-fn">sheet</span>(schema);
-<span class="tok-key">await</span> serverDb.<span class="tok-fn">insert</span>({ id: 5, name: "You", email: "you@example.com" });`;
+const db = connect(DEMO_SHEET_ID).sheet();
+
+export default function TeamDirectory() {
+  const { rows, loading, error } = useSheet(db, { key: "id", interval: 2500 });
+  if (loading) return <p>Loading…</p>;
+  if (error) return <p>{error.message}</p>;
+  return <ul>{rows.map(row => <li key={row.id}>{row.name}</li>)}</ul>;
+}`;
+
+const serverCode = `import { MAX_ROWS, teamDb } from "./demo.js";
+
+export async function insertPerson(fields) {
+  const db = await teamDb();
+  const rows = await db.read();
+  if (rows.length >= MAX_ROWS) throw new Error("Demo is full.");
+  const id = rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1;
+  const row = { id, ...fields };
+  await db.insert(row);
+  return row;
+}`;
 
 const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab; gsab auth login)</span>
 <span class="tok-key">import</span> asyncio
@@ -76,9 +91,16 @@ export default function Demo() {
               <CodeTabs
                 tabs={[{ label: "JavaScript" }, { label: "Python" }]}
                 panels={[
-                  <pre key="js">
-                    <code dangerouslySetInnerHTML={{ __html: jsCode }} />
-                  </pre>,
+                  <div key="js">
+                    <p>Client read in <code>components/TeamDirectory.jsx</code>, simplified</p>
+                    <pre><code>{clientCode}</code></pre>
+                    <p>
+                      Server insert in <code>lib/demo-api.js</code>, simplified. The POST handler
+                      validates the fields first. <code>teamDb()</code> uses the team schema and{" "}
+                      <code>refreshTokenAuth()</code> on the deployed site.
+                    </p>
+                    <pre><code>{serverCode}</code></pre>
+                  </div>,
                   <pre key="py">
                     <code dangerouslySetInnerHTML={{ __html: pyCode }} />
                   </pre>,

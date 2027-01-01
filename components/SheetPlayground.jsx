@@ -113,16 +113,25 @@ asyncio.run(main())
 }
 
 function makeJsSnippet(id, query, gid = "") {
-  return `// npm install gsab-js — public-sheet reads need no auth or API key
-import { connect } from "gsab-js";
+  return `<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Sheet query</title>
+  <!-- Save as index.html, run python -m http.server 3030 and open http://localhost:3030 -->
+  <pre id="result"></pre>
+  <script type="module">
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.5.0/dist/index.js";
 
-const db = connect(${JSON.stringify(sheetUrl(id, gid))}).sheet();
-
-const rows = await db.read();
-const result = await db.query(${JSON.stringify(query || "SELECT * LIMIT 10")});
-
-console.log(rows);
-console.log(result);
+    // In Node, install gsab-js and import { connect } from "gsab-js" in a .mjs file.
+    const db = connect(${JSON.stringify(sheetUrl(id, gid))}).sheet();
+    const rows = await db.read();
+    const result = await db.query(${JSON.stringify(query || "SELECT * LIMIT 10").replaceAll("<", "\\u003c")});
+    console.log({ rows, result });
+    if (typeof document !== "undefined") {
+      document.querySelector("#result").textContent = JSON.stringify({ rows, result }, null, 2);
+    }
+  </script>
+</html>
 `;
 }
 

@@ -35,6 +35,9 @@ test("docs artifacts include a fresh search index and cover Python extras plus g
   const cliEntry = index.find((item) => item.slug === "cli");
   assert.ok(cliEntry.searchable.includes("gsab auth logout"), "search index includes documented CLI commands");
 
+  const js = index.find((item) => item.slug === "javascript");
+  assert.ok(js.headings.find((heading) => heading.id === "react").examples.usesheet > 0);
+
   const llms = fs.readFileSync(path.join(ROOT, "public", "llms.txt"), "utf8");
   for (const required of [
     'pip install "gsab[mcp]"',
