@@ -59,7 +59,7 @@ A missing or malformed key raises `EncryptionError`. JavaScript checks the key w
 
 ## Filter and query encrypted fields
 
-Use `read()` to filter and sort on decrypted values. Uniqueness checks, upserts and polling use decrypted values too, as do validators and caches in JavaScript. On an encrypted sheet, JavaScript hides the validator's error message to avoid exposing row data. Python's `DuplicateKeyError` and wrong-type messages leave the value out from 0.14.2. Earlier versions show it, so keep their errors out of your logs.
+Use `read()` to filter and sort on decrypted values. Uniqueness checks, upserts and polling use decrypted values too, as do validators and caches in JavaScript. On an encrypted sheet, JavaScript hides the validator's error message to avoid exposing row data. Python's `DuplicateKeyError` and wrong-type messages leave the value out from 0.14.2, and errors from a failing default or a value JSON can't hold do from 0.14.3. Earlier versions can show it, so keep their errors out of your logs.
 
 ```python
 rows = await db.read({"email": {"$contains": "@example.com"}}, sort="email")
