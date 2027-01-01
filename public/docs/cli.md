@@ -20,7 +20,7 @@ gsab tui [--policy FILE]
 gsab skill list
 gsab skill install [--project] [--portable] [--path DIR]
 
-gsab doctor [--live]
+gsab doctor [--live] [--json]
 gsab init [PATH] [--fastapi]
 gsab import <CSV> [--title TITLE]
 gsab cookbook list
@@ -36,7 +36,7 @@ gsab import data.csv         # infer a schema and load a CSV into a new sheet (p
 gsab cookbook show charts    # print a ready recipe (or write it with --out)
 ```
 
-`gsab init` won't overwrite existing files. `gsab doctor --live` cleans up the throwaway sheet it makes.
+`gsab init` won't overwrite existing files. Use `gsab doctor --json` for machine-readable checks. `gsab doctor --live` cleans up the throwaway sheet it makes.
 
 - `gsab auth login`: browser sign-in; `--full` requests the broader scope, `-c/--client-secrets` uses your own OAuth client, `--no-browser` prints the URL instead of opening one.
 - `gsab open`: choose sheets you already have in Google's file window, so GSAB can use them. With a link, the window offers only that sheet.

@@ -42,7 +42,11 @@ const policy = new AccessPolicy({
   onActivity: console.log,      // one event per op
 });
 
-const db = connect({ spreadsheetId, auth, policy }).sheet(schema);
+const conn = connect({ spreadsheetId, auth, policy });
+const db = conn.sheet(schema); // inherits the connection policy
+const restricted = conn.sheet(schema, {
+  policy: new AccessPolicy({ readOnly: true, allowedSheets: [spreadsheetId] }),
+});
 ```
 
 ## What it controls
@@ -55,6 +59,8 @@ const db = connect({ spreadsheetId, auth, policy }).sheet(schema);
 | `default_share_role` / `defaultShareRole`, `max_share_role` / `maxShareRole` | The role `share()` uses by default, and the highest it may grant. Set `max_share_role="reader"` to forbid public-edit. |
 | `confirm_destructive` / `confirmDestructive` | Requires explicit confirmation (`confirm=True` / `{ confirm: true }`) on `delete()`, `delete_all()` / `deleteAll()` and `delete_sheet()` / `deleteSheet()`. |
 | `on_activity` / `onActivity` | A callback fired with an event dict after each op — the activity feed. Never breaks an operation. |
+
+In JavaScript, a policy passed to `sheet()` replaces the connection policy for that manager. Include any restrictions you want to keep. GSAB checks `allowedSheets` before contacting Google. Omitting it has the same effect as `null`. The role aliases `viewer` and `editor` become `reader` and `writer`.
 
 A blocked action raises **`PolicyError`** (part of both the Python and JS `GSABError` hierarchies).
 
@@ -71,6 +77,19 @@ import { loadAccessPolicy, saveAccessPolicy } from "gsab-js/node";
 // Reads and writes the exact same snake_case JSON profile Python uses:
 saveAccessPolicy(policy, "team-policy.json");
 const loaded = loadAccessPolicy("team-policy.json");
+```
+
+In any JavaScript runtime, `policy.toJSON()` returns the profile object. `AccessPolicy.fromJSON(textOrObject)` accepts either JSON text or an object. The profile omits `onActivity`. These are the defaults for a new JavaScript policy.
+
+```json
+{
+  "read_only": false,
+  "allowed_sheets": null,
+  "allow_share": true,
+  "default_share_role": "reader",
+  "max_share_role": "writer",
+  "confirm_destructive": false
+}
 ```
 
 ## In the MCP server

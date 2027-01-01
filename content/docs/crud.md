@@ -39,9 +39,6 @@ await db.delete({"plan": "free"})                   # returns rows deleted
 
 await db.update_all({"plan": "free"})               # every row, on purpose
 await db.delete_all()                               # every row; the header stays
-
-await db.rename_sheet("New title")
-await db.delete_sheet()                             # remove the whole spreadsheet
 ```
 
 ```js
@@ -63,7 +60,7 @@ const db = connect({ auth }).sheet(schema);
 const sheetId = await db.createSheet("My App DB"); // creates the spreadsheet, returns its id
 
 const row = await db.insert({ id: 101, name: "Ada", email: "ada@calc.org" }); // returns the stored row
-await db.bulkInsert([                              // many rows in one append; returns count
+await db.bulkInsert([                              // returns the number of rows
   { id: 102, name: "Grace", email: "grace@navy.org", plan: "pro" },
   { id: 103, name: "Alan", email: "alan@park.org" },
 ]);
@@ -80,9 +77,13 @@ await db.updateAll({ plan: "free" });                   // every row, on purpose
 await db.deleteAll();                                   // every row; the header stays
 ```
 
-`read()` returns a list of dicts keyed by field name, with values in their schema types (no internal bookkeeping fields leak out). `update()` and `delete()` return how many rows matched; `delete()` uses each row's true sheet index, so duplicate rows are handled correctly. `update()` writes only the cells you changed (not the whole row), so a concurrent edit to a *different* field of the same row isn't clobbered.
+`read()` returns rows keyed by field name, without internal row numbers. `update()` and `delete()` return the number of matches. Updates write only the fields you supply. Identical rows are handled correctly, because GSAB deletes by position in the sheet.
 
-`insert()` returns the row as `read()` would give it back, with defaults and converted types filled in. `bulk_insert()` returns the count; in Python, pass `returning=True` to get the stored rows instead.
+`insert()` returns the stored row with defaults and converted types. JavaScript builds it from the cells it sent, without another request. With a [validator](/docs/javascript#standard-schema), it returns the parsed row. If parsing fails after the write, you get the unparsed row back. The insert already succeeded.
+
+`bulk_insert()` and `bulkInsert()` return a count. In Python, pass `returning=True` to get the stored rows instead.
+
+GSAB matches fields to the current headers, so you can move columns or add your own. It writes the schema headers on an empty tab and adds missing fields to the right of the data.
 
 ## Every row, on purpose
 
@@ -105,9 +106,8 @@ await db.insert({"id": 1, "name": "Ada", "plan": "pro"})
 await db.upsert({"id": 1, "plan": "free"})    # -> "updated"  (name "Ada" is kept)
 await db.upsert({"id": 2, "name": "Lin"})     # -> "inserted"
 
-# Batch — one append + one batched update; last entry wins per key:
-await db.bulk_upsert([{"id": 1, "plan": "pro"}, {"id": 3, "name": "Eve"}])
-# -> {"inserted": 1, "updated": 1}
+# Match on another column
+await db.upsert({"name": "Ada", "plan": "pro"}, key="name")
 ```
 
 ```js
@@ -129,13 +129,15 @@ await db.upsert({ id: 2, name: "Lin" });    // -> "inserted"
 await db.upsert({ name: "Ada", plan: "pro" }, { key: "name" });
 ```
 
-`upsert()` returns `"inserted"` or `"updated"`; `bulk_upsert()` returns `{"inserted": n, "updated": m}`. Both default to the schema's primary key — pass `key="field"` to match on another column instead.
+`upsert()` returns `"inserted"` or `"updated"`. For several rows, use [batch upsert](#lookups-multi-tab--batch-upsert).
 
 A `primary_key` / `unique` field is **enforced**: a plain `insert()` of a key that already exists raises `DuplicateKeyError`. Use `upsert()` when you want insert-or-update instead.
 
-Rows inserted at the same moment each get a row of their own. In Python this needs 0.14.1 or later: earlier versions could lose some of them without an error. Don't keep notes or totals beside or below a table: inserting rows can move them.
+Rows inserted at the same moment each get a row of their own. In Python this needs 0.14.1 or later: earlier versions could lose some of them without an error. Give each table its own tab. An insert can move notes or totals beside or below it. New rows can inherit the style of the row above, even a bold header.
 
-> **Heads-up — no conditional write & row-index shifting.** Enforcement and upsert are a *read-check-write*: GSAB reads the tab, then writes. Google Sheets has no atomic conditional write, so two clients upserting the *same new key* at the same moment can both insert. Because `update()`/`upsert()` write only the cells you changed, concurrent edits to **different fields of the same row** don't clobber each other — only a true **same-cell** edit is last-write-wins — **provided no rows above were inserted or deleted in between**. A concurrent `delete()` or row insertion above shifts physical row indices, so serialize structural mutations on the same tab.
+Sheets has no transactions or row locks. Two writers can both check the same new key and insert it before either sees the other write. Use a stable primary key. Updates and upserts to different fields can coexist, but the last write to the same cell wins unless an `expect` check catches the edit.
+
+Updates and deletes use row positions from the read. An insert or deletion above a match can move it before the write. Run structural edits on the same tab one at a time, or read again before retrying.
 
 ## Catch conflicting edits
 
@@ -161,9 +163,21 @@ try {
 }
 ```
 
-`delete()` takes `expect` too. Only the fields in `expect` are checked. If no row matches the filter any more, nothing is written and the call returns `0`. Values compare by column type, and `None` / `null` means an empty cell.
+To delete only if the plan is still free, pass the same check to `delete()`.
 
-`conflicts` lists the rows that differ: in Python the checked fields and the primary key (or the filter's fields if there is none), in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
+```python
+await db.delete({"id": 2}, expect={"plan": "free"}, confirm=True)
+```
+
+```js
+await db.delete({ id: 2 }, { expect: { plan: "free" }, confirm: true });
+```
+
+Only the fields in `expect` are checked. If no rows match the filter, the call returns `0`. An empty `expect` or an unknown field raises `ValidationError`. Values compare by column type, so `"5"` and `5` compare equal for an integer field. Use `None` or `null` for an empty cell.
+
+Without a JavaScript schema, use header names. With a validator, GSAB compares against each matching row after parsing. Pass the values exactly as you read them. The same options work through `useSheet`.
+
+`error.conflicts` lists the differing rows in sheet order. Python includes the checked fields and the primary key, or the filter fields if there is no key. JavaScript includes the whole row. These rows can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
 
 The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed.
 
@@ -174,8 +188,12 @@ Both Python and JS support single-record lookups, counts, multi-tab tables in on
 ```python
 # Lookups & counts
 ada   = await db.get(1)                           # by primary key
+by_name = await db.get("Ada", key="name")
 first = await db.find_one({"plan": "pro"})
 total = await db.count({"plan": "pro"})
+
+result = await db.bulk_upsert([{"id": 1, "plan": "team"}, {"id": 3, "name": "Eve"}])
+# {"inserted": 1, "updated": 1} when id 1 exists and id 3 does not
 
 # Multi-tab inside an existing spreadsheet
 orders_schema = Schema("orders", [
@@ -183,27 +201,48 @@ orders_schema = Schema("orders", [
     Field("total", FieldType.FLOAT),
 ])
 orders = SheetManager(conn, orders_schema, sheet_id=db.sheet_id)
-await orders.ensure_tab()                         # adds the tab + headers if missing
+tab_id = await orders.ensure_tab()                # adds the tab + headers if missing
 csv = await orders.get_csv_url()                  # includes &gid=<tab_id>
 ```
 
 ```js
 // Lookups & counts
 const ada   = await db.get(1);                    // by primary key
+const byName = await db.get("Ada", { key: "name" });
 const first = await db.findOne({ plan: "pro" });
 const total = await db.count({ plan: "pro" });
 
-// Batched upsert (1 read + chunked append + chunked per-cell batchUpdate)
-await db.bulkUpsert([{ id: 1, plan: "pro" }, { id: 3, name: "Eve" }]);
+const result = await db.bulkUpsert([{ id: 1, plan: "team" }, { id: 3, name: "Eve" }]);
+// { inserted: 1, updated: 1 } when id 1 exists and id 3 does not
 
 // Multi-tab inside an existing spreadsheet
 const ordersSchema = defineSchema({
   name: "orders",
   fields: { id: { type: "integer", primaryKey: true }, total: { type: "float" } },
 });
-const orders = connect({ spreadsheetId: sheetId, auth }).sheet(ordersSchema);
-await orders.ensureTab();                         // adds the tab + headers if missing
+const orders = db.connection.sheet(ordersSchema);
+const tabId = await orders.ensureTab();           // adds the tab + headers if missing
 ```
+
+`get()` and `find_one()` / `findOne()` return the first match, or `None` / `null` if there is none. `count()` without a filter counts every row.
+
+Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. Both clients check uniqueness against the existing rows and the batch before writing, update existing rows first, then append new ones. JavaScript splits large writes into requests of up to 500 cell ranges or 500 new rows, also for `update()` and `bulkInsert()`. Python sends all updates in one request and all new rows in another. If a later request fails, earlier writes can remain.
+
+## Manage tabs and spreadsheets
+
+`ensure_tab()` / `ensureTab()` creates a missing tab or fills in a blank first row when it finds an existing tab. If you know the tab is new, `create_tab()` / `addTab()` creates it and writes its headers. Both return the numeric tab id.
+
+```python
+await orders.rename_sheet("Production DB")
+```
+
+```js
+await orders.renameSheet("Production DB");
+```
+
+Renaming changes the spreadsheet title and leaves tab names alone. **Deleting the spreadsheet removes every tab.** Use `await db.delete_sheet(confirm=True)` or `await db.deleteSheet({ confirm: true })` only for a disposable file.
+
+If the Drive API is turned off in your Google Cloud project, GSAB can't delete the file, so it clears the current tab below the header instead. JavaScript also does this when you may not delete the file, for example as an editor who doesn't own it. The call still succeeds.
 
 ## Join two tabs (Python, Beta)
 
@@ -225,7 +264,11 @@ rows = join(
 # -> [{"id": 1, "customer_id": 7, "total": 20.0, "id_customer": 7, "name": "Ada"}]
 ```
 
-It makes no requests. Keys must have the same type, so `"1"` does not match `1`.
+`join()` leaves both input lists unchanged and makes no requests. Keys must match in type and value. The string `"1"` differs from `1`. Neither `None` nor `""` matches anything. Missing key fields, lists and dictionaries raise `ValidationError`.
+
+The default inner join returns one row per match, in left order and then right order within each match. A left join keeps unmatched left rows and fills right fields with `None`. An empty right list adds no fields.
+
+A shared key appears once. Different key names both appear. For other duplicate names, supply a `suffix` that makes the right names unique or GSAB raises `ValidationError`.
 
 ## Testing your app (Python)
 
@@ -271,6 +314,6 @@ try {
 }
 ```
 
-`share(role=...)` takes `reader` (default), `commenter` or `writer`. The `writer` role (alias `editor`) lets anyone with the link edit the sheet. An [`AccessPolicy`](/docs/access-control) can cap the role. After `unshare()`, Google's public export cache can take a short while to catch up.
+Use `csv_url` in Python or `csvUrl` in JavaScript to embed the CSV export of a public sheet. `share(role=...)` in Python and `share(role)` in JavaScript take `reader` (default), `commenter` or `writer`. The `writer` role (alias `editor`) lets anyone with the link edit the sheet. An [`AccessPolicy`](/docs/access-control) can cap the role. After `unshare()`, Google's public export cache can take a short while to catch up.
 
 For filter operators and server-side queries, see [Querying](/docs/querying).

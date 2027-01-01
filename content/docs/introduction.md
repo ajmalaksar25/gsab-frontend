@@ -87,3 +87,9 @@ asyncio.run(main())
 Swap `MemoryConnection()` for `SheetConnection()` to use a real sheet. In a browser, the [live demo](/demo) needs no account either.
 
 Start with [Install](/docs/install) and [Authentication](/docs/authentication), then define a [Schema](/docs/schemas) and read/write your sheet.
+
+## Releases and roadmap
+
+The [roadmap](https://github.com/ajmalaksar25/gsab/blob/master/ROADMAP.md) says what is stable, in beta and planned. Changes are listed in the [Python changelog](https://github.com/ajmalaksar25/gsab/blob/master/CHANGELOG.md) and the [JavaScript changelog](https://github.com/ajmalaksar25/gsab-js/blob/master/CHANGELOG.md).
+
+GSAB is an independent project under the [MIT license](https://github.com/ajmalaksar25/gsab/blob/master/LICENSE.md). It has no affiliation with Google LLC.

@@ -15,7 +15,7 @@ from gsab import Field, FieldType, Schema, SheetConnection, SheetManager
 
 schema = Schema("users", [
     Field("id", FieldType.INTEGER, primary_key=True),
-    Field("secret", FieldType.STRING, encrypted=True),
+    Field("email", FieldType.STRING, encrypted=True, unique=True),
 ])
 key = Fernet.generate_key().decode()   # store this safely, e.g. in an env var
 
@@ -31,7 +31,7 @@ const schema = defineSchema({
   name: "users",
   fields: {
     id: { type: "integer", primaryKey: true },
-    secret: { type: "string", encrypted: true },
+    email: { type: "string", encrypted: true, unique: true },
   },
 });
 const encryptionKey = randomBytes(32).toString("base64url") + "="; // store this safely, e.g. in an env var
@@ -39,6 +39,38 @@ const encryptionKey = randomBytes(32).toString("base64url") + "="; // store this
 const db = connect({ auth: await loopbackAuth() }).sheet(schema, { encryptionKey });
 ```
 
-Without a key, GSAB raises `EncryptionError` and refuses to write plaintext. Keep the key out of source control and unchanged across runs, or old rows cannot be decrypted. Keep it out of browser code too: anyone who can open the page can read it.
+Generate a key once for a new sheet. Keep it in a secret store on your server or in a tool only you run. Anyone who can open a page that receives the key can copy it. Keep it out of source control and reuse it on later runs.
 
-Filter and sort encrypted fields with `read()`, which decrypts them first. `query()` runs at Google and sees only the encrypted text. People who can open the sheet still see its column names, row count and empty cells.
+All seven field types support encryption, including dates and JSON. Empty cells stay empty. Look up an email address using the original text.
+
+```python
+await db.create_sheet("Contacts")
+await db.insert({"id": 1, "email": "ada@example.com"})
+ada = await db.find_one({"email": "ada@example.com"})
+```
+
+```js
+await db.createSheet("Contacts");
+await db.insert({ id: 1, email: "ada@example.com" });
+const ada = await db.findOne({ email: "ada@example.com" });
+```
+
+A missing or malformed key raises `EncryptionError`. JavaScript checks the key when you call `.sheet()`, before it requests sheet data. A wrong key, damaged token or plaintext in an encrypted column raises `EncryptionError` on read. Marking an existing column as encrypted leaves its old cells unchanged.
+
+## Filter and query encrypted fields
+
+Use `read()` to filter and sort on decrypted values. Uniqueness checks, upserts and polling use decrypted values too, as do validators and caches in JavaScript. On an encrypted sheet, JavaScript hides the validator's error message to avoid exposing row data. Python's `DuplicateKeyError` message includes the duplicate value, so keep it out of your logs.
+
+```python
+rows = await db.read({"email": {"$contains": "@example.com"}}, sort="email")
+```
+
+```js
+const rows = await db.read({ email: { $contains: "@example.com" } }, { sort: "email" });
+```
+
+Google only sees the encrypted text, so don't filter or sort by an encrypted field in `select()` or `query()`. JavaScript's `where()` and `orderBy()` raise `ValidationError`. Python's `where()` and `order_by()` accept the field but compare the encrypted text, so the result is wrong or empty. Use `read()` instead, and keep private values out of query text.
+
+Results are decrypted in `select()` in both languages, in Python's `query()` and in the React hook `useQuery`, for columns whose labels match encrypted fields. JavaScript's `query()` returns the encrypted text.
+
+Anyone with access to the sheet or a CSV export can see the unencrypted fields and the encrypted tokens. Column names, row counts, empty cells, approximate value lengths and [Fernet timestamps](https://cryptography.io/en/latest/fernet/) remain visible.
