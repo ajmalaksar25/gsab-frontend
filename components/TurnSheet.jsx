@@ -53,27 +53,31 @@ export default function TurnSheet({ children }) {
       frame ||= requestAnimationFrame(draw);
     };
     const fit = () => {
+      const wasStill = el.hasAttribute("data-still");
+      const ending = el.getBoundingClientRect().bottom < innerHeight;
+      const edge = () => (ending ? el.getBoundingClientRect().bottom : sheet.getBoundingClientRect().top);
+      const before = edge();
       el.removeAttribute("data-still");
       const last = sheet.lastElementChild;
       const spills = last.offsetTop + last.offsetHeight > sheet.clientHeight + 1;
       const cut = turning.some(({ faces: [front] }) => front.scrollHeight > front.clientHeight + 1);
-      el.toggleAttribute("data-still", spills || cut);
+      const still = el.toggleAttribute("data-still", spills || cut);
+      if (still !== wasStill && before < innerHeight) scrollBy({ top: edge() - before, behavior: "instant" });
       run = getComputedStyle(stage).position === "sticky" ? el.offsetHeight - innerHeight : 0;
       ask();
     };
     fit();
-    // Text size and reduced motion change the sheet without a resize event.
     let fitting = 0;
-    const size = new ResizeObserver(() => {
+    const refitOnResize = new ResizeObserver(() => {
       cancelAnimationFrame(fitting);
       fitting = requestAnimationFrame(fit);
     });
-    size.observe(sheet);
-    size.observe(sheet.previousElementSibling);
+    refitOnResize.observe(sheet);
+    refitOnResize.observe(sheet.previousElementSibling);
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", fit);
     return () => {
-      size.disconnect();
+      refitOnResize.disconnect();
       cancelAnimationFrame(fitting);
       cancelAnimationFrame(frame);
       removeEventListener("scroll", ask);

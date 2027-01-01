@@ -7,8 +7,7 @@ import { buildIndex, searchDocs } from "../lib/docs-search";
 
 const LOAD_ERROR = "The search index could not be loaded.";
 
-// The header remounts when entering the docs from another layout.
-let destination;
+let pendingFocusHref;
 
 export default function DocsSearch() {
   const router = useRouter();
@@ -25,11 +24,11 @@ export default function DocsSearch() {
   const pendingEnter = useRef(false);
 
   useEffect(() => {
-    if (open || !destination) return;
-    const [path, id] = destination.split("#");
+    if (open || !pendingFocusHref) return;
+    const [path, id] = pendingFocusHref.split("#");
     if (pathname !== path) return;
     const frame = requestAnimationFrame(() => {
-      destination = null;
+      pendingFocusHref = null;
       const heading = (id && document.getElementById(id)) || document.querySelector("main h1");
       if (!heading) return;
       heading.tabIndex = -1;
@@ -90,7 +89,7 @@ export default function DocsSearch() {
 
   const choose = useCallback((result) => {
     if (!result || !dialogRef.current?.open) return;
-    destination = result.href;
+    pendingFocusHref = result.href;
     dialogRef.current.close();
     router.push(result.href);
   }, [router]);
@@ -145,7 +144,7 @@ export default function DocsSearch() {
             setOpen(false);
             setStatus("");
             search("");
-            if (!destination) requestAnimationFrame(() => triggerRef.current?.focus());
+            if (!pendingFocusHref) requestAnimationFrame(() => triggerRef.current?.focus());
           }}
           onClick={(event) => {
             if (event.target === event.currentTarget) close();

@@ -13,8 +13,7 @@ import { useNearViewport } from "../lib/use-pause-when-hidden";
 
 const MAX_ROWS_SHOWN = 12;
 const DEMO_LETTERS = Object.fromEntries(Object.keys(SEED_ROWS[0]).map((name, i) => [name, columnLetter(i)]));
-/** Holds the page's shape until the live demo sheet arrives. */
-const SAMPLE = {
+const PLACEHOLDER_SHEET = {
   id: DEMO_SHEET_ID,
   gid: "",
   rows: SEED_ROWS,
@@ -170,10 +169,11 @@ function Snippet({ title, children }) {
   );
 }
 
-const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
+const ResultTable = memo(function ResultTable({ rows, letters, empty, first = MAX_ROWS_SHOWN }) {
+  const [more, setMore] = useState(false);
   if (!rows.length) return <p className="playground__empty">{empty}</p>;
   const columns = columnsFromRows(rows);
-  const shown = rows.slice(0, MAX_ROWS_SHOWN);
+  const shown = rows.slice(0, more || rows.length === first + 1 ? MAX_ROWS_SHOWN : first);
   return (
     <>
       <div className="playground__tablewrap" ref={focusIfScrolling}>
@@ -199,8 +199,15 @@ const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
           </tbody>
         </table>
       </div>
-      {rows.length > shown.length && (
-        <p className="playground__note">Showing {shown.length} of {rows.length} rows.</p>
+      {(more || rows.length > shown.length) && (
+        <p className="playground__note">
+          Showing {shown.length} of {rows.length} rows.{" "}
+          {first < MAX_ROWS_SHOWN && (
+            <button type="button" className="plain" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? "Show fewer" : "Show more"}
+            </button>
+          )}
+        </p>
       )}
     </>
   );
@@ -251,7 +258,6 @@ export default function SheetPlayground() {
       return `Read ${rows.length} rows.`;
     } catch (e) {
       if (seq !== requestSeq.current) return;
-      // The link goes away with its sheet, and keyboard focus would go with it.
       if (openLink.current && openLink.current === document.activeElement) urlField.current.focus();
       setSheet(null);
       setStatus("error");
@@ -291,7 +297,7 @@ export default function SheetPlayground() {
     if (near && !requestSeq.current && input === DEMO_SHEET_URL) loadSheet(DEMO_SHEET_URL);
   }, [near, input]);
 
-  const view = sheet ?? (!error && input === DEMO_SHEET_URL ? SAMPLE : null);
+  const view = sheet ?? (!error && input === DEMO_SHEET_URL ? PLACEHOLDER_SHEET : null);
   const waiting = status !== "ready";
   const reading = status === "loading" && input === requested;
   const size = view && `${view.rows.length} rows, ${view.columnCount} columns, read in your browser`;
@@ -365,6 +371,7 @@ export default function SheetPlayground() {
             <ResultTable
               rows={view.rows}
               letters={view.letters}
+              first={SEED_ROWS.length}
               empty="The sheet read successfully, but it has no data rows."
             />
           </div>

@@ -46,7 +46,6 @@ async function write(method, body) {
 
 const EMPTY = { name: "", email: "", role: "member" };
 
-/** A cell that lights up when the sheet brings a new value for it. */
 function Cell({ name, value, live, children }) {
   const ref = useRef(null);
   const last = useRef(undefined);

@@ -12,8 +12,7 @@ const TRAVEL = 300;
 const STEP = 45;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The one letter each author retypes, column by column. */
-function letterOf(cells, by) {
+function retypedCells(cells, by) {
   const letters = [...new Set(cells.filter((c) => c.by === by).map((c) => c.letter))];
   const letter = letters[Math.floor(letters.length * 0.6)];
   return cells.filter((c) => c.letter === letter).sort((a, b) => a.x - b.x || a.y - b.y);
@@ -22,7 +21,7 @@ function letterOf(cells, by) {
 export default function CellArt({ lines, cols, rows, layers = 9, className = "", park = null, children }) {
   const id = useId().replace(/:/g, "");
   const initial = useMemo(() => layoutCells(lines), [lines]);
-  const own = useMemo(() => ({ code: letterOf(initial, "code"), people: letterOf(initial, "people") }), [initial]);
+  const own = useMemo(() => ({ code: retypedCells(initial, "code"), people: retypedCells(initial, "people") }), [initial]);
   const [cells, setCells] = useState(initial);
   const [hover, setHover] = useState(null);
   const [turn, setTurn] = useState(null);

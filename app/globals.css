@@ -931,7 +931,6 @@ kbd {
   position: relative;
 }
 
-/* Reserve the saved example's height before the tab controls hydrate. */
 [data-code="JavaScript"] [data-initial-code="Python"],
 [data-code="Python"] [data-initial-code="JavaScript"] {
   display: none;
@@ -1680,7 +1679,6 @@ select option {
   font-weight: 500;
 }
 
-/* A short command stays on one line; one longer than the line wraps. */
 .top p code,
 .clause code,
 .agent p code {
@@ -1868,7 +1866,6 @@ select option {
   min-width: 44px;
 }
 
-/* Holds the space of a longer text while a shorter one shows. */
 .reserve {
   display: inline-grid;
 }
@@ -1895,7 +1892,6 @@ select option {
   transform-origin: top right;
 }
 
-/* A pointer opens the menu with a short grow; the keyboard gets it at once. */
 @media (prefers-reduced-motion: no-preference) {
   .copypage__toggle:not(:focus-visible) + .copypage__menu {
     transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
