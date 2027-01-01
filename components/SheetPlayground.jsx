@@ -218,8 +218,10 @@ export default function SheetPlayground() {
   const requestSeq = useRef(0);
   const [requested, setRequested] = useState(null);
   const querySeq = useRef(0);
-  const controls = useRef(null);
-  const near = useNearViewport(controls);
+  const section = useRef(null);
+  const urlField = useRef(null);
+  const openLink = useRef(null);
+  const near = useNearViewport(section);
 
   async function loadSheet(value) {
     const seq = ++requestSeq.current;
@@ -249,6 +251,8 @@ export default function SheetPlayground() {
       return `Read ${rows.length} rows.`;
     } catch (e) {
       if (seq !== requestSeq.current) return;
+      // The link goes away with its sheet, and keyboard focus would go with it.
+      if (openLink.current && openLink.current === document.activeElement) urlField.current.focus();
       setSheet(null);
       setStatus("error");
       setError(e?.message ?? "The sheet could not be read.");
@@ -293,7 +297,7 @@ export default function SheetPlayground() {
   const size = view && `${view.rows.length} rows, ${view.columnCount} columns, read in your browser`;
 
   return (
-    <section className="playground" aria-labelledby="playground-title">
+    <section ref={section} className="playground" aria-labelledby="playground-title">
       <div className="row playground__intro" data-fx="await db.read()">
         <h2 id="playground-title">Try any public Google Sheet, live in your browser</h2>
         <p>
@@ -301,7 +305,6 @@ export default function SheetPlayground() {
           straight from Google Sheets in your browser: no proxy, no API key, no sign-in.
         </p>
         <form
-          ref={controls}
           className="playground__controls"
           onSubmit={(event) => {
             event.preventDefault();
@@ -311,6 +314,7 @@ export default function SheetPlayground() {
           <label htmlFor="sheet-url">Public sheet URL or id</label>
           <div className="playground__inputrow">
             <input
+              ref={urlField}
               id="sheet-url"
               type="text"
               value={input}
@@ -335,7 +339,7 @@ export default function SheetPlayground() {
               Use the live demo sheet
             </button>
             {view && (
-              <a href={sheetUrl(view.id, view.gid)} target="_blank" rel="noreferrer">
+              <a ref={openLink} href={sheetUrl(view.id, view.gid)} target="_blank" rel="noreferrer">
                 Open this sheet ↗
               </a>
             )}

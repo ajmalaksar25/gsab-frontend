@@ -21,7 +21,7 @@ function insertCall(row) {
 export default function TurnSheet({ children }) {
   const [rows, setRows] = useState(SEED_ROWS);
   const data = [...rows].sort((a, b) => Number(a.id) - Number(b.id)).slice(0, 5);
-  const ids = data.map((row) => row.id).join();
+  const shown = JSON.stringify(data);
   const ref = useRef(null);
   const sheetRef = useRef(null);
   const near = useNearViewport(sheetRef);
@@ -79,7 +79,7 @@ export default function TurnSheet({ children }) {
       removeEventListener("scroll", ask);
       removeEventListener("resize", fit);
     };
-  }, [ids]);
+  }, [shown]);
 
   return (
     <section className="turn" ref={ref} data-fx='useSheet(db, { key: "id" })'>
