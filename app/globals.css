@@ -659,6 +659,10 @@ kbd {
   border-top: 1px solid var(--grid-2);
 }
 
+.turn__sheet[data-measuring] {
+  grid-template-rows: minmax(1.75rem, 0.6fr) repeat(5, minmax(3rem, 1fr));
+}
+
 .turn__row {
   counter-increment: row;
   position: relative;
@@ -724,6 +728,9 @@ kbd {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--name-lines);
+  /* Room for the tails of g and y, which overflow: hidden would cut. */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
 .turn__row--head .turn__front {
@@ -2493,8 +2500,7 @@ select option {
 
 [data-still] .turn__sheet {
   min-height: 0;
-  grid-template-rows: minmax(48px, auto);
-  grid-auto-rows: minmax(112px, auto);
+  grid-template-rows: minmax(48px, auto) repeat(5, minmax(112px, auto));
 }
 
 [data-still] .turn__row {
@@ -2526,8 +2532,7 @@ select option {
 
   .turn__sheet {
     min-height: 0;
-    grid-template-rows: minmax(48px, auto);
-    grid-auto-rows: minmax(72px, auto);
+    grid-template-rows: minmax(48px, auto) repeat(5, minmax(72px, auto));
   }
 
   .turn__row {
