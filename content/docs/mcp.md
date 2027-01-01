@@ -9,7 +9,7 @@ summary: Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give
 
 `gsab mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io) server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. By default it reaches only the sheets GSAB created, and you do not need a Google Cloud project to set it up.
 
-MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other MCP client.
+MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other client that can start a local stdio server.
 
 ## Quick setup for Claude Code
 
@@ -21,18 +21,18 @@ gsab auth login          # one-time (or set GSAB_SERVICE_ACCOUNT for headless)
 claude mcp add gsab -- gsab mcp
 ```
 
-Check that your sign-in and server connection work:
+Check that a sign-in is saved and that Claude Code can start the server:
 
 ```bash
 gsab auth status
 claude mcp list
 ```
 
-`claude mcp list` checks each configured server and prints its status. Inside a Claude Code session, you can also run `/mcp` to check the server, or ask Claude to create a test sheet and return its URL.
+Neither command proves that Google accepts the sign-in. To test the whole setup, ask Claude to create a test sheet and return its URL. Inside a Claude Code session, `/mcp` also shows the server's status.
 
 ## Configure your client
 
-Every MCP client runs the same local stdio server: command `gsab` with args `["mcp"]`. You can also run `gsab mcp` directly over stdio if a client asks for a command line.
+Every client starts the same local stdio server: command `gsab` with args `["mcp"]`, or `gsab mcp` if it asks for one command line.
 
 ### Codex
 
@@ -65,10 +65,10 @@ Add `gsab` to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 ### Claude Desktop and other MCP clients
 
-Most other MCP clients use the same JSON block:
+The command is the same everywhere. The settings format depends on the client:
 
 - **Claude Desktop**: add the `mcpServers` block above to `claude_desktop_config.json`.
-- **Zed / Cline / Continue / OpenCode**: add a stdio MCP server with command `gsab` and args `["mcp"]` in that client's MCP settings.
+- **Zed / Cline / Continue / OpenCode**: add a local stdio server with command `gsab` and args `["mcp"]`, in the format that client's MCP docs show.
 
 If `gsab` is not on the client's `PATH`, use the absolute path to the `gsab` executable (for example, from your virtual environment) as `command`.
 
@@ -126,13 +126,13 @@ Anyone with the link can open the sheet in Google Sheets and see the updated row
 
 | Tool | What it does |
 |---|---|
-| `create_sheet(title, columns, primary_key?)` | Create a sheet; returns its id + URL. A `primary_key` enables enforced uniqueness + `upsert`. |
+| `create_sheet(title, columns, primary_key?)` | Create a sheet; returns its id + URL. A `primary_key` enables enforced uniqueness + `upsert` until the server restarts. |
 | `columns(sheet_id)` | List the column names. |
 | `insert(sheet_id, row)` | Add a row. |
 | `read(sheet_id, filters?, limit?)` | Read rows; filter by `{col: value}` or `{col: {op: value}}`. |
 | `update(sheet_id, filters, changes)` | Update matching rows. |
 | `delete(sheet_id, filters, confirm?)` | Delete matching rows, permanently. Needs `confirm=True` when the policy requires confirmation. |
-| `upsert(sheet_id, row, key?)` | Insert or update on the key (default: the primary key). |
+| `upsert(sheet_id, row, key?)` | Insert or update on the key (default: the primary key). After a restart, pass `key`. |
 | `query(sheet_id, sql)` | Server-side query (columns are letters: `SELECT A, B WHERE C = 'x'`). |
 | `share(sheet_id, role?)` | Make it public (`reader`/`commenter`/`writer`); returns the link + CSV URL. |
 
@@ -151,4 +151,4 @@ gsab mcp --policy team-policy.json   # allowed sheets, share-role cap, destructi
 
 Pass the same flags in your client configuration, for example `claude mcp add gsab -- gsab mcp --read-only` or `"args": ["mcp", "--policy", "team-policy.json"]`.
 
-With `allowed_sheets` set, the server refuses any sheet outside the list **before it makes a network call**. After removing rows, the `delete` tool returns a "permanent, cannot be undone" warning.
+With `allowed_sheets` set, the server refuses any existing sheet outside the list **before it makes a network call**. Sheets the agent creates stay usable until the server restarts. After removing rows, the `delete` tool returns a "permanent, cannot be undone" warning.

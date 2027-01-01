@@ -27,11 +27,11 @@ async def main():
 asyncio.run(main())
 ```
 
-On the first run, `SheetConnection(interactive=True)` opens your browser once to sign in and caches the token. Later runs reuse that cached token without prompting again.
+If GSAB finds no credentials, `SheetConnection(interactive=True)` opens your browser to sign in and caches the token. Later runs reuse it. If Google has revoked or expired it, run `gsab auth login` to sign in again.
 
 ## Default scope and existing sheets
 
-By default, GSAB requests only the minimal, non-sensitive `drive.file` scope. That means it reaches only the sheets it created.
+By default, GSAB requests only the minimal, non-sensitive `drive.file` scope. With it, GSAB reaches the sheets it created.
 
 To read or write an existing spreadsheet that GSAB did not create, sign in with `--full` to request access to all your spreadsheets and Drive files, then pass the spreadsheet id to `SheetManager` (or set `db.sheet_id`). See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
 
