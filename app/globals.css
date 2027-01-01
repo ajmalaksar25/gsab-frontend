@@ -695,7 +695,7 @@ kbd {
 }
 
 .turn__front {
-  grid-template-columns: var(--gutter) 0.5fr 3fr 1.4fr 1.4fr;
+  grid-template-columns: var(--gutter) minmax(calc(1.25rem + 2 * var(--pad)), 0.5fr) 3fr 1.4fr 1.4fr;
 }
 
 .turn__front > span {
@@ -1868,15 +1868,18 @@ select option {
   min-width: 44px;
 }
 
-/* "Copied" is shorter; the first label keeps its width so the button stays put. */
-.copypage__label {
+/* Holds the space of a longer text while a shorter one shows. */
+.reserve {
   display: inline-grid;
 }
 
-.copypage__label::after {
-  content: attr(data-widest);
-  height: 0;
-  overflow: hidden;
+.reserve > span,
+.reserve::after {
+  grid-area: 1 / 1;
+}
+
+.reserve::after {
+  content: attr(data-reserve);
   visibility: hidden;
 }
 
@@ -2168,7 +2171,7 @@ select option {
   }
 
   .turn__front {
-    grid-template-columns: var(--gutter) 28px minmax(0, 1fr) 76px 84px;
+    grid-template-columns: var(--gutter) max(28px, 1.25rem) minmax(0, 1fr) 76px 84px;
   }
 
   .turn__front > span {
@@ -2458,12 +2461,6 @@ select option {
   }
 }
 
-@media (max-width: 380px) {
-  .result__head p {
-    min-height: 2lh;
-  }
-}
-
 @media (max-width: 340px) {
   .doc-md h1 {
     font-size: 2.25rem;
@@ -2485,8 +2482,20 @@ select option {
 }
 
 [data-still] .turn__sheet {
-  grid-template-rows: 48px;
-  grid-auto-rows: 112px;
+  grid-template-rows: minmax(48px, auto);
+  grid-auto-rows: minmax(112px, auto);
+}
+
+[data-still] .turn__row {
+  display: grid;
+}
+
+[data-still] .turn__front {
+  position: relative;
+}
+
+[data-still] .turn__front > span {
+  padding-block: 8px;
 }
 
 [data-still] .turn__front > .turn__name {
@@ -2504,8 +2513,20 @@ select option {
   }
 
   .turn__sheet {
-    grid-template-rows: 48px;
-    grid-auto-rows: 72px;
+    grid-template-rows: minmax(48px, auto);
+    grid-auto-rows: minmax(72px, auto);
+  }
+
+  .turn__row {
+    display: grid;
+  }
+
+  .turn__front {
+    position: relative;
+  }
+
+  .turn__front > span {
+    padding-block: 8px;
   }
 }
 

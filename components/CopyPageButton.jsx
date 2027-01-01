@@ -38,7 +38,9 @@ export default function CopyPageButton({ slug, title, markdown }) {
   return (
     <div className="copypage" ref={ref}>
       <button type="button" onClick={copy}>
-        <span className="copypage__label" data-widest="Copy page">{copied || "Copy page"}</span>
+        <span className="reserve" data-reserve="Copy page">
+          <span>{copied || "Copy page"}</span>
+        </span>
       </button>
       <button
         ref={toggleRef}

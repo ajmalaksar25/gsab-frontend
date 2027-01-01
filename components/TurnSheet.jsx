@@ -55,7 +55,9 @@ export default function TurnSheet({ children }) {
     const fit = () => {
       el.removeAttribute("data-still");
       const last = sheet.lastElementChild;
-      el.toggleAttribute("data-still", last.offsetTop + last.offsetHeight > sheet.clientHeight + 1);
+      const spills = last.offsetTop + last.offsetHeight > sheet.clientHeight + 1;
+      const cut = turning.some(({ faces: [front] }) => front.scrollHeight > front.clientHeight + 1);
+      el.toggleAttribute("data-still", spills || cut);
       run = getComputedStyle(stage).position === "sticky" ? el.offsetHeight - innerHeight : 0;
       ask();
     };
