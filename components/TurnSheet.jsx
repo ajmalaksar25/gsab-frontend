@@ -53,16 +53,11 @@ export default function TurnSheet({ children }) {
       frame ||= requestAnimationFrame(draw);
     };
     const fit = () => {
-      const wasStill = el.hasAttribute("data-still");
-      const ending = el.getBoundingClientRect().bottom < innerHeight;
-      const edge = () => (ending ? el.getBoundingClientRect().bottom : sheet.getBoundingClientRect().top);
-      const before = edge();
       el.removeAttribute("data-still");
       const last = sheet.lastElementChild;
       const spills = last.offsetTop + last.offsetHeight > sheet.clientHeight + 1;
       const cut = turning.some(({ faces: [front] }) => front.scrollHeight > front.clientHeight + 1);
-      const still = el.toggleAttribute("data-still", spills || cut);
-      if (still !== wasStill && before < innerHeight) scrollBy({ top: edge() - before, behavior: "instant" });
+      el.toggleAttribute("data-still", spills || cut);
       run = getComputedStyle(stage).position === "sticky" ? el.offsetHeight - innerHeight : 0;
       ask();
     };
@@ -111,7 +106,7 @@ export default function TurnSheet({ children }) {
                 <span className="turn__id" role="cell">{String(row.id)}</span>
                 {FIELDS.map((f) => (
                   <span key={f} className={`turn__${f} is-${f === "status" ? row[f] : "text"}`} role="cell">
-                    {String(row[f] ?? "")}
+                    <span>{String(row[f] ?? "")}</span>
                   </span>
                 ))}
               </div>

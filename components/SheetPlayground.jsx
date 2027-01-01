@@ -173,7 +173,8 @@ const ResultTable = memo(function ResultTable({ rows, letters, empty, first = MA
   const [more, setMore] = useState(false);
   if (!rows.length) return <p className="playground__empty">{empty}</p>;
   const columns = columnsFromRows(rows);
-  const shown = rows.slice(0, more || rows.length === first + 1 ? MAX_ROWS_SHOWN : first);
+  const foldable = rows.length > first + 1;
+  const shown = rows.slice(0, foldable && !more ? first : MAX_ROWS_SHOWN);
   return (
     <>
       <div className="playground__tablewrap" ref={focusIfScrolling}>
@@ -199,10 +200,10 @@ const ResultTable = memo(function ResultTable({ rows, letters, empty, first = MA
           </tbody>
         </table>
       </div>
-      {(more || rows.length > shown.length) && (
+      {(foldable || rows.length > shown.length) && (
         <p className="playground__note">
           Showing {shown.length} of {rows.length} rows.{" "}
-          {first < MAX_ROWS_SHOWN && (
+          {foldable && first < MAX_ROWS_SHOWN && (
             <button type="button" className="plain" aria-expanded={more} onClick={() => setMore(!more)}>
               {more ? "Show fewer" : "Show more"}
             </button>
@@ -248,6 +249,7 @@ export default function SheetPlayground() {
         id,
         gid,
         rows,
+        read: seq,
         columnCount: cols.length,
         letters: Object.fromEntries(cols.map((c) => [c.label, c.id])),
         python: makePythonSnippet(id, cols.map((c) => c.label), rows, id === DEMO_SHEET_ID ? "team" : "Sheet1"),
@@ -369,6 +371,7 @@ export default function SheetPlayground() {
           </div>
           <div className="result__body" inert={waiting}>
             <ResultTable
+              key={view.read}
               rows={view.rows}
               letters={view.letters}
               first={SEED_ROWS.length}
