@@ -67,10 +67,10 @@ Add `gsab` to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 The command is the same everywhere. The settings format depends on the client:
 
-- **Claude Desktop**: add the `mcpServers` block above to `claude_desktop_config.json`.
+- **Claude Desktop**: open Settings → Developer → Edit Config and add the `mcpServers` block above to `claude_desktop_config.json`. If the file already has `mcpServers`, add only the `gsab` entry to it. Then quit Claude Desktop completely and open it again.
 - **Zed / Cline / Continue / OpenCode**: add a local stdio server with command `gsab` and args `["mcp"]`, in the format that client's MCP docs show.
 
-If `gsab` is not on the client's `PATH`, use the absolute path to the `gsab` executable (for example, from your virtual environment) as `command`.
+If `gsab` is not on the client's `PATH`, use the absolute path to the `gsab` executable as `command`. `where.exe gsab` prints it on Windows, `which gsab` on macOS and Linux. In JSON, write each `\` as `\\`.
 
 ## Example conversation
 

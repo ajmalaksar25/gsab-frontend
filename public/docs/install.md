@@ -11,6 +11,8 @@ pip install "gsab[mcp]"       # + the MCP server (gsab mcp)
 pip install "gsab[tui]"       # + the access-control TUI (gsab tui)
 ```
 
+If `pip` or `gsab` is not found, or `pip` reports an externally managed environment, [install uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv tool install gsab` (or `"gsab[mcp]"`). Then run `uv tool update-shell` and open a new terminal. This gives you the `gsab` command; to import the library in a project, use `uv add gsab` there.
+
 ## JavaScript / TypeScript
 
 Use Node 18+ for local sign-in. The client also runs in browsers and Edge runtimes. Public reads need no sign-in or API key.

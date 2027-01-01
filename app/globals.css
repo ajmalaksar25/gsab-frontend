@@ -1518,7 +1518,7 @@ select option {
   margin-top: 16px;
 }
 
-.top .btn {
+.guide .top .btn {
   margin-top: 20px;
 }
 
@@ -1667,17 +1667,25 @@ select option {
   font-size: 1.0625rem;
 }
 
-.settings {
-  position: relative;
+.help {
+  margin-top: 28px;
 }
 
-.settings pre {
-  overflow-x: auto;
-  padding: 16px;
-  border: 1px solid var(--grid);
-  background: var(--back-tint);
-  font-size: 0.875rem;
-  line-height: 1.7;
+.help summary {
+  width: fit-content;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help > div {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.help p + p {
+  margin-top: 0;
 }
 
 .asks ul {
@@ -1901,13 +1909,13 @@ select option {
   overflow-wrap: anywhere;
 }
 
-.doc-md pre {
+:is(.doc-md, .settings) pre {
   position: relative;
   border: 1px solid var(--grid);
   background: var(--back-tint);
 }
 
-.doc-md pre code {
+:is(.doc-md, .settings) pre code {
   display: block;
   overflow-x: auto;
   padding: 20px;
@@ -1919,18 +1927,18 @@ select option {
   margin: -1px 0 0;
 }
 
-.doc-md > pre .code-copy {
+:is(.doc-md, .settings) > pre .code-copy {
   top: 8px;
   right: 8px;
 }
 
-.doc-md .code-copy {
+:is(.doc-md, .settings) .code-copy {
   background: var(--back-tint);
   color: var(--ink-2);
 }
 
 @media (hover: hover) {
-  .doc-md .code-copy:hover,
+  :is(.doc-md, .settings) .code-copy:hover,
   .snippet-copy:hover {
     background: var(--ink);
     color: var(--front);
@@ -2560,7 +2568,7 @@ select option {
     white-space: nowrap;
   }
 
-  .doc-md > pre code {
+  :is(.doc-md, .settings) > pre code {
     padding-top: 48px;
   }
 

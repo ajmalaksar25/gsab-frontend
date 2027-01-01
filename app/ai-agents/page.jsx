@@ -92,7 +92,7 @@ export default function AiAgents() {
             <h2 id="example">A real example with Claude Code</h2>
             <p>The orders are sample data.</p>
           </div>
-          <div className="row step" data-fx='create_sheet("Sample cake orders")'>
+          <div className="row step" data-fx='create_sheet("Sample cake orders", ["order", "customer", "cake", "pickup", "paid"])'>
             <h3>You list three sample orders. Claude creates the sheet and rows.</h3>
             <div>
               <Said by="You">
@@ -107,7 +107,7 @@ export default function AiAgents() {
             <h3>You open the sheet and mark Meera as paid by hand.</h3>
             <Orders rows={AFTER_YOU} changed />
           </div>
-          <div className="row step" data-fx='read({"paid": "no"})'>
+          <div className="row step" data-fx='read("<sheet_id>", {"paid": "no"})'>
             <h3>You ask who still has to pay. Claude checks: only Sam.</h3>
             <div>
               <Said by="You">Who still has to pay?</Said>
@@ -123,37 +123,67 @@ export default function AiAgents() {
 
         <section className="row clause setup" id="setup" data-fx="claude mcp add gsab -- gsab mcp">
           <h2>Set it up in three steps</h2>
-          <ol>
-            <li>
-              <p>Install GSAB. It needs Python 3.10 or later on your computer.</p>
-              <CopyButton text={'pip install "gsab[mcp]"'} />
-            </li>
-            <li>
-              <p>Sign in with Google once, in your browser. You don&apos;t need a Google Cloud project.</p>
-              <CopyButton text="gsab auth login" />
-            </li>
-            <li>
-              <p>
-                Add GSAB to your AI app. <Link href="/docs/mcp">Other apps and help</Link> are in the docs.
-              </p>
-              <h3>Claude Code</h3>
-              <CopyButton text="claude mcp add gsab -- gsab mcp" />
-              <h3>Codex</h3>
-              <CopyButton text="codex mcp add gsab -- gsab mcp" />
-              <h3>Cursor and Claude Desktop</h3>
-              <p>
-                Paste this into <code>~/.cursor/mcp.json</code> or <code>claude_desktop_config.json</code>.
-              </p>
-              <CopyCodeButtons className="settings">
-                <pre>
-                  <code>{SETTINGS}</code>
-                </pre>
-              </CopyCodeButtons>
-            </li>
-          </ol>
+          <div>
+            <ol>
+              <li>
+                <p>
+                  Open a terminal (PowerShell on Windows, Terminal on a Mac) and paste this to install GSAB. It needs
+                  Python 3.10 or later.
+                </p>
+                <CopyButton text={'pip install "gsab[mcp]"'} />
+              </li>
+              <li>
+                <p>Sign in with Google once, in your browser. You don&apos;t need a Google Cloud project.</p>
+                <CopyButton text="gsab auth login" />
+              </li>
+              <li>
+                <p>
+                  Add GSAB to your AI app. <Link href="/docs/mcp">Other apps and help</Link> are in the docs.
+                </p>
+                <h3>Claude Code</h3>
+                <CopyButton text="claude mcp add gsab -- gsab mcp" />
+                <h3>Codex</h3>
+                <CopyButton text="codex mcp add gsab -- gsab mcp" />
+                <h3>Cursor and Claude Desktop</h3>
+                <p>
+                  In Claude Desktop, open Settings, then Developer, then Edit Config to find{" "}
+                  <code>claude_desktop_config.json</code>. In Cursor, the file is <code>~/.cursor/mcp.json</code>. Paste
+                  this in and save.
+                </p>
+                <CopyCodeButtons className="settings">
+                  <pre>
+                    <code>{SETTINGS}</code>
+                  </pre>
+                </CopyCodeButtons>
+                <p>
+                  If the file already lists other servers, add only the <code>&quot;gsab&quot;</code> part next to them.
+                  Then quit the app completely and open it again.
+                </p>
+              </li>
+            </ol>
+            <details className="help">
+              <summary>If something isn&apos;t found</summary>
+              <div>
+                <p>
+                  If <code>pip</code> or <code>gsab</code> isn&apos;t found, or <code>pip</code> refuses to install,{" "}
+                  <a href="https://docs.astral.sh/uv/getting-started/installation/">install uv</a> and run this. It gets
+                  Python for you if you don&apos;t have it.
+                </p>
+                <CopyButton text={'uv tool install "gsab[mcp]"'} />
+                <p>
+                  Then run <code>uv tool update-shell</code>, open a new terminal and go on with step 2.
+                </p>
+                <p>
+                  If your app can&apos;t start GSAB, replace <code>&quot;gsab&quot;</code> after{" "}
+                  <code>&quot;command&quot;</code> with its full path. <code>where.exe gsab</code> shows the path on
+                  Windows, <code>which gsab</code> on a Mac. On Windows, type every <code>\</code> in the path twice.
+                </p>
+              </div>
+            </details>
+          </div>
         </section>
 
-        <section className="row clause asks" data-fx='insert({"item": "flour", "amount": "4.50"})'>
+        <section className="row clause asks" data-fx='insert("<sheet_id>", {"item": "flour", "count": "4"})'>
           <h2>Things you can ask</h2>
           <ul>
             {ASKS.map((text) => (
@@ -182,8 +212,11 @@ export default function AiAgents() {
             <div>
               <dt>Can I stop it changing anything?</dt>
               <dd>
-                Yes. Use <code>gsab mcp --read-only</code> in step 3, and your agent can only read, never change, delete
-                or share. A <Link href="/docs/access-control">policy file</Link> can limit it to named sheets.
+                Yes. In step 3, use <code>gsab mcp --read-only</code>, or{" "}
+                <code>{'"args": ["mcp", "--read-only"]'}</code> in a settings file. Your agent can then open sheets you
+                choose and read them, but never change, delete or share anything. A{" "}
+                <Link href="/docs/access-control">policy file</Link> limits it to sheets you name, plus any it makes
+                itself until the app restarts.
               </dd>
             </div>
             <div>
