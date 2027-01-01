@@ -44,6 +44,7 @@ const llms = [
   ...docs.map((d) => `- [${d.title}](${SITE_URL}/docs/${d.slug}.md): ${d.summary}`),
   "",
   "## More",
+  `- [Connect an AI agent to Google Sheets](${SITE_URL}/ai-agents): setup and a worked example`,
   `- [Full docs as one file](${SITE_URL}/llms-full.txt)`,
   `- [Python package on PyPI](${PYPI})`,
   `- [Python source on GitHub](${GITHUB})`,

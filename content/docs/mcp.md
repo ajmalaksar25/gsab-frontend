@@ -9,7 +9,7 @@ summary: Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give
 
 `gsab mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io) server over stdio so your AI agent can read and write a Google Sheet that your team can open in a browser. By default it reaches only the sheets GSAB created and the ones you choose, and you do not need a Google Cloud project to set it up.
 
-MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other client that can start a local stdio server.
+MCP is an open standard. GSAB works the same way with Claude Code, Claude Desktop, Codex, Cursor, Zed, Cline, OpenCode, Continue, and any other client that can start a local stdio server. For a worked example and things to ask, see [Connect an AI agent to Google Sheets](/ai-agents).
 
 ## Quick setup for Claude Code
 
@@ -67,10 +67,10 @@ Add `gsab` to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 The command is the same everywhere. The settings format depends on the client:
 
-- **Claude Desktop**: add the `mcpServers` block above to `claude_desktop_config.json`.
+- **Claude Desktop**: open Settings → Developer → Edit Config and add the `mcpServers` block above to `claude_desktop_config.json`. If the file already has `mcpServers`, add only the `gsab` entry to it. Then quit Claude Desktop completely and open it again.
 - **Zed / Cline / Continue / OpenCode**: add a local stdio server with command `gsab` and args `["mcp"]`, in the format that client's MCP docs show.
 
-If `gsab` is not on the client's `PATH`, use the absolute path to the `gsab` executable (for example, from your virtual environment) as `command`.
+If `gsab` is not on the client's `PATH`, use the absolute path to the `gsab` executable as `command`. `where.exe gsab` prints it on Windows, `which gsab` on macOS and Linux. In JSON, write each `\` as `\\`.
 
 ## Example conversation
 

@@ -34,7 +34,7 @@ const POINTS = [
   ["Filter and total rows", "Google filters, sorts and totals the sheet for you, then sends back only the answer.", "/docs/querying", 'await db.query("SELECT D, COUNT(A) GROUP BY D")'],
   ["Share only chosen sheets", "Sign in once in the browser. By default, GSAB reaches only the sheets it makes and the ones you pick.", "/docs/authentication", "gsab auth login"],
   ["Show live sheet data", "Show a public sheet in React and keep your page updated with no login.", "/docs/javascript", 'const { rows } = useSheet(db, { key: "id" })'],
-  ["Connect your AI tools", "Let Claude, Codex or Cursor read and update the same sheet through MCP.", "/docs/mcp", "gsab mcp"],
+  ["Connect your AI tools", "Let Claude, Codex or Cursor read and update the same sheet through MCP.", "/ai-agents", "gsab mcp"],
   ["Hide sensitive fields", "Lock marked fields before they reach Google. Python and JavaScript share the same key.", "/docs/encryption", 'Field("secret", FieldType.STRING, encrypted=True)'],
 ];
 
