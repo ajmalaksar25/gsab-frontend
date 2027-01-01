@@ -91,8 +91,8 @@ export default function Home() {
 
         <section className="row offer" data-fx="pip install gsab">
           <p className="lead">
-            Build small apps on Google Sheets with Python, JavaScript or an AI agent, and edit your data in
-            the sheet with no monthly bill.
+            GSAB stores your small app&apos;s data in Google Sheets, with no database bill and no card. Use it
+            from Python, JavaScript or an AI agent, and fix any row yourself.
           </p>
           <div className="offer__go">
             <Link className="btn" href="/docs/introduction">

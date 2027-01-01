@@ -11,20 +11,20 @@ const OPTIONS = [
     language: "Python",
     label: "Python",
     command: "pip install gsab",
-    note: "Core library + CLI",
+    note: "Use from Python code or your terminal",
   },
   {
     id: "js",
     language: "JavaScript",
     label: "JS",
     command: "npm install gsab-js",
-    note: "Browser, Node and Edge",
+    note: "Runs in browsers, Node and Edge",
   },
   {
     id: "mcp",
-    label: "MCP",
+    label: "AI agents",
     command: 'pip install "gsab[mcp]" && gsab auth login',
-    note: "Then point your agent at: gsab mcp",
+    note: "Then add gsab mcp to your agent",
   },
 ];
 

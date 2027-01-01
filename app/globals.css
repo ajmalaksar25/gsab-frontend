@@ -970,6 +970,10 @@ kbd {
   font-weight: 500;
 }
 
+.install-switch__copy {
+  flex: none;
+}
+
 .code-copy {
   position: absolute;
   top: 12px;
