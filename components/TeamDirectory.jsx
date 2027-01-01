@@ -117,6 +117,14 @@ export default function TeamDirectory() {
   const [removed, setRemoved] = useState(null);
   const undoRef = useRef(null);
   const queue = useRef(Promise.resolve());
+  const unreachable = Boolean(error);
+  const wasUnreachable = useRef(false);
+
+  useEffect(() => {
+    if (unreachable === wasUnreachable.current) return;
+    wasUnreachable.current = unreachable;
+    say(unreachable ? "Sheet unreachable, trying again." : "Live from Google Sheets.");
+  }, [unreachable]);
 
   useEffect(() => undoRef.current?.focus({ preventScroll: true }), [removed]);
 

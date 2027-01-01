@@ -94,6 +94,7 @@ export default function RootLayout({ children }) {
     >
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.code=localStorage.getItem('gsab-lang')||''}catch{}" }} />
       </head>
       <body>
         <a className="skip-link" href="#main-content">
