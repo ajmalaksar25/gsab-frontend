@@ -30,19 +30,23 @@ export default function TurnSheet({ children }) {
     const el = ref.current;
     const stage = el.querySelector(".turn__stage");
     const sheet = sheetRef.current;
+    const turning = [...el.querySelectorAll(".turn__row")].map((row) => ({ row, faces: row.children, angle: null }));
+    let run = 0;
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const box = el.getBoundingClientRect();
-      const run = getComputedStyle(stage).position === "sticky" ? box.height - innerHeight : 0;
-      const turning = [...el.querySelectorAll(".turn__row")];
-      const scrolled = run > 0 ? -box.top / run : 0;
+      const scrolled = run > 0 ? -el.getBoundingClientRect().top / run : 0;
       const progress = Math.min(1, Math.max(0, (scrolled - HOLD_FRONT) / TURNING)) * (turning.length + 1);
-      turning.forEach((row, i) => {
+      turning.forEach((item, i) => {
         const t = Math.min(1, Math.max(0, (progress - i) / 2));
         const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
-        row.style.setProperty("--turn", `${(eased * 180).toFixed(1)}deg`);
-        row.toggleAttribute("data-turned", eased > 0.5);
+        const angle = Number((eased * 180).toFixed(1));
+        if (angle === item.angle) return;
+        item.angle = angle;
+        const [front, back] = item.faces;
+        front.style.transform = `rotateX(${angle}deg)`;
+        back.style.transform = `rotateX(${angle - 180}deg)`;
+        item.row.toggleAttribute("data-turned", eased > 0.5);
       });
     };
     const ask = () => {
@@ -52,12 +56,16 @@ export default function TurnSheet({ children }) {
       el.removeAttribute("data-still");
       const last = sheet.lastElementChild;
       el.toggleAttribute("data-still", last.offsetTop + last.offsetHeight > sheet.clientHeight + 1);
+      run = getComputedStyle(stage).position === "sticky" ? el.offsetHeight - innerHeight : 0;
       ask();
     };
     fit();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.addEventListener("change", fit);
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", fit);
     return () => {
+      reduced.removeEventListener("change", fit);
       cancelAnimationFrame(frame);
       removeEventListener("scroll", ask);
       removeEventListener("resize", fit);

@@ -141,9 +141,11 @@ a,
   text-underline-offset: 0.2em;
 }
 
-a:hover,
-.plain:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  a:hover,
+  .plain:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 ::selection {
@@ -210,14 +212,18 @@ a:hover,
   transition: transform 0.2s var(--ease);
 }
 
-.btn:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--front);
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--front);
+  }
 }
 
-.btn:hover::after {
-  transform: translate(3px, 3px) scale(1.3);
+@media (hover: hover) {
+  .btn:hover::after {
+    transform: translate(3px, 3px) scale(1.3);
+  }
 }
 
 .btn:active {
@@ -235,10 +241,12 @@ a:hover,
   color: var(--people);
 }
 
-.btn--quiet:hover {
-  background: var(--people-tint);
-  border-color: var(--people);
-  color: var(--people);
+@media (hover: hover) {
+  .btn--quiet:hover {
+    background: var(--people-tint);
+    border-color: var(--people);
+    color: var(--people);
+  }
 }
 
 .head {
@@ -340,10 +348,12 @@ a:hover,
   justify-content: center;
 }
 
-.docs-search-trigger:hover,
-.themetoggle:hover {
-  background: var(--people-tint);
-  color: var(--ink);
+@media (hover: hover) {
+  .docs-search-trigger:hover,
+  .themetoggle:hover {
+    background: var(--people-tint);
+    color: var(--ink);
+  }
 }
 
 kbd {
@@ -384,12 +394,13 @@ kbd {
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
-.tabs a:hover {
-  background: var(--people-tint);
-  color: var(--ink);
+@media (hover: hover) {
+  .tabs a:hover {
+    background: var(--people-tint);
+    color: var(--ink);
+  }
 }
 
 .tabs .is-active {
@@ -520,7 +531,11 @@ kbd {
   display: flex;
   align-items: flex-start;
   pointer-events: none;
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.3s var(--ease);
+}
+
+.cursor[data-typing] {
+  transition: none;
 }
 
 .cursor svg {
@@ -660,7 +675,6 @@ kbd {
   align-items: center;
   border-bottom: 1px solid var(--grid);
   background: var(--front);
-  transform: rotateX(var(--turn, 0deg));
 }
 
 .turn__row[data-turned] > .turn__front,
@@ -720,7 +734,7 @@ kbd {
   background: var(--back);
   color: var(--on-back);
   border-color: var(--back-line);
-  transform: rotateX(calc(var(--turn, 0deg) - 180deg));
+  transform: rotateX(-180deg);
 }
 
 .turn__back::before {
@@ -814,8 +828,10 @@ kbd {
   transition: background-color 0.16s var(--ease);
 }
 
-.points li:hover {
-  background: var(--people-tint);
+@media (hover: hover) {
+  .points li:hover {
+    background: var(--people-tint);
+  }
 }
 
 .points li:hover,
@@ -878,12 +894,13 @@ kbd {
   border: 1px solid var(--grid-2);
   color: var(--ink-2);
   font-size: 0.875rem;
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
-.lang-tab:hover,
-.install-switch__tab:hover {
-  background: var(--people-tint);
+@media (hover: hover) {
+  .lang-tab:hover,
+  .install-switch__tab:hover {
+    background: var(--people-tint);
+  }
 }
 
 .lang-tab.is-active,
@@ -899,8 +916,10 @@ kbd {
   color: var(--on-back);
 }
 
-.back .lang-tab:hover {
-  background: var(--back-line);
+@media (hover: hover) {
+  .back .lang-tab:hover {
+    background: var(--back-line);
+  }
 }
 
 .back .lang-tab.is-active {
@@ -977,10 +996,12 @@ kbd {
   }
 }
 
-.code-copy:hover,
-.install-switch__copy:hover {
-  background: var(--on-back);
-  color: var(--back);
+@media (hover: hover) {
+  .code-copy:hover,
+  .install-switch__copy:hover {
+    background: var(--on-back);
+    color: var(--back);
+  }
 }
 
 .install-switch__tab {
@@ -1176,14 +1197,18 @@ select option {
   color: var(--ink-3);
 }
 
-.team__del button:hover {
-  background: var(--back-tint);
-  color: var(--bad);
+@media (hover: hover) {
+  .team__del button:hover {
+    background: var(--back-tint);
+    color: var(--bad);
+  }
 }
 
-.team__row select:hover,
-.add select:hover {
-  background: var(--people-tint);
+@media (hover: hover) {
+  .team__row select:hover,
+  .add select:hover {
+    background: var(--people-tint);
+  }
 }
 
 .team__row :focus-visible,
@@ -1232,8 +1257,10 @@ select option {
   transform-origin: 100% 100%;
 }
 
-.add .btn:hover::after {
-  transform: scale(1.3);
+@media (hover: hover) {
+  .add .btn:hover::after {
+    transform: scale(1.3);
+  }
 }
 
 .playground__intro {
@@ -1451,9 +1478,11 @@ select option {
   margin-left: 12px;
 }
 
-.cmd:hover .cmd__state {
-  background: var(--on-back);
-  color: var(--back);
+@media (hover: hover) {
+  .cmd:hover .cmd__state {
+    background: var(--on-back);
+    color: var(--back);
+  }
 }
 
 .clause h2 {
@@ -1500,12 +1529,13 @@ select option {
   color: var(--ink-2);
   font-size: 0.9375rem;
   text-decoration: none;
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
-.docs-nav a:hover {
-  background: var(--people-tint);
-  color: var(--ink);
+@media (hover: hover) {
+  .docs-nav a:hover {
+    background: var(--people-tint);
+    color: var(--ink);
+  }
 }
 
 .docs-nav .is-active {
@@ -1688,10 +1718,12 @@ select option {
   color: var(--ink-2);
 }
 
-.doc-md .code-copy:hover,
-.snippet-copy:hover {
-  background: var(--ink);
-  color: var(--front);
+@media (hover: hover) {
+  .doc-md .code-copy:hover,
+  .snippet-copy:hover {
+    background: var(--ink);
+    color: var(--front);
+  }
 }
 
 .doc-md table {
@@ -1771,9 +1803,11 @@ select option {
   text-decoration: none;
 }
 
-.doc-toc a:hover {
-  color: var(--people);
-  text-decoration: underline;
+@media (hover: hover) {
+  .doc-toc a:hover {
+    color: var(--people);
+    text-decoration: underline;
+  }
 }
 
 .doc-toc .doc-toc__l3 {
@@ -1794,8 +1828,10 @@ select option {
   line-height: 1.2;
 }
 
-.docpage__pager a:hover {
-  background: var(--people-tint);
+@media (hover: hover) {
+  .docpage__pager a:hover {
+    background: var(--people-tint);
+  }
 }
 
 .docpage__next {
@@ -1818,13 +1854,27 @@ select option {
   font-weight: 500;
 }
 
-.copypage > button:hover,
-.copypage__menu > :hover {
-  background: var(--people-tint);
+@media (hover: hover) {
+  .copypage > button:hover,
+  .copypage__menu > :hover {
+    background: var(--people-tint);
+  }
 }
 
 .copypage__toggle {
   min-width: 44px;
+}
+
+/* "Copied" is shorter; the first label keeps its width so the button stays put. */
+.copypage__label {
+  display: inline-grid;
+}
+
+.copypage__label::after {
+  content: attr(data-widest);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .copypage__menu {
@@ -1837,7 +1887,18 @@ select option {
   border: 2px solid var(--people);
   background: var(--front);
   transform-origin: top right;
-  animation: open 0.16s var(--ease);
+}
+
+/* A pointer opens the menu with a short grow; the keyboard gets it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .copypage__toggle:not(:focus-visible) + .copypage__menu {
+    transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
 }
 
 .copypage__menu > * {
@@ -1852,13 +1913,6 @@ select option {
   border-bottom: 0;
 }
 
-@keyframes open {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
 .docs-search {
   width: min(680px, 100vw);
   max-width: none;
@@ -1867,10 +1921,6 @@ select option {
   border: 0;
   background: transparent;
   color: var(--ink);
-}
-
-.docs-search[open] {
-  animation: open 0.18s var(--ease);
 }
 
 .docs-search::backdrop {
@@ -2451,11 +2501,13 @@ select option {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+  .btn,
+  .btn::after {
+    transform: none !important;
+  }
+
+  .cursor {
+    transition: none;
   }
 }
 

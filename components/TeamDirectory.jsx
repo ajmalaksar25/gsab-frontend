@@ -46,6 +46,26 @@ async function write(method, body) {
 
 const EMPTY = { name: "", email: "", role: "member" };
 
+/** A cell that lights up when the sheet brings a new value for it. */
+function Cell({ name, value, live, children }) {
+  const ref = useRef(null);
+  const last = useRef(undefined);
+
+  useEffect(() => {
+    const before = last.current;
+    last.current = live ? value : undefined;
+    if (before === undefined || before === value) return;
+    const tint = "var(--people-tint)";
+    ref.current.animate([{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.8, easing: "ease-out" }, {}], 1000);
+  }, [value, live]);
+
+  return (
+    <span ref={ref} className={`team__${name}`} role="cell">
+      {children ?? value}
+    </span>
+  );
+}
+
 function Choice({ value, options, onSave, ...props }) {
   const [picked, setPicked] = useState(null);
 
@@ -232,17 +252,17 @@ export default function TeamDirectory() {
             ) : (
               <div className="row team__row" role="row">
                 <span className="team__id" role="cell">{String(r.id)}</span>
-                <span className="team__name" role="cell">{String(r.name ?? "")}</span>
-                <span className="team__email" role="cell">{String(r.email ?? "")}</span>
-                <span className="team__role" role="cell">
+                <Cell name="name" value={String(r.name ?? "")} live={!loading} />
+                <Cell name="email" value={String(r.email ?? "")} live={!loading} />
+                <Cell name="role" value={String(r.role ?? "member")} live={!loading}>
                   <Choice
                     aria-label={`Role for ${rowLabel(r)}`}
                     value={String(r.role ?? "member")}
                     options={ROLES}
                     onSave={(role) => call("PATCH", { id: r.id, role }, r.id, `${rowLabel(r)}: role ${role}.`)}
                   />
-                </span>
-                <span className="team__status" role="cell">
+                </Cell>
+                <Cell name="status" value={String(r.status ?? "active")} live={!loading}>
                   <Choice
                     aria-label={`Status for ${rowLabel(r)}`}
                     className={`is-${String(r.status)}`}
@@ -250,7 +270,7 @@ export default function TeamDirectory() {
                     options={STATUSES}
                     onSave={(status) => call("PATCH", { id: r.id, status }, r.id, `${rowLabel(r)}: status ${status}.`)}
                   />
-                </span>
+                </Cell>
                 <span className="team__del" role="cell">
                   <button
                     id={`remove-${r.id}`}
