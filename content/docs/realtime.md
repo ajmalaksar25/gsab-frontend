@@ -1,5 +1,6 @@
 ---
 title: Realtime
+seoTitle: Watch Google Sheets for live changes with polling
 order: 6.5
 summary: Reactive watch() — your sheet, live. Experimental polling, not push.
 ---

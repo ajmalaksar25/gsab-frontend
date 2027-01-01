@@ -1,5 +1,6 @@
 ---
 title: MCP server
+seoTitle: Run a Google Sheets MCP server for Claude and AI agents
 order: 10.5
 summary: Use your Google Sheet as a database from any MCP client — Claude, Codex, Cursor, Zed and more.
 ---

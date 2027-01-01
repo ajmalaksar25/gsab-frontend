@@ -1,5 +1,6 @@
 ---
 title: Authentication
+seoTitle: Sign in to Google Sheets without a Google Cloud project
 order: 2
 summary: Sign in once with the minimal drive.file scope — no Cloud project needed. DIY and service-account modes too.
 ---

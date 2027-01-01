@@ -1,5 +1,6 @@
 ---
 title: CLI reference
+seoTitle: Use the gsab CLI for Google Sheets auth and CSV import
 order: 10
 summary: The gsab command — auth, MCP, TUI, scaffolding and utilities from your shell.
 ---

@@ -6,6 +6,7 @@ import { connect, parseSheetId } from "gsab-js";
 import { columnLetter } from "../lib/cells";
 import { DEMO_SHEET_ID, DEMO_SHEET_URL } from "../lib/demo-shared";
 import { focusIfScrolling } from "../lib/focus-if-scrolling";
+import { JS_VERSION } from "../lib/links";
 import { say } from "../lib/say";
 import { useCopy } from "../lib/use-copy";
 
@@ -120,7 +121,7 @@ function makeJsSnippet(id, query, gid = "") {
   <!-- Save as index.html, run python -m http.server 3030 and open http://localhost:3030 -->
   <pre id="result"></pre>
   <script type="module">
-    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.5.0/dist/index.js";
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@${JS_VERSION}/dist/index.js";
 
     // In Node, install gsab-js and import { connect } from "gsab-js" in a .mjs file.
     const db = connect(${JSON.stringify(sheetUrl(id, gid))}).sheet();

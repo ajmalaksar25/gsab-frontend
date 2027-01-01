@@ -1,7 +1,8 @@
 ---
 title: Servers & CI
+seoTitle: Authenticate Google Sheets in headless servers and CI
 order: 11
-summary: Use a service account for headless environments.
+summary: Authenticate Google Sheets in headless servers and CI with a Python service account or serviceAccountAuth and refreshTokenAuth in gsab-js.
 ---
 
 # Servers & CI

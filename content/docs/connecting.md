@@ -1,7 +1,8 @@
 ---
 title: Connecting
+seoTitle: Connect to a Google Sheet from Python or JavaScript
 order: 4
-summary: SheetConnection resolves credentials and builds the API client.
+summary: Connect Python or JavaScript to Google Sheets using a cached login, service accounts, refresh tokens, existing sheet ids, or no-auth public reads.
 ---
 
 # Connecting

@@ -1,5 +1,6 @@
 ---
 title: JavaScript / TypeScript client
+seoTitle: Read and write Google Sheets in JavaScript and React
 order: 12
 summary: gsab-js on npm — no-auth browser reads, Node CRUD, a reactive cache, and a React hook.
 ---

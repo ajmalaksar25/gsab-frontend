@@ -135,6 +135,12 @@ test("docs are synchronized to gsab 0.10.0 and gsab-js 0.2.0 surfaces", () => {
   assert.match(errors, /\| `PolicyError` \|/);
 });
 
+test("docs load the current gsab-js from the CDN", () => {
+  for (const slug of getDocSlugs()) {
+    for (const [, version] of getDoc(slug).content.matchAll(/npm\/gsab-js@([\d.]+)\//g)) assert.equal(version, JS_VERSION, slug);
+  }
+});
+
 test("authenticated gsab-js examples import node-only auth helpers from gsab-js/node", () => {
   const badRootImport = /import\s+\{[^}]*(?:loopbackAuth|refreshTokenAuth)[^}]*\}\s+from\s+["']gsab-js["']/;
   for (const slug of getDocSlugs()) {

@@ -11,29 +11,29 @@ import { pageMeta } from "../../lib/page-meta";
 
 const clientCode = `"use client";
 
-import { connect } from "gsab-js";
-import { useSheet } from "gsab-js/react";
-import { DEMO_SHEET_ID } from "../lib/demo-shared";
+<span class="tok-key">import</span> { connect } <span class="tok-key">from</span> "gsab-js";
+<span class="tok-key">import</span> { useSheet } <span class="tok-key">from</span> "gsab-js/react";
+<span class="tok-key">import</span> { DEMO_SHEET_ID } <span class="tok-key">from</span> "../lib/demo-shared";
 
-const db = connect(DEMO_SHEET_ID).sheet();
+<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>(DEMO_SHEET_ID).<span class="tok-fn">sheet</span>();
 
-export default function TeamDirectory() {
-  const { rows, loading, error } = useSheet(db, { key: "id", interval: 2500 });
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p>{error.message}</p>;
-  return <ul>{rows.map(row => <li key={row.id}>{row.name}</li>)}</ul>;
+<span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">TeamDirectory</span>() {
+  <span class="tok-key">const</span> { rows, loading, error } = <span class="tok-fn">useSheet</span>(db, { key: "id", interval: 2500 });
+  <span class="tok-key">if</span> (loading) <span class="tok-key">return</span> &lt;p&gt;Loading…&lt;/p&gt;;
+  <span class="tok-key">if</span> (error) <span class="tok-key">return</span> &lt;p&gt;{error.message}&lt;/p&gt;;
+  <span class="tok-key">return</span> &lt;ul&gt;{rows.<span class="tok-fn">map</span>(row =&gt; &lt;li key={row.id}&gt;{row.name}&lt;/li&gt;)}&lt;/ul&gt;;
 }`;
 
-const serverCode = `import { MAX_ROWS, teamDb } from "./demo.js";
+const serverCode = `<span class="tok-key">import</span> { MAX_ROWS, teamDb } <span class="tok-key">from</span> "./demo.js";
 
-export async function insertPerson(fields) {
-  const db = await teamDb();
-  const rows = await db.read();
-  if (rows.length >= MAX_ROWS) throw new Error("Demo is full.");
-  const id = rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1;
-  const row = { id, ...fields };
-  await db.insert(row);
-  return row;
+<span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">insertPerson</span>(fields) {
+  <span class="tok-key">const</span> db = <span class="tok-key">await</span> <span class="tok-fn">teamDb</span>();
+  <span class="tok-key">const</span> rows = <span class="tok-key">await</span> db.<span class="tok-fn">read</span>();
+  <span class="tok-key">if</span> (rows.length &gt;= MAX_ROWS) <span class="tok-key">throw</span> <span class="tok-key">new</span> Error("Demo is full.");
+  <span class="tok-key">const</span> id = rows.<span class="tok-fn">reduce</span>((max, row) =&gt; Math.<span class="tok-fn">max</span>(max, Number(row.id) || 0), 0) + 1;
+  <span class="tok-key">const</span> row = { id, ...fields };
+  <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>(row);
+  <span class="tok-key">return</span> row;
 }`;
 
 const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab; gsab auth login)</span>
@@ -56,9 +56,9 @@ schema = <span class="tok-fn">Schema</span>("team", [
 asyncio.<span class="tok-fn">run</span>(main())`;
 
 export const metadata = pageMeta({
-  title: "Live demo",
+  title: "Try a live Google Sheets demo and query playground",
   description:
-    "A user-management table backed by a real, public Google Sheet — browser reads with gsab-js, writes through the Sheets API, plus a live public-sheet query playground.",
+    "Try a live team directory backed by a public Google Sheet, or paste any public sheet URL to run read() and SQL-style queries in your browser.",
   path: "/demo",
 });
 
@@ -93,13 +93,17 @@ export default function Demo() {
                 panels={[
                   <div key="js">
                     <p>Client read in <code>components/TeamDirectory.jsx</code>, simplified</p>
-                    <pre><code>{clientCode}</code></pre>
+                    <pre>
+                      <code dangerouslySetInnerHTML={{ __html: clientCode }} />
+                    </pre>
                     <p>
                       Server insert in <code>lib/demo-api.js</code>, simplified. The POST handler
                       validates the fields first. <code>teamDb()</code> uses the team schema and{" "}
                       <code>refreshTokenAuth()</code> on the deployed site.
                     </p>
-                    <pre><code>{serverCode}</code></pre>
+                    <pre>
+                      <code dangerouslySetInnerHTML={{ __html: serverCode }} />
+                    </pre>
                   </div>,
                   <pre key="py">
                     <code dangerouslySetInnerHTML={{ __html: pyCode }} />

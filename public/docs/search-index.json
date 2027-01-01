@@ -2,7 +2,7 @@
   {
     "slug": "introduction",
     "title": "Introduction",
-    "description": "What GSAB is and how it treats a Google Sheet like a database.",
+    "description": "Use Google Sheets as a typed database from Python or JavaScript. Run the quickstart or test in memory with no Google account.",
     "headings": [
       {
         "depth": 1,
@@ -46,7 +46,7 @@
   {
     "slug": "install",
     "title": "Install",
-    "description": "Install the Python library, optional extras, or the JavaScript client.",
+    "description": "Install gsab for Python (with optional pandas, MCP and TUI extras) via pip, or gsab-js for JavaScript and TypeScript via npm.",
     "headings": [
       {
         "depth": 1,
@@ -157,7 +157,7 @@
   {
     "slug": "connecting",
     "title": "Connecting",
-    "description": "SheetConnection resolves credentials and builds the API client.",
+    "description": "Connect Python or JavaScript to Google Sheets using a cached login, service accounts, refresh tokens, existing sheet ids, or no-auth public reads.",
     "headings": [
       {
         "depth": 1,
@@ -374,7 +374,7 @@
   {
     "slug": "encryption",
     "title": "Field encryption",
-    "description": "Seal sensitive fields with Fernet before they reach the sheet.",
+    "description": "Encrypt sensitive Google Sheets fields with Fernet before writing and decrypt them on read. Python-only.",
     "headings": [
       {
         "depth": 1,
@@ -396,7 +396,7 @@
   {
     "slug": "errors",
     "title": "Errors & exceptions",
-    "description": "One exception hierarchy with clear, actionable messages for people and LLM agents.",
+    "description": "Handle GSABError exceptions in Python and JavaScript, including auth, permission, validation, duplicate key, and Google Sheets rate-limit retries.",
     "headings": [
       {
         "depth": 1,
@@ -555,7 +555,7 @@
   {
     "slug": "servers",
     "title": "Servers & CI",
-    "description": "Use a service account for headless environments.",
+    "description": "Authenticate Google Sheets in headless servers and CI with a Python service account or serviceAccountAuth and refreshTokenAuth in gsab-js.",
     "headings": [
       {
         "depth": 1,

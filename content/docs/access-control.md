@@ -1,5 +1,6 @@
 ---
 title: Access control
+seoTitle: Limit Google Sheets access with client-side guardrails
 order: 10.7
 summary: AccessPolicy — guardrails for what the library, the MCP server, the TUI, or an AI agent may do.
 ---

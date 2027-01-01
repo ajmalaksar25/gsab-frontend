@@ -1,7 +1,8 @@
 ---
 title: Install
+seoTitle: Install gsab for Python and gsab-js for JavaScript
 order: 1
-summary: Install the Python library, optional extras, or the JavaScript client.
+summary: Install gsab for Python (with optional pandas, MCP and TUI extras) via pip, or gsab-js for JavaScript and TypeScript via npm.
 ---
 
 # Install

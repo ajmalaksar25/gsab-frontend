@@ -1,5 +1,6 @@
 ---
 title: Querying
+seoTitle: Run SQL-style queries on Google Sheets in Python or JS
 order: 6
 summary: Rich read() filters, plus server-side query() in the Google Visualization query language.
 ---

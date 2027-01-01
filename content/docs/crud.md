@@ -1,5 +1,6 @@
 ---
 title: CRUD
+seoTitle: Insert, read, update, and delete Google Sheets rows
 order: 5
 summary: Async create, read, update, delete — plus bulk insert and upsert.
 ---

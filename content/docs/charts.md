@@ -1,5 +1,6 @@
 ---
 title: Charts
+seoTitle: Create Google Sheets charts and plots in Python
 order: 7
 summary: Embed native Google charts in the sheet, or plot with matplotlib/Plotly via to_dataframe().
 ---
