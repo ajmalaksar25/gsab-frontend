@@ -147,18 +147,18 @@ export default function AiAgents() {
                 <h3>Cursor and Claude Desktop</h3>
                 <p>
                   In Claude Desktop, open Settings, then Developer, then Edit Config to find{" "}
-                  <code>claude_desktop_config.json</code>. In Cursor, the file is <code>~/.cursor/mcp.json</code>. Paste
-                  this in and save.
+                  <code>claude_desktop_config.json</code>. In Cursor, the file is <code>~/.cursor/mcp.json</code>.
+                </p>
+                <p>
+                  If the file already lists other servers, add only the <code>&quot;gsab&quot;</code> part next to them.
+                  If not, paste in all of this.
                 </p>
                 <CopyCodeButtons className="settings">
                   <pre>
                     <code>{SETTINGS}</code>
                   </pre>
                 </CopyCodeButtons>
-                <p>
-                  If the file already lists other servers, add only the <code>&quot;gsab&quot;</code> part next to them.
-                  Then quit the app completely and open it again.
-                </p>
+                <p>Save the file, quit the app completely and open it again.</p>
               </li>
             </ol>
             <details className="help">
