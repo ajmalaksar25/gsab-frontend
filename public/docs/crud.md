@@ -126,6 +126,8 @@ await db.upsert({ name: "Ada", plan: "pro" }, { key: "name" });
 
 A `primary_key` / `unique` field is **enforced**: a plain `insert()` of a key that already exists raises `DuplicateKeyError`. Use `upsert()` when you want insert-or-update instead.
 
+Rows inserted at the same moment each get a row of their own. In Python this needs 0.14.1 or later: earlier versions could lose some of them without an error. Give each table its own tab, because inserting rows moves anything beside or below the table.
+
 > **Heads-up — no conditional write & row-index shifting.** Enforcement and upsert are a *read-check-write*: GSAB reads the tab, then writes. Google Sheets has no atomic conditional write, so two clients upserting the *same new key* at the same moment can both insert. Because `update()`/`upsert()` write only the cells you changed, concurrent edits to **different fields of the same row** don't clobber each other — only a true **same-cell** edit is last-write-wins — **provided no rows above were inserted or deleted in between**. A concurrent `delete()` or row insertion above shifts physical row indices, so serialize structural mutations on the same tab.
 
 ## Catch conflicting edits
