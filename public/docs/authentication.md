@@ -27,7 +27,7 @@ async def main():
 asyncio.run(main())
 ```
 
-If GSAB finds no credentials, `SheetConnection(interactive=True)` opens your browser to sign in and caches the token. Later runs reuse it. If Google has revoked or expired it, run `gsab auth login` to sign in again.
+If GSAB finds no credentials, `SheetConnection(interactive=True)` opens your browser to sign in and caches the token. Later runs reuse it. If Google rejects the saved login, run `gsab auth login` again.
 
 ## Default scope and existing sheets
 
