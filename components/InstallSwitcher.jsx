@@ -3,16 +3,19 @@
 import { useId, useRef, useState } from "react";
 
 import { useCopy } from "../lib/use-copy";
+import { useLanguage } from "../lib/use-language";
 
 const OPTIONS = [
   {
     id: "python",
+    language: "Python",
     label: "Python",
     command: "pip install gsab",
     note: "Core library + CLI",
   },
   {
     id: "js",
+    language: "JavaScript",
     label: "JS",
     command: "npm install gsab-js",
     note: "Browser, Node and Edge",
@@ -26,15 +29,18 @@ const OPTIONS = [
 ];
 
 export default function InstallSwitcher() {
-  const [idx, setIdx] = useState(0);
-  const [copied, copy, setCopied] = useCopy();
+  const [language, setLanguage] = useLanguage();
+  const [mcp, setMcp] = useState(false);
+  const idx = mcp ? 2 : language === "JavaScript" ? 1 : 0;
   const baseId = useId().replace(/:/g, "");
   const refs = useRef([]);
   const option = OPTIONS[idx];
+  const [copied, copy] = useCopy(option.command);
 
   function select(i) {
-    setIdx(i);
-    setCopied("");
+    const { language } = OPTIONS[i];
+    setMcp(!language);
+    if (language) setLanguage(language);
   }
 
   function onKeyDown(event, i) {
@@ -79,7 +85,7 @@ export default function InstallSwitcher() {
           <code>{option.command}</code>
           <span>{option.note}</span>
         </div>
-        <button type="button" className="install-switch__copy" onClick={() => copy(option.command)} aria-label={`Copy ${option.label} install command`}>
+        <button type="button" className="install-switch__copy" onClick={copy} aria-label={`Copy ${option.label} install command`}>
           {copied || "Copy"}
         </button>
       </div>

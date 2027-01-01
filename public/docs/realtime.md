@@ -5,45 +5,50 @@
 `watch()` turns a sheet into a live source. It polls the tab, diffs against the last snapshot, and yields change sets — detecting writes from **anyone**: this library, another connection, or a person editing in the Google Sheets UI.
 
 ```python
-async for change in db.watch(interval=2.0):
-    # change = {"added": [...], "updated": [...], "removed": [...]}  (rows keyed on the primary key)
+async for change in db.watch(key="id", interval=2.0):
+    # change = {"added": [...], "updated": [...], "removed": [...]}
     print(change)
 ```
 
 ```js
-for await (const change of db.watch({ interval: 2000 })) {
+for await (const change of db.watch({ key: "id", interval: 2000 })) {
   // change = { added: [...], updated: [...], removed: [...] }
   console.log(change);
 }
 ```
 
-Python: `watch(*, interval=2.0, filters=None, key=None, emit_initial=True)`. JavaScript: `watch({ interval, filters, key, emitInitial, signal })` — intervals are seconds in Python and milliseconds in JS. `key` is the diff key (defaults to the primary key); `emit_initial` / `emitInitial` yields the current rows once before watching.
+Use a stable, unique column such as `id` to match rows between polls. Without a key or a schema primary key, an edit looks like a removal and an addition instead of an update.
+
+Python uses seconds and JavaScript uses milliseconds. By default, the first poll reports existing rows in `added`. An empty sheet sends no initial event. Set `emit_initial=False` in Python or `emitInitial: false` in JavaScript to skip the initial rows. Both clients accept `filters`. JavaScript also accepts an abort `signal`.
 
 ## Drive many viewers — one poller, fan out
 
 Don't make each browser poll Google (N× the rate cost). Run **one** `watch()` loop on the server and broadcast its events to every client over Server-Sent Events or a WebSocket. Five viewers cost one poll loop — comfortably under the rate limit.
 
 ```python
-# FastAPI — one watcher, broadcast to all SSE clients. Full recipe:
-#   gsab cookbook show realtime_api
-subscribers = set()                     # one asyncio.Queue per connected browser
+import asyncio
+
+ChangeSet = dict[str, list[dict[str, object]]]
+subscribers: set[asyncio.Queue[ChangeSet]] = set()
 
 async def poller():
-    async for change in db.watch(interval=2.0):
+    async for change in db.watch(key="id", interval=2.0):
         for q in subscribers:
             q.put_nowait(change)
 ```
 
 ```js
-// Node — one watcher, broadcast to all SSE clients.
-const subscribers = new Set();                     // one send function per connected browser
+/** @type {Set<(change: import("gsab-js").ChangeSet) => void>} */
+const subscribers = new Set();
 
 async function poller() {
-  for await (const change of db.watch({ interval: 2000 })) {
+  for await (const change of db.watch({ key: "id", interval: 2000 })) {
     for (const send of subscribers) send(change);
   }
 }
 ```
+
+For the FastAPI example, run `gsab cookbook show realtime_api`.
 
 In a browser, `createCache(db)` and the React `useSheet(db)` hook wrap the same polling idea in a small reactive cache — one poller can feed many components. See [JavaScript / TypeScript client](/docs/javascript).
 

@@ -1,7 +1,8 @@
 ---
 title: Field encryption
+seoTitle: Encrypt Google Sheets fields with Fernet in Python
 order: 8
-summary: Seal sensitive fields with Fernet before they reach the sheet.
+summary: Encrypt sensitive Google Sheets fields with Fernet before writing and decrypt them on read. Python-only.
 ---
 
 # Field encryption

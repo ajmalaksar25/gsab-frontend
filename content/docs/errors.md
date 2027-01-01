@@ -1,7 +1,8 @@
 ---
 title: Errors & exceptions
+seoTitle: Handle Google Sheets API errors and rate limits
 order: 9
-summary: One exception hierarchy with clear, actionable messages for people and LLM agents.
+summary: Handle GSABError exceptions in Python and JavaScript, including auth, permission, validation, duplicate key, and Google Sheets rate-limit retries.
 ---
 
 # Errors & exceptions

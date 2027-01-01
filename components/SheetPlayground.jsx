@@ -4,12 +4,23 @@ import { memo, useEffect, useRef, useState } from "react";
 import { connect, parseSheetId } from "gsab-js";
 
 import { columnLetter } from "../lib/cells";
-import { DEMO_SHEET_ID, DEMO_SHEET_URL } from "../lib/demo-shared";
+import { DEMO_SHEET_ID, DEMO_SHEET_URL, SEED_ROWS } from "../lib/demo-shared";
 import { focusIfScrolling } from "../lib/focus-if-scrolling";
+import { JS_VERSION } from "../lib/links";
 import { say } from "../lib/say";
 import { useCopy } from "../lib/use-copy";
+import { useNearViewport } from "../lib/use-pause-when-hidden";
 
 const MAX_ROWS_SHOWN = 12;
+const DEMO_LETTERS = Object.fromEntries(Object.keys(SEED_ROWS[0]).map((name, i) => [name, columnLetter(i)]));
+const PLACEHOLDER_SHEET = {
+  id: DEMO_SHEET_ID,
+  gid: "",
+  rows: SEED_ROWS,
+  columnCount: Object.keys(SEED_ROWS[0]).length,
+  letters: DEMO_LETTERS,
+  python: makePythonSnippet(DEMO_SHEET_ID, Object.keys(SEED_ROWS[0]), SEED_ROWS, "team"),
+};
 const SHARING = "Make sure sharing is set to “Anyone with the link” (viewer is enough).";
 
 function columnsFromRows(rows) {
@@ -113,23 +124,32 @@ asyncio.run(main())
 }
 
 function makeJsSnippet(id, query, gid = "") {
-  return `// npm install gsab-js — public-sheet reads need no auth or API key
-import { connect } from "gsab-js";
+  return `<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Sheet query</title>
+  <!-- Save as index.html, run python -m http.server 3030 and open http://localhost:3030 -->
+  <pre id="result"></pre>
+  <script type="module">
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@${JS_VERSION}/dist/index.js";
 
-const db = connect(${JSON.stringify(sheetUrl(id, gid))}).sheet();
-
-const rows = await db.read();
-const result = await db.query(${JSON.stringify(query || "SELECT * LIMIT 10")});
-
-console.log(rows);
-console.log(result);
+    // In Node, install gsab-js and import { connect } from "gsab-js" in a .mjs file.
+    const db = connect(${JSON.stringify(sheetUrl(id, gid))}).sheet();
+    const rows = await db.read();
+    const result = await db.query(${JSON.stringify(query || "SELECT * LIMIT 10").replaceAll("<", "\\u003c")});
+    console.log({ rows, result });
+    if (typeof document !== "undefined") {
+      document.querySelector("#result").textContent = JSON.stringify({ rows, result }, null, 2);
+    }
+  </script>
+</html>
 `;
 }
 
 function CopySnippetButton({ text }) {
-  const [copied, copy] = useCopy();
+  const [copied, copy] = useCopy(text);
   return (
-    <button type="button" className="snippet-copy" onClick={() => copy(text)}>
+    <button type="button" className="snippet-copy" onClick={copy}>
       {copied || "Copy"}
     </button>
   );
@@ -149,10 +169,12 @@ function Snippet({ title, children }) {
   );
 }
 
-const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
+const ResultTable = memo(function ResultTable({ rows, letters, empty, first = MAX_ROWS_SHOWN }) {
+  const [more, setMore] = useState(false);
   if (!rows.length) return <p className="playground__empty">{empty}</p>;
   const columns = columnsFromRows(rows);
-  const shown = rows.slice(0, MAX_ROWS_SHOWN);
+  const foldable = rows.length > first + 1;
+  const shown = rows.slice(0, foldable && !more ? first : MAX_ROWS_SHOWN);
   return (
     <>
       <div className="playground__tablewrap" ref={focusIfScrolling}>
@@ -178,8 +200,15 @@ const ResultTable = memo(function ResultTable({ rows, letters, empty }) {
           </tbody>
         </table>
       </div>
-      {rows.length > shown.length && (
-        <p className="playground__note">Showing {shown.length} of {rows.length} rows.</p>
+      {(foldable || rows.length > shown.length) && (
+        <p className="playground__note">
+          Showing {shown.length} of {rows.length} rows.{" "}
+          {foldable && first < MAX_ROWS_SHOWN && (
+            <button type="button" className="plain" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? "Show fewer" : "Show more"}
+            </button>
+          )}
+        </p>
       )}
     </>
   );
@@ -190,15 +219,21 @@ export default function SheetPlayground() {
   const [sheet, setSheet] = useState(null);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("SELECT A, B, C LIMIT 10");
+  const [query, setQuery] = useState("SELECT A, B, C, D LIMIT 10");
   const [queryRows, setQueryRows] = useState(null);
   const [queryStatus, setQueryStatus] = useState("idle");
   const [queryError, setQueryError] = useState("");
   const requestSeq = useRef(0);
+  const [requested, setRequested] = useState(null);
   const querySeq = useRef(0);
+  const section = useRef(null);
+  const urlField = useRef(null);
+  const openLink = useRef(null);
+  const near = useNearViewport(section);
 
   async function loadSheet(value) {
     const seq = ++requestSeq.current;
+    setRequested(value);
     querySeq.current += 1;
     setStatus("loading");
     setError("");
@@ -214,6 +249,7 @@ export default function SheetPlayground() {
         id,
         gid,
         rows,
+        read: seq,
         columnCount: cols.length,
         letters: Object.fromEntries(cols.map((c) => [c.label, c.id])),
         python: makePythonSnippet(id, cols.map((c) => c.label), rows, id === DEMO_SHEET_ID ? "team" : "Sheet1"),
@@ -224,6 +260,7 @@ export default function SheetPlayground() {
       return `Read ${rows.length} rows.`;
     } catch (e) {
       if (seq !== requestSeq.current) return;
+      if (openLink.current && openLink.current === document.activeElement) urlField.current.focus();
       setSheet(null);
       setStatus("error");
       setError(e?.message ?? "The sheet could not be read.");
@@ -231,7 +268,7 @@ export default function SheetPlayground() {
   }
 
   async function openSheet(value) {
-    if (status === "loading") return;
+    if (status === "loading" && value === requested) return;
     const news = await loadSheet(value);
     if (news) say(news);
   }
@@ -259,11 +296,16 @@ export default function SheetPlayground() {
   }
 
   useEffect(() => {
-    loadSheet(DEMO_SHEET_URL);
-  }, []);
+    if (near && !requestSeq.current && input === DEMO_SHEET_URL) loadSheet(DEMO_SHEET_URL);
+  }, [near, input]);
+
+  const view = sheet ?? (!error && input === DEMO_SHEET_URL ? PLACEHOLDER_SHEET : null);
+  const waiting = status !== "ready";
+  const reading = status === "loading" && input === requested;
+  const size = view && `${view.rows.length} rows, ${view.columnCount} columns, read in your browser`;
 
   return (
-    <section className="playground" aria-labelledby="playground-title">
+    <section ref={section} className="playground" aria-labelledby="playground-title">
       <div className="row playground__intro" data-fx="await db.read()">
         <h2 id="playground-title">Try any public Google Sheet, live in your browser</h2>
         <p>
@@ -280,6 +322,7 @@ export default function SheetPlayground() {
           <label htmlFor="sheet-url">Public sheet URL or id</label>
           <div className="playground__inputrow">
             <input
+              ref={urlField}
               id="sheet-url"
               type="text"
               value={input}
@@ -287,8 +330,9 @@ export default function SheetPlayground() {
               placeholder="https://docs.google.com/spreadsheets/d/…/edit"
               spellCheck="false"
             />
-            <button type="submit" className="btn" aria-disabled={status === "loading"}>
-              {status === "loading" ? "Reading…" : "Read sheet"}
+            <button type="submit" className="btn" aria-disabled={reading}>
+              <span>Read sheet</span>
+              {reading && <span>Reading…</span>}
             </button>
           </div>
           <div className="playground__quick">
@@ -302,8 +346,8 @@ export default function SheetPlayground() {
             >
               Use the live demo sheet
             </button>
-            {sheet && (
-              <a href={sheetUrl(sheet.id, sheet.gid)} target="_blank" rel="noreferrer">
+            {view && (
+              <a ref={openLink} href={sheetUrl(view.id, view.gid)} target="_blank" rel="noreferrer">
                 Open this sheet ↗
               </a>
             )}
@@ -317,21 +361,29 @@ export default function SheetPlayground() {
         </div>
       )}
 
-      {status === "ready" && (
-        <>
-          <section className="row result" aria-labelledby="playground-read-title" data-fx="await db.read()">
-            <div className="result__head">
-              <h3 id="playground-read-title">read()</h3>
-              <p>
-                {sheet.rows.length} rows, {sheet.columnCount} columns, read in your browser
-              </p>
-            </div>
-            <div className="result__body">
-              <ResultTable rows={sheet.rows} letters={sheet.letters} empty="The sheet read successfully, but it has no data rows." />
-            </div>
-          </section>
+      {view && (
+        <section className="row result" aria-labelledby="playground-read-title" data-fx="await db.read()" aria-busy={waiting}>
+          <div className="result__head">
+            <h3 id="playground-read-title">read()</h3>
+            <p className="reserve" data-reserve={size}>
+              <span>{waiting ? "Reading…" : size}</span>
+            </p>
+          </div>
+          <div className="result__body" inert={waiting}>
+            <ResultTable
+              key={view.read}
+              rows={view.rows}
+              letters={view.letters}
+              first={SEED_ROWS.length}
+              empty="The sheet read successfully, but it has no data rows."
+            />
+          </div>
+        </section>
+      )}
 
-          <section className="row result" aria-labelledby="playground-query-title" data-fx={`await db.query(${JSON.stringify(query)})`}>
+      {view && (
+        <>
+          <section className="row result" inert={waiting} aria-labelledby="playground-query-title" data-fx={`await db.query(${JSON.stringify(query)})`}>
             <div className="result__head">
               <h3 id="playground-query-title">query()</h3>
               <p>Google Visualization SQL, run by Google</p>
@@ -359,21 +411,21 @@ export default function SheetPlayground() {
                 </div>
               )}
               {queryStatus === "ready" && queryRows && (
-                <ResultTable rows={queryRows} letters={sheet.letters} empty="The query ran, but returned no rows." />
+                <ResultTable rows={queryRows} letters={view.letters} empty="The query ran, but returned no rows." />
               )}
               {queryStatus === "idle" && <p className="playground__empty">Run the query to see rows here.</p>}
             </div>
           </section>
 
-          <section className="row take" aria-labelledby="take-title">
+          <section className="row take" inert={waiting} aria-labelledby="take-title">
             <h3 id="take-title">Take it with you</h3>
             <p>
               Starter snippets prefilled with this sheet id. The JS one reads public sheets as-is;
               Python needs a signed-in user who can access the sheet.
             </p>
             <div className="take__code">
-              <Snippet title="Browser / Node starter">{makeJsSnippet(sheet.id, query, sheet.gid)}</Snippet>
-              <Snippet title="Python starter">{sheet.python}</Snippet>
+              <Snippet title="Browser / Node starter">{makeJsSnippet(view.id, query, view.gid)}</Snippet>
+              <Snippet title="Python starter">{view.python}</Snippet>
             </div>
           </section>
         </>

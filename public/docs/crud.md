@@ -191,22 +191,25 @@ asyncio.run(main())
 
 ## Publish a sheet (public link)
 
-Turn a sheet you created into a read-only public link with one call — handy for sharing data, embedding, or pointing a dashboard at it. This stays on the default `drive.file` scope because GSAB owns the sheets it creates.
+Use `share()` to let anyone with the link read the sheet. Your OAuth scope must cover sharing that file, and your account must have permission to share it.
 
 ```python
-url = await db.share()        # anyone with the link can view; returns the URL
-db.csv_url                    # CSV-export URL — pandas.read_csv(db.csv_url) once shared
-await db.unshare()            # revoke public access
+url = await db.share()
+print(db.csv_url)
+await db.unshare()
 ```
 
 ```js
-const url = await db.share(); // anyone with the link can view; returns the URL
-await db.unshare();           // revoke public access
-// once shared, ANY browser can read it with zero auth:
-const publicDb = connect(url).sheet();
-const rows = await publicDb.read();
+const url = await db.share();
+try {
+  const publicDb = connect(url).sheet();
+  const rows = await publicDb.read();
+  console.log(rows);
+} finally {
+  await db.unshare();
+}
 ```
 
-`share(role=...)` takes `reader` (default), `commenter` or `writer` — `writer` lets anyone with the link edit, so use it with care (the Sheets UI term *editor* is an alias). An [`AccessPolicy`](/docs/access-control) can cap how high the role may go. Sharing only works for sheets **GSAB created**, not a user's pre-existing sheets; revocation is immediate at the permission level, though Google's public export cache can lag for a short while.
+`share(role=...)` takes `reader` (default), `commenter` or `writer`. The `writer` role (alias `editor`) lets anyone with the link edit the sheet. An [`AccessPolicy`](/docs/access-control) can cap the role. After `unshare()`, Google's public export cache can take a short while to catch up.
 
 For filter operators and server-side queries, see [Querying](/docs/querying).

@@ -1,5 +1,6 @@
 ---
 title: Schemas
+seoTitle: Define typed schemas and validation for Google Sheets
 order: 3
 summary: Declare a tab's typed columns, validation rules, keys and uniqueness.
 ---

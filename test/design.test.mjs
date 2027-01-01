@@ -47,7 +47,7 @@ test("Recursive is the only family: set --voice-people or --voice-code instead o
 });
 
 test("controls move for 120 to 300 ms with var(--ease)", () => {
-  const isControl = (value) => !value.startsWith("transform 0.4s") && value !== "none";
+  const isControl = (value) => value !== "none";
   const bad = ["transition", "animation"]
     .flatMap(values)
     .filter(isControl)

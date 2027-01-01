@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { SEED_ROWS } from "../lib/demo-shared";
+import { useNearViewport } from "../lib/use-pause-when-hidden";
 
 const TeamFeed = dynamic(() => import("./TeamFeed"), { ssr: false });
 // Shares of the scroll through this section: the front holds, the rows turn, the back holds.
@@ -20,26 +21,32 @@ function insertCall(row) {
 export default function TurnSheet({ children }) {
   const [rows, setRows] = useState(SEED_ROWS);
   const data = [...rows].sort((a, b) => Number(a.id) - Number(b.id)).slice(0, 5);
-  const ids = data.map((row) => row.id).join();
+  const shown = JSON.stringify(data);
   const ref = useRef(null);
+  const sheetRef = useRef(null);
+  const near = useNearViewport(sheetRef);
 
   useEffect(() => {
     const el = ref.current;
     const stage = el.querySelector(".turn__stage");
-    const sheet = el.querySelector(".turn__sheet");
+    const sheet = sheetRef.current;
+    const turning = [...el.querySelectorAll(".turn__row")].map((row) => ({ row, faces: row.children, angle: null }));
+    let run = 0;
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const box = el.getBoundingClientRect();
-      const run = getComputedStyle(stage).position === "sticky" ? box.height - innerHeight : 0;
-      const turning = [...el.querySelectorAll(".turn__row")];
-      const scrolled = run > 0 ? -box.top / run : 0;
+      const scrolled = run > 0 ? -el.getBoundingClientRect().top / run : 0;
       const progress = Math.min(1, Math.max(0, (scrolled - HOLD_FRONT) / TURNING)) * (turning.length + 1);
-      turning.forEach((row, i) => {
+      turning.forEach((item, i) => {
         const t = Math.min(1, Math.max(0, (progress - i) / 2));
         const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
-        row.style.setProperty("--turn", `${(eased * 180).toFixed(1)}deg`);
-        row.toggleAttribute("data-turned", eased > 0.5);
+        const angle = Number((eased * 180).toFixed(1));
+        if (angle === item.angle) return;
+        item.angle = angle;
+        const [front, back] = item.faces;
+        front.style.transform = `rotateX(${angle}deg)`;
+        back.style.transform = `rotateX(${angle - 180}deg)`;
+        item.row.toggleAttribute("data-turned", eased > 0.5);
       });
     };
     const ask = () => {
@@ -47,29 +54,42 @@ export default function TurnSheet({ children }) {
     };
     const fit = () => {
       el.removeAttribute("data-still");
-      const last = sheet.lastElementChild;
-      el.toggleAttribute("data-still", last.offsetTop + last.offsetHeight > sheet.clientHeight + 1);
+      sheet.setAttribute("data-measuring", "");
+      const spills = sheet.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom + 1;
+      const cut = turning.some(({ faces: [front] }) => front.scrollHeight > front.clientHeight + 1);
+      sheet.removeAttribute("data-measuring");
+      el.toggleAttribute("data-still", spills || cut);
+      run = getComputedStyle(stage).position === "sticky" ? el.offsetHeight - innerHeight : 0;
       ask();
     };
     fit();
+    let fitting = 0;
+    const refitOnResize = new ResizeObserver(() => {
+      cancelAnimationFrame(fitting);
+      fitting = requestAnimationFrame(fit);
+    });
+    refitOnResize.observe(sheet);
+    refitOnResize.observe(sheet.previousElementSibling);
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", fit);
     return () => {
+      refitOnResize.disconnect();
+      cancelAnimationFrame(fitting);
       cancelAnimationFrame(frame);
       removeEventListener("scroll", ask);
       removeEventListener("resize", fit);
     };
-  }, [ids]);
+  }, [shown]);
 
   return (
     <section className="turn" ref={ref} data-fx='useSheet(db, { key: "id" })'>
-      <TeamFeed section={ref} onRows={setRows} />
+      {near && <TeamFeed section={ref} onRows={setRows} />}
       <div className="turn__stage">
         <div className="row turn__intro">
           {children}
           <Link href="/demo">Edit it in the demo</Link>
         </div>
-        <div className="turn__sheet" role="table" aria-label="Team Directory, a public Google Sheet">
+        <div ref={sheetRef} className="turn__sheet" role="table" aria-label="Team Directory, a public Google Sheet">
           <div className="turn__row turn__row--head" role="row">
             <div className="turn__face turn__front">
               <span className="turn__id" role="columnheader">id</span>
@@ -87,7 +107,7 @@ export default function TurnSheet({ children }) {
                 <span className="turn__id" role="cell">{String(row.id)}</span>
                 {FIELDS.map((f) => (
                   <span key={f} className={`turn__${f} is-${f === "status" ? row[f] : "text"}`} role="cell">
-                    {String(row[f] ?? "")}
+                    <span>{String(row[f] ?? "")}</span>
                   </span>
                 ))}
               </div>

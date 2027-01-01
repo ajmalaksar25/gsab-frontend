@@ -21,7 +21,7 @@ const searchIndex = docs.map((d) => ({
   slug: d.slug,
   title: d.title,
   description: d.summary,
-  headings: extractHeadings(d.content),
+  headings: extractHeadings(d.content, { includeExamples: true }),
   excerpt: plainTextExcerpt(d.content),
   searchable: searchableText(d.content),
 }));

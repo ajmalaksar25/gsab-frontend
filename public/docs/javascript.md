@@ -23,21 +23,31 @@ npm install gsab-js
 
 ## Read a public sheet — no auth, no API key
 
-Reading a sheet shared as "anyone with the link" works straight from a browser tab or a Node
-script, with zero setup. The sheet id is then in your page, so anyone can read the whole sheet:
-keep private data out of it.
+Save this as `index.html`. Run `python -m http.server 3030` in the same folder and open `http://localhost:3030`. Google blocks reads from a local `file:` URL.
+
+```html
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>GSAB team</title>
+  <pre id="team"></pre>
+  <script type="module">
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.5.0/dist/index.js";
+
+    const db = connect("1BMBNi1bfavrJEeYt_86yuxE-ImBC5-UXyCG-8OqF65g").sheet();
+    const rows = await db.read();
+    document.querySelector("#team").textContent = JSON.stringify(rows, null, 2);
+  </script>
+</html>
+```
+
+This reads the [demo](/demo) sheet. Anyone with the link can read the whole sheet, so keep private data out of it. The bare import `from "gsab-js"` in the other examples needs Node or a bundler.
+
+To watch for edits, add this inside the same script. A stable, unique `id` lets `watch()` report an edit as an update. Without a key or a schema primary key, it reports a removal and an addition.
 
 ```js
-import { connect } from "gsab-js";
-
-const db = connect("https://docs.google.com/spreadsheets/d/<ID>/edit").sheet();
-
-const rows = await db.read();                    // every row, typed by header
-const pro  = await db.read({ plan: "pro" });     // client-side filters
-const top  = await db.query("SELECT A, D ORDER BY D DESC LIMIT 10"); // server-side (gviz)
-
-for await (const change of db.watch({ interval: 2000 })) {
-  console.log(change); // { added, updated, removed } — includes edits made in the Sheet UI
+for await (const change of db.watch({ key: "id", interval: 2000 })) {
+  console.log(change);
 }
 ```
 
@@ -137,11 +147,9 @@ missing and performs a real token refresh. Prefer separate variables? `npx gsab-
 --split` prints the `GSAB_CLIENT_ID` / `GSAB_CLIENT_SECRET` / `GSAB_REFRESH_TOKEN` trio,
 which `refreshTokenAuth()` also accepts.
 
-**If the credential leaks:** its scope is `drive.file` — it can only touch sheets gsab
-created, never the rest of your Drive — and you can revoke it any time at
-myaccount.google.com → Security → Third-party access. This is exactly how
-[the live demo](/demo) runs: public no-auth reads in the visitor's browser, and
-`refreshTokenAuth()` writes inside Next.js route handlers.
+If `GSAB_CREDENTIALS` leaks, revoke access at myaccount.google.com → Security → Third-party access. The default `drive.file` scope limits access to files created with or opened for the app.
+
+The [live demo](/demo) reads a public sheet in the browser and uses `refreshTokenAuth()` for writes in Next.js route handlers.
 
 ## Edge runtimes & browser sign-in
 

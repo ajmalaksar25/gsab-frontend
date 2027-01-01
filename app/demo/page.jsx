@@ -9,17 +9,32 @@ import { DEMO_SHEET_URL } from "../../lib/demo-shared";
 import { GITHUB_JS, JS_VERSION, NPM_JS, PYPI } from "../../lib/links";
 import { pageMeta } from "../../lib/page-meta";
 
-const jsCode = `<span class="tok-com">// in your browser — no auth, it's a public sheet</span>
+const clientCode = `"use client";
+
 <span class="tok-key">import</span> { connect } <span class="tok-key">from</span> "gsab-js";
 <span class="tok-key">import</span> { useSheet } <span class="tok-key">from</span> "gsab-js/react";
+<span class="tok-key">import</span> { DEMO_SHEET_ID } <span class="tok-key">from</span> "../lib/demo-shared";
 
-<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>("&lt;sheet url or id&gt;").<span class="tok-fn">sheet</span>();
-<span class="tok-key">const</span> { rows, loading, error } = <span class="tok-fn">useSheet</span>(db, { key: "id" });
+<span class="tok-key">const</span> db = <span class="tok-fn">connect</span>(DEMO_SHEET_ID).<span class="tok-fn">sheet</span>();
 
-<span class="tok-com">// on the server — writes need a Google sign-in</span>
-<span class="tok-key">import</span> { refreshTokenAuth } <span class="tok-key">from</span> "gsab-js/node";
-<span class="tok-key">const</span> serverDb = <span class="tok-fn">connect</span>({ spreadsheetId, auth: <span class="tok-fn">refreshTokenAuth</span>() }).<span class="tok-fn">sheet</span>(schema);
-<span class="tok-key">await</span> serverDb.<span class="tok-fn">insert</span>({ id: 5, name: "You", email: "you@example.com" });`;
+<span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">TeamDirectory</span>() {
+  <span class="tok-key">const</span> { rows, loading, error } = <span class="tok-fn">useSheet</span>(db, { key: "id", interval: 2500 });
+  <span class="tok-key">if</span> (loading) <span class="tok-key">return</span> &lt;p&gt;Loading…&lt;/p&gt;;
+  <span class="tok-key">if</span> (error) <span class="tok-key">return</span> &lt;p&gt;{error.message}&lt;/p&gt;;
+  <span class="tok-key">return</span> &lt;ul&gt;{rows.<span class="tok-fn">map</span>(row =&gt; &lt;li key={row.id}&gt;{row.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}`;
+
+const serverCode = `<span class="tok-key">import</span> { MAX_ROWS, teamDb } <span class="tok-key">from</span> "./demo.js";
+
+<span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">insertPerson</span>(fields) {
+  <span class="tok-key">const</span> db = <span class="tok-key">await</span> <span class="tok-fn">teamDb</span>();
+  <span class="tok-key">const</span> rows = <span class="tok-key">await</span> db.<span class="tok-fn">read</span>();
+  <span class="tok-key">if</span> (rows.length &gt;= MAX_ROWS) <span class="tok-key">throw</span> <span class="tok-key">new</span> Error("Demo is full.");
+  <span class="tok-key">const</span> id = rows.<span class="tok-fn">reduce</span>((max, row) =&gt; Math.<span class="tok-fn">max</span>(max, Number(row.id) || 0), 0) + 1;
+  <span class="tok-key">const</span> row = { id, ...fields };
+  <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>(row);
+  <span class="tok-key">return</span> row;
+}`;
 
 const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab; gsab auth login)</span>
 <span class="tok-key">import</span> asyncio
@@ -41,9 +56,9 @@ schema = <span class="tok-fn">Schema</span>("team", [
 asyncio.<span class="tok-fn">run</span>(main())`;
 
 export const metadata = pageMeta({
-  title: "Live demo",
+  title: "Try a live Google Sheets demo and query playground",
   description:
-    "A user-management table backed by a real, public Google Sheet — browser reads with gsab-js, writes through the Sheets API, plus a live public-sheet query playground.",
+    "Try a live team directory backed by a public Google Sheet, or paste any public sheet URL to run read() and SQL-style queries in your browser.",
   path: "/demo",
 });
 
@@ -76,9 +91,24 @@ export default function Demo() {
               <CodeTabs
                 tabs={[{ label: "JavaScript" }, { label: "Python" }]}
                 panels={[
-                  <pre key="js">
-                    <code dangerouslySetInnerHTML={{ __html: jsCode }} />
-                  </pre>,
+                  <div key="js">
+                    <div className="code-file">
+                      <p>Client read in <code>components/TeamDirectory.jsx</code>, simplified</p>
+                      <pre>
+                        <code dangerouslySetInnerHTML={{ __html: clientCode }} />
+                      </pre>
+                    </div>
+                    <div className="code-file">
+                      <p>
+                        Server insert in <code>lib/demo-api.js</code>, simplified. The POST handler
+                        validates the fields first. <code>teamDb()</code> uses the team schema and{" "}
+                        <code>refreshTokenAuth()</code> on the deployed site.
+                      </p>
+                      <pre>
+                        <code dangerouslySetInnerHTML={{ __html: serverCode }} />
+                      </pre>
+                    </div>
+                  </div>,
                   <pre key="py">
                     <code dangerouslySetInnerHTML={{ __html: pyCode }} />
                   </pre>,

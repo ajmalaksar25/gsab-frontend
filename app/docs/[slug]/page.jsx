@@ -9,7 +9,7 @@ import CodeTabs from "../../../components/CodeTabs";
 import CopyCodeButtons from "../../../components/CopyCodeButtons";
 import CopyPageButton from "../../../components/CopyPageButton";
 import { extractHeadings, getAllDocs, getDoc, getDocSlugs } from "../../../lib/docs";
-import { JS_VERSION, PY_VERSION } from "../../../lib/links";
+import { JS_VERSION, PY_VERSION, SITE_URL } from "../../../lib/links";
 import { pageMeta } from "../../../lib/page-meta";
 import rehypeHeadingAnchors from "../../../lib/rehype-heading-anchors";
 
@@ -71,13 +71,50 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const doc = load(slug);
   if (!doc) return {};
-  return pageMeta({
+  const metadata = pageMeta({
     title: doc.title,
     shareTitle: `${doc.title} — GSAB Docs`,
     description: doc.summary,
     path: `/docs/${doc.slug}`,
     type: "article",
+    image: { url: `/docs/${doc.slug}/share.png`, alt: `GSAB Docs: ${doc.seoTitle ?? doc.title}` },
   });
+  if (doc.seoTitle) {
+    metadata.title = { absolute: doc.seoTitle };
+    metadata.openGraph.title = doc.seoTitle;
+  }
+  return metadata;
+}
+
+function DocStructuredData({ doc }) {
+  const url = `${SITE_URL}/docs/${doc.slug}`;
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        headline: doc.title,
+        description: doc.summary,
+        url,
+        image: `${url}/share.png`,
+        inLanguage: "en",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "GSAB", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Docs", item: `${SITE_URL}/docs` },
+          { "@type": "ListItem", position: 3, name: doc.title, item: url },
+        ],
+      },
+    ],
+  };
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  );
 }
 
 export default async function DocPage({ params }) {
@@ -93,6 +130,7 @@ export default async function DocPage({ params }) {
 
   return (
     <>
+      <DocStructuredData doc={doc} />
       <div className="docpage__top">
         <p>
           Python {PY_VERSION}, JavaScript {JS_VERSION}

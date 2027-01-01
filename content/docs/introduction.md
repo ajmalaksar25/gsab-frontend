@@ -1,7 +1,8 @@
 ---
 title: Introduction
+seoTitle: Use Google Sheets as a database in Python or JavaScript
 order: 0
-summary: What GSAB is and how it treats a Google Sheet like a database.
+summary: Use Google Sheets as a typed database from Python or JavaScript. Run the quickstart or test in memory with no Google account.
 ---
 
 # Using GSAB

@@ -35,6 +35,9 @@ test("docs artifacts include a fresh search index and cover Python extras plus g
   const cliEntry = index.find((item) => item.slug === "cli");
   assert.ok(cliEntry.searchable.includes("gsab auth logout"), "search index includes documented CLI commands");
 
+  const js = index.find((item) => item.slug === "javascript");
+  assert.ok(js.headings.find((heading) => heading.id === "react").examples.usesheet > 0);
+
   const llms = fs.readFileSync(path.join(ROOT, "public", "llms.txt"), "utf8");
   for (const required of [
     'pip install "gsab[mcp]"',
@@ -130,6 +133,12 @@ test("docs are synchronized to gsab 0.10.0 and gsab-js 0.2.0 surfaces", () => {
   const errors = getDoc("errors").content;
   assert.match(errors, /\| `EncryptionError` \|/);
   assert.match(errors, /\| `PolicyError` \|/);
+});
+
+test("docs load the current gsab-js from the CDN", () => {
+  for (const slug of getDocSlugs()) {
+    for (const [, version] of getDoc(slug).content.matchAll(/npm\/gsab-js@([\d.]+)\//g)) assert.equal(version, JS_VERSION, slug);
+  }
 });
 
 test("authenticated gsab-js examples import node-only auth helpers from gsab-js/node", () => {

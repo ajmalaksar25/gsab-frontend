@@ -6,11 +6,12 @@
 gsab auth login
 ```
 
-**DIY mode.** Reach your existing sheets, or bring your own OAuth client.
+**DIY mode.** `-c` selects your OAuth client and keeps the default `drive.file` scope. `--full` requests access to all your spreadsheets and Drive files. Use both flags for wider access with your own client.
 
 ```bash
-gsab auth login --full                   # asks for ALL your sheets and your whole Google Drive
-gsab auth login -c client_secret.json    # use your own OAuth client
+gsab auth login -c client_secret.json
+gsab auth login --full
+gsab auth login -c client_secret.json --full
 ```
 
 Check or clear the cached token:
