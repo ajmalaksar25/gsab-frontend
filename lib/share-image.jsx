@@ -57,7 +57,7 @@ export function shareImage(title) {
               display: "flex",
               alignItems: "center",
               color: INK,
-              fontSize: title.length > 20 ? 84 : 104,
+              fontSize: title.length > 20 ? 68 : 104,
               fontWeight: 700,
               lineHeight: 1.05,
             }}
