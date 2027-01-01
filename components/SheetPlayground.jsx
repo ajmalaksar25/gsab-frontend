@@ -91,14 +91,20 @@ function formatCell(value) {
 function makePythonSnippet(id, gid = "") {
   const link = JSON.stringify(sheetUrl(id, gid));
   return `# pip install gsab
-# If this sheet isn't yours, make a copy in Google Sheets and use the copy's link.
-# Run once in a terminal: gsab open ${link}
+# Not your sheet? Make a copy and
+# use the copy's link below.
+# Run once in a terminal:
+# gsab open ${link}
 import asyncio
 from gsab import SheetConnection, SheetManager
 
+link = ${link}
+
 async def main():
-    db = await SheetManager.from_sheet(SheetConnection(), ${link})
-    rows = await db.read()  # every column as text; add a Schema for types
+    conn = SheetConnection()
+    db = await SheetManager.from_sheet(conn, link)
+    # every column comes back as text
+    rows = await db.read()
     print(rows[:10])
 
 asyncio.run(main())
