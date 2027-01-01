@@ -59,8 +59,8 @@ link = "https://docs.google.com/spreadsheets/d/..."
 db = await SheetManager.from_sheet(SheetConnection(), link)
 rows = await db.read()
 
-# or with your own types; the tab must match schema.name
-db = SheetManager(SheetConnection(), schema, sheet_id=link)
+# for your own types, pass a schema instead; the tab must match schema.name
+# db = SheetManager(SheetConnection(), schema, sheet_id=link)
 ```
 
 ```js
@@ -73,11 +73,11 @@ const sheets = connect({ spreadsheetId: link, auth: await loopbackAuth() });
 // without a schema, a link to a tab opens that tab
 const rows = await sheets.sheet().read();
 
-// or with your own types; schema.name selects the tab
-const db = sheets.sheet(schema);
+// for your own types, pass a schema instead; schema.name selects the tab
+// const db = sheets.sheet(schema);
 ```
 
-Python and Node share the choice when they use the same OAuth client, which they do by default.
+One choice covers Python and Node, as long as you sign in to both with the same Google account and OAuth client. They use the same client by default, and Node asks you to sign in once.
 
 To reach every sheet in your account without choosing, sign in with `gsab auth login --full`, or pass `{ scopes: FULL_SCOPES }` (from `gsab-js/node`) to `loopbackAuth()`. See [Authentication](/docs/authentication).
 

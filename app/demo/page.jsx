@@ -36,7 +36,8 @@ const serverCode = `<span class="tok-key">import</span> { MAX_ROWS, teamDb } <sp
   <span class="tok-key">return</span> row;
 }`;
 
-const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab; gsab auth login)</span>
+const pyCode = `<span class="tok-com"># the same sheet, from Python (pip install gsab)</span>
+<span class="tok-com"># to write, make a copy of it and run once: gsab open "&lt;your copy's link&gt;"</span>
 <span class="tok-key">import</span> asyncio
 <span class="tok-key">from</span> gsab <span class="tok-key">import</span> SheetConnection, SheetManager, Schema, Field, FieldType
 
@@ -49,7 +50,7 @@ schema = <span class="tok-fn">Schema</span>("team", [
 ])
 
 <span class="tok-key">async def</span> <span class="tok-fn">main</span>():
-    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, sheet_id="&lt;sheet id&gt;")
+    db = <span class="tok-fn">SheetManager</span>(SheetConnection(), schema, sheet_id="&lt;your copy's link&gt;")
     <span class="tok-key">await</span> db.<span class="tok-fn">insert</span>({"id": 5, "name": "You", "email": "you@example.com"})
     <span class="tok-mut">print</span>(<span class="tok-key">await</span> db.<span class="tok-fn">read</span>({"status": "active"}))
 

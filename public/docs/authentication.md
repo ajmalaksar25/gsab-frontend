@@ -40,7 +40,7 @@ gsab open "https://docs.google.com/spreadsheets/d/..."
 gsab open   # without a link: browse your sheets
 ```
 
-GSAB can then read and write that sheet, and nothing else in your Drive. Its link works wherever GSAB takes a sheet id. See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
+This adds the chosen sheet to what GSAB can reach. You can edit it if your Google account can. Use its link as the sheet id in your code. See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
 
 ## Sign in from the CLI
 

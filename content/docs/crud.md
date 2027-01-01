@@ -137,7 +137,7 @@ A `primary_key` / `unique` field is **enforced**: a plain `insert()` of a key th
 
 ## Catch conflicting edits
 
-People and programs can edit the same sheet. Pass the values you last read as `expect`, and GSAB writes nothing if any matching row has changed since:
+People and programs can edit the same sheet. Pass the values you last read as `expect`. GSAB then cancels the whole write if any matching row now differs in one of those fields:
 
 ```python
 from gsab import ConflictError
@@ -145,7 +145,7 @@ from gsab import ConflictError
 try:
     await db.update({"id": 1}, {"plan": "pro"}, expect={"plan": "free"})
 except ConflictError as error:
-    print(error.conflicts)   # the rows that differ, with their current values
+    print(len(error.conflicts), "row(s) changed. Read them again.")
 ```
 
 ```js
@@ -155,11 +155,15 @@ try {
   await db.update({ id: 1 }, { plan: "pro" }, { expect: { plan: "free" } });
 } catch (error) {
   if (!(error instanceof ConflictError)) throw error;
-  console.log(error.conflicts); // the rows that differ, with their current values
+  console.log(error.conflicts.length, "row(s) changed. Read them again.");
 }
 ```
 
-`delete()` takes `expect` too. Values compare by column type, and `None` / `null` means an empty cell. The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed. On a sheet with [encrypted fields](/docs/encryption), `conflicts` can hold decrypted values, so keep it out of your logs.
+`delete()` takes `expect` too. Only the fields in `expect` are checked. If no row matches the filter any more, nothing is written and the call returns `0`. Values compare by column type, and `None` / `null` means an empty cell.
+
+`conflicts` lists the rows that differ: in Python the checked fields and the key, in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
+
+The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed.
 
 ## Lookups, multi-tab & batch upsert
 
@@ -206,13 +210,17 @@ Google Sheets has no joins, so `join()` combines two `read()` results in Python:
 ```python
 from gsab import join
 
+orders = [{"id": 1, "customer_id": 7, "total": 20.0}]   # usually from read()
+customers = [{"id": 7, "name": "Ada"}]                  # usually from read()
+
 rows = join(
-    await orders.read(),
-    await customers.read(),
+    orders,
+    customers,
     on=("customer_id", "id"),   # or on="id" when both use the same name
     how="left",                 # keep orders without a customer; the default is "inner"
     suffix="_customer",         # renames the customer's fields that clash
 )
+# -> [{"id": 1, "customer_id": 7, "total": 20.0, "id_customer": 7, "name": "Ada"}]
 ```
 
 It makes no requests. Keys must have the same type, so `"1"` does not match `1`.

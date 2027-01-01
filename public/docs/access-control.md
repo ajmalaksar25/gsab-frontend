@@ -43,7 +43,7 @@ const db = connect({ spreadsheetId, auth, policy }).sheet(schema);
 | Field | Effect |
 |---|---|
 | `read_only` / `readOnly` | Blocks every mutation (create, tab creation, insert, update, upsert, delete, share, unshare, chart, rename, delete_sheet). |
-| `allowed_sheets` / `allowedSheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None`/`null` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. |
+| `allowed_sheets` / `allowedSheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None`/`null` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. Python also accepts links here. JavaScript needs plain ids, so use ids in a profile that both share. |
 | `allow_share` / `allowShare` | Whether `share()` may make a sheet public at all. |
 | `default_share_role` / `defaultShareRole`, `max_share_role` / `maxShareRole` | The role `share()` uses by default, and the highest it may grant. Set `max_share_role="reader"` to forbid public-edit. |
 | `confirm_destructive` / `confirmDestructive` | Requires explicit confirmation (`confirm=True` / `{ confirm: true }`) on `delete()`, `delete_all()` / `deleteAll()` and `delete_sheet()` / `deleteSheet()`. |
@@ -71,7 +71,7 @@ const loaded = loadAccessPolicy("team-policy.json");
 The same profile guards an MCP agent — see [MCP server](/docs/mcp):
 
 ```bash
-gsab mcp --read-only                 # only the read / query tools
+gsab mcp --read-only                 # only open_sheet, columns, read and query
 gsab mcp --policy team-policy.json   # allowed sheets, share-role cap, destructive-confirm
 ```
 

@@ -6,7 +6,7 @@ Generated from the GSAB docs. Source: https://gsab.ajmalaksar.com/docs · PyPI: 
 
 # Using GSAB
 
-GSAB turns a Google Sheet into an app backend for Python and JavaScript ([gsab-js](/docs/javascript)). Each tab is a table with a typed schema, checks on every write, primary keys, and async methods to create, read, update, delete and upsert rows. It also has server-side queries and an MCP server for AI agents. Python adds field encryption, pandas, in-sheet charts and a terminal screen for access control.
+GSAB turns a Google Sheet into an app backend for Python and JavaScript ([gsab-js](/docs/javascript)). Each tab is a table with a typed schema, checks on every write, primary keys, and async methods to create, read, update, delete and upsert rows. It also has server-side queries, field encryption, in-sheet charts and an MCP server for AI agents. Python adds pandas and a terminal screen for access control.
 
 To run the quickstart below, [install](/docs/install) `gsab` and sign in once with `gsab auth login`. You don't need a Google Cloud project. Pick Python or JavaScript once and every paired block on the site follows. No Google account at hand? [Try it in memory](#try-it-without-google) first.
 
@@ -156,7 +156,7 @@ gsab open "https://docs.google.com/spreadsheets/d/..."
 gsab open   # without a link: browse your sheets
 ```
 
-GSAB can then read and write that sheet, and nothing else in your Drive. Its link works wherever GSAB takes a sheet id. See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
+This adds the chosen sheet to what GSAB can reach. You can edit it if your Google account can. Use its link as the sheet id in your code. See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
 
 ## Sign in from the CLI
 
@@ -386,8 +386,8 @@ link = "https://docs.google.com/spreadsheets/d/..."
 db = await SheetManager.from_sheet(SheetConnection(), link)
 rows = await db.read()
 
-# or with your own types; the tab must match schema.name
-db = SheetManager(SheetConnection(), schema, sheet_id=link)
+# for your own types, pass a schema instead; the tab must match schema.name
+# db = SheetManager(SheetConnection(), schema, sheet_id=link)
 ```
 
 ```js
@@ -400,11 +400,11 @@ const sheets = connect({ spreadsheetId: link, auth: await loopbackAuth() });
 // without a schema, a link to a tab opens that tab
 const rows = await sheets.sheet().read();
 
-// or with your own types; schema.name selects the tab
-const db = sheets.sheet(schema);
+// for your own types, pass a schema instead; schema.name selects the tab
+// const db = sheets.sheet(schema);
 ```
 
-Python and Node share the choice when they use the same OAuth client, which they do by default.
+One choice covers Python and Node, as long as you sign in to both with the same Google account and OAuth client. They use the same client by default, and Node asks you to sign in once.
 
 To reach every sheet in your account without choosing, sign in with `gsab auth login --full`, or pass `{ scopes: FULL_SCOPES }` (from `gsab-js/node`) to `loopbackAuth()`. See [Authentication](/docs/authentication).
 
@@ -556,7 +556,7 @@ A `primary_key` / `unique` field is **enforced**: a plain `insert()` of a key th
 
 ## Catch conflicting edits
 
-People and programs can edit the same sheet. Pass the values you last read as `expect`, and GSAB writes nothing if any matching row has changed since:
+People and programs can edit the same sheet. Pass the values you last read as `expect`. GSAB then cancels the whole write if any matching row now differs in one of those fields:
 
 ```python
 from gsab import ConflictError
@@ -564,7 +564,7 @@ from gsab import ConflictError
 try:
     await db.update({"id": 1}, {"plan": "pro"}, expect={"plan": "free"})
 except ConflictError as error:
-    print(error.conflicts)   # the rows that differ, with their current values
+    print(len(error.conflicts), "row(s) changed. Read them again.")
 ```
 
 ```js
@@ -574,11 +574,15 @@ try {
   await db.update({ id: 1 }, { plan: "pro" }, { expect: { plan: "free" } });
 } catch (error) {
   if (!(error instanceof ConflictError)) throw error;
-  console.log(error.conflicts); // the rows that differ, with their current values
+  console.log(error.conflicts.length, "row(s) changed. Read them again.");
 }
 ```
 
-`delete()` takes `expect` too. Values compare by column type, and `None` / `null` means an empty cell. The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed. On a sheet with [encrypted fields](/docs/encryption), `conflicts` can hold decrypted values, so keep it out of your logs.
+`delete()` takes `expect` too. Only the fields in `expect` are checked. If no row matches the filter any more, nothing is written and the call returns `0`. Values compare by column type, and `None` / `null` means an empty cell.
+
+`conflicts` lists the rows that differ: in Python the checked fields and the key, in JavaScript the whole row. They can hold decrypted values from [encrypted fields](/docs/encryption), so keep them out of your logs.
+
+The check uses the read the write already makes, so it costs no extra request. An edit between that read and the write can still be missed.
 
 ## Lookups, multi-tab & batch upsert
 
@@ -625,13 +629,17 @@ Google Sheets has no joins, so `join()` combines two `read()` results in Python:
 ```python
 from gsab import join
 
+orders = [{"id": 1, "customer_id": 7, "total": 20.0}]   # usually from read()
+customers = [{"id": 7, "name": "Ada"}]                  # usually from read()
+
 rows = join(
-    await orders.read(),
-    await customers.read(),
+    orders,
+    customers,
     on=("customer_id", "id"),   # or on="id" when both use the same name
     how="left",                 # keep orders without a customer; the default is "inner"
     suffix="_customer",         # renames the customer's fields that clash
 )
+# -> [{"id": 1, "customer_id": 7, "total": 20.0, "id_customer": 7, "name": "Ada"}]
 ```
 
 It makes no requests. Keys must have the same type, so `"1"` does not match `1`.
@@ -688,7 +696,7 @@ For filter operators and server-side queries, see [Querying](/docs/querying).
 
 # Querying
 
-The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one.
+The examples use a `db` whose schema has the fields `id`, `name`, `email`, `plan`, `age` and `active`, in that order. [CRUD](/docs/crud) shows how to create one. Add `age` (an integer) and `active` (a boolean) to its schema.
 
 `read()` filters support these operators: `$eq $ne $gt $gte $lt $lte $in $nin $contains $regex`.
 
@@ -718,7 +726,7 @@ await db.read({ $or: [{ plan: "pro" }, { age: { $gte: 30 } }], active: true });
 
 `$or` can nest, and works in every call that takes a filter: `read`, `count`, `update`, `delete`, `watch` and the lookups. An empty list, `{"$or": []}`, matches no rows. The `select()` builder below has no OR; its `where()` calls are always combined with AND.
 
-Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once.
+Filter values are converted to the column's type, so `"1"` and `1` find the same row in an integer column. A filter on a field that is not in the schema raises `ValidationError` instead of matching nothing, so a typo shows up at once. JavaScript skips that check for a sheet without a schema or with a validator.
 
 For server-side power — filtering, sorting and aggregation that run on Google's side — use either the **injection-safe `select()` query builder** (translates field names to column letters and escapes literals for you) or raw `query()` in the Google Visualization query language (`db.column("field")` maps a field name to its letter in both Python and JS):
 
@@ -787,7 +795,7 @@ await db.query(
 );
 ```
 
-So for read-heavy analytics — dashboards, leaderboards, reports — push the work into `query()` and let Google do it. Two honest limits: there are **no SQL joins** (Sheets has no relations — join across sheets in your app, or with [`join()`](/docs/crud#join-two-tabs-python-beta) in Python), and `query()` runs against one tab.
+For dashboards, leaderboards and reports, push the work into `query()` and let Google do it. It has two limits. It runs against one tab, and it has **no SQL joins**. Join rows in your app, or with [`join()`](/docs/crud#join-two-tabs-python-beta) in Python.
 
 **`read()` vs `query()`:** `read()` fetches the rows and filters in **your process**, so its operators (`$in`, `$regex`, `$contains`, …) are convenient but it pulls the whole tab first — fine for small/medium sheets. `query()` filters/sorts/aggregates **server-side** and returns only what matched — use it when the sheet is large or the filtering is heavy.
 
@@ -990,17 +998,17 @@ try {
 | `ConnectionError` | Could not reach Google (network drop/timeout). Check your connection. |
 | `NotFoundError` | HTTP 404. The spreadsheet or tab does not exist. Check the id and tab name. Google also says this for a sheet GSAB may not reach: run `gsab open` with its link. |
 | `PermissionDeniedError` | HTTP 403, permission denied. The default login reaches the sheets GSAB created and the ones you chose. For another sheet, run `gsab open` with its link. With a service account, share the sheet with that account's email. |
-| `QuotaExceededError` | HTTP 429. Rate limit / quota hit. GSAB retries 429/5xx with backoff; try again later. |
+| `QuotaExceededError` | HTTP 429. Rate limit / quota hit. GSAB retries with backoff; try again later. |
 | `ValidationError` | A record, filter, argument or query was rejected (also a `ValueError` in Python). |
 | `DuplicateKeyError` | A write would duplicate a `unique` / `primary_key` value. Use [`upsert()`](/docs/crud) to insert-or-update instead. |
 | `ConflictError` | A row no longer has the values you passed as `expect`. Nothing was written. Read the rows again, then decide. See [Catch conflicting edits](/docs/crud#catch-conflicting-edits). |
 | `EncryptionError` | An encrypted field is missing its key, or ciphertext cannot be decrypted. Check the Fernet key/configuration. |
 | `PolicyError` | An [`AccessPolicy`](/docs/access-control) blocked the operation (read-only, sheet outside the allowlist, share role too high, or destructive op unconfirmed). |
-| `APIError` | An unexpected Google Sheets API error. |
+| `APIError` | An unexpected Google Sheets API error. In Python, also an API that is switched off in your own Google Cloud project. JavaScript raises `PermissionDeniedError` for that. |
 
 Google allows 60 reads and 60 writes a minute for each user, and 300 of each for a whole Google Cloud project ([current limits](https://developers.google.com/workspace/sheets/api/limits)).
 
-GSAB retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Python `gsab` and `gsab-js` share these error types.
+GSAB retries transient failures (429, temporary 5xx errors, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Python `gsab` and `gsab-js` share these error types.
 
 ---
 
@@ -1044,10 +1052,10 @@ gsab cookbook show charts    # print a ready recipe (or write it with --out)
 
 `gsab init` won't overwrite existing files. `gsab doctor --live` cleans up the throwaway sheet it makes.
 
-- `gsab auth login` — browser sign-in; `--full` requests the broader scope, `-c/--client-secrets` uses your own OAuth client, `--no-browser` prints the URL instead of opening one.
-- `gsab open` — choose sheets you already have in Google's file window, so GSAB can use them. With a link, the window offers only that sheet.
-- `gsab auth status` — shows which credential sources are available (`--json` for machine output).
-- `gsab auth logout` — removes the cached token.
+- `gsab auth login`: browser sign-in; `--full` requests the broader scope, `-c/--client-secrets` uses your own OAuth client, `--no-browser` prints the URL instead of opening one.
+- `gsab open`: choose sheets you already have in Google's file window, so GSAB can use them. With a link, the window offers only that sheet.
+- `gsab auth status`: shows which credential sources are available (`--json` for machine output).
+- `gsab auth logout`: removes the cached token.
 
 ## MCP server
 
@@ -1206,7 +1214,7 @@ Anyone with the link can open the sheet in Google Sheets and see the updated row
 
 ## Use a sheet you already have
 
-Paste the sheet's link into the chat and say what you need. If GSAB cannot reach that sheet yet, the agent calls `open_sheet`, and Google's own file window opens in your browser. Choose the sheet there, and the agent carries on. GSAB gets that sheet and nothing else in your Drive.
+Paste the sheet's link into the chat and say what you need. If GSAB cannot reach that sheet yet, the agent calls `open_sheet`, and Google's own file window opens in your browser. Choose the sheet there, and the agent carries on. This adds only the sheet you choose. The agent can edit it if your Google account can.
 
 If no window opens, run `gsab open` with the sheet's link in a terminal. To give the agent every sheet in your account instead, sign in with `gsab auth login --full` (see [Authentication](/docs/authentication)).
 
@@ -1289,7 +1297,7 @@ const db = connect({ spreadsheetId, auth, policy }).sheet(schema);
 | Field | Effect |
 |---|---|
 | `read_only` / `readOnly` | Blocks every mutation (create, tab creation, insert, update, upsert, delete, share, unshare, chart, rename, delete_sheet). |
-| `allowed_sheets` / `allowedSheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None`/`null` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. |
+| `allowed_sheets` / `allowedSheets` | An optional id allowlist **on top of** the `drive.file` scope floor. `None`/`null` = no extra restriction. A sheet GSAB *created* in this manager is always allowed. Python also accepts links here. JavaScript needs plain ids, so use ids in a profile that both share. |
 | `allow_share` / `allowShare` | Whether `share()` may make a sheet public at all. |
 | `default_share_role` / `defaultShareRole`, `max_share_role` / `maxShareRole` | The role `share()` uses by default, and the highest it may grant. Set `max_share_role="reader"` to forbid public-edit. |
 | `confirm_destructive` / `confirmDestructive` | Requires explicit confirmation (`confirm=True` / `{ confirm: true }`) on `delete()`, `delete_all()` / `deleteAll()` and `delete_sheet()` / `deleteSheet()`. |
@@ -1317,7 +1325,7 @@ const loaded = loadAccessPolicy("team-policy.json");
 The same profile guards an MCP agent — see [MCP server](/docs/mcp):
 
 ```bash
-gsab mcp --read-only                 # only the read / query tools
+gsab mcp --read-only                 # only open_sheet, columns, read and query
 gsab mcp --policy team-policy.json   # allowed sheets, share-role cap, destructive-confirm
 ```
 
@@ -1484,8 +1492,8 @@ const url = await db.share("reader");
 ```
 
 This reaches the sheets GSAB created and the ones you choose. To use a sheet you already have, run
-[`gsab open`](/docs/connecting#use-an-existing-spreadsheet) with its link once, then pass that link as
-`spreadsheetId`.
+[`gsab open`](/docs/connecting#use-an-existing-spreadsheet) with its link once (Python package
+`0.14.0` or later), then pass that link as `spreadsheetId`.
 
 Validation, primary keys, defaults and the `GSABError` hierarchy match the Python library, and
 `update()`/`upsert()` are cell-targeted — concurrent edits to *different fields* of the same

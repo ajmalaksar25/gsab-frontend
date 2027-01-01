@@ -38,10 +38,10 @@ gsab cookbook show charts    # print a ready recipe (or write it with --out)
 
 `gsab init` won't overwrite existing files. `gsab doctor --live` cleans up the throwaway sheet it makes.
 
-- `gsab auth login` — browser sign-in; `--full` requests the broader scope, `-c/--client-secrets` uses your own OAuth client, `--no-browser` prints the URL instead of opening one.
-- `gsab open` — choose sheets you already have in Google's file window, so GSAB can use them. With a link, the window offers only that sheet.
-- `gsab auth status` — shows which credential sources are available (`--json` for machine output).
-- `gsab auth logout` — removes the cached token.
+- `gsab auth login`: browser sign-in; `--full` requests the broader scope, `-c/--client-secrets` uses your own OAuth client, `--no-browser` prints the URL instead of opening one.
+- `gsab open`: choose sheets you already have in Google's file window, so GSAB can use them. With a link, the window offers only that sheet.
+- `gsab auth status`: shows which credential sources are available (`--json` for machine output).
+- `gsab auth logout`: removes the cached token.
 
 ## MCP server
 

@@ -124,8 +124,8 @@ const url = await db.share("reader");
 ```
 
 This reaches the sheets GSAB created and the ones you choose. To use a sheet you already have, run
-[`gsab open`](/docs/connecting#use-an-existing-spreadsheet) with its link once, then pass that link as
-`spreadsheetId`.
+[`gsab open`](/docs/connecting#use-an-existing-spreadsheet) with its link once (Python package
+`0.14.0` or later), then pass that link as `spreadsheetId`.
 
 Validation, primary keys, defaults and the `GSABError` hierarchy match the Python library, and
 `update()`/`upsert()` are cell-targeted — concurrent edits to *different fields* of the same

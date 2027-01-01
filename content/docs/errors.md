@@ -46,14 +46,14 @@ try {
 | `ConnectionError` | Could not reach Google (network drop/timeout). Check your connection. |
 | `NotFoundError` | HTTP 404. The spreadsheet or tab does not exist. Check the id and tab name. Google also says this for a sheet GSAB may not reach: run `gsab open` with its link. |
 | `PermissionDeniedError` | HTTP 403, permission denied. The default login reaches the sheets GSAB created and the ones you chose. For another sheet, run `gsab open` with its link. With a service account, share the sheet with that account's email. |
-| `QuotaExceededError` | HTTP 429. Rate limit / quota hit. GSAB retries 429/5xx with backoff; try again later. |
+| `QuotaExceededError` | HTTP 429. Rate limit / quota hit. GSAB retries with backoff; try again later. |
 | `ValidationError` | A record, filter, argument or query was rejected (also a `ValueError` in Python). |
 | `DuplicateKeyError` | A write would duplicate a `unique` / `primary_key` value. Use [`upsert()`](/docs/crud) to insert-or-update instead. |
 | `ConflictError` | A row no longer has the values you passed as `expect`. Nothing was written. Read the rows again, then decide. See [Catch conflicting edits](/docs/crud#catch-conflicting-edits). |
 | `EncryptionError` | An encrypted field is missing its key, or ciphertext cannot be decrypted. Check the Fernet key/configuration. |
 | `PolicyError` | An [`AccessPolicy`](/docs/access-control) blocked the operation (read-only, sheet outside the allowlist, share role too high, or destructive op unconfirmed). |
-| `APIError` | An unexpected Google Sheets API error. |
+| `APIError` | An unexpected Google Sheets API error. In Python, also an API that is switched off in your own Google Cloud project. JavaScript raises `PermissionDeniedError` for that. |
 
 Google allows 60 reads and 60 writes a minute for each user, and 300 of each for a whole Google Cloud project ([current limits](https://developers.google.com/workspace/sheets/api/limits)).
 
-GSAB retries transient failures (429, 5xx, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Python `gsab` and `gsab-js` share these error types.
+GSAB retries transient failures (429, temporary 5xx errors, dropped connections, timeouts) with exponential backoff when repeating the request is safe. A call that could write twice is not repeated: Python retries `insert`, `delete`, `create_sheet`, `create_tab` and `chart` only after a rate limit, and `gsab-js` never retries a `POST` request. Python `gsab` and `gsab-js` share these error types.
