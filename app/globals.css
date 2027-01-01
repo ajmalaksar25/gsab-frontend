@@ -653,8 +653,9 @@ kbd {
 .turn__sheet {
   display: grid;
   position: relative;
-  grid-template-rows: minmax(28px, 0.6fr);
-  grid-auto-rows: minmax(48px, 1fr);
+  grid-template-rows: minmax(1.75rem, 0.6fr);
+  grid-auto-rows: minmax(3rem, 1fr);
+  min-height: calc(1.75rem + 5 * 3rem + 1px);
   border-top: 1px solid var(--grid-2);
 }
 
@@ -714,7 +715,7 @@ kbd {
 .turn__front > .turn__name {
   font-variation-settings: var(--voice-people);
   font-weight: 700;
-  font-size: clamp(1.25rem, 3.4vw, 3.25rem);
+  font-size: clamp(1.25rem, min(3.4vw, 6svh), 3.25rem);
   letter-spacing: -0.02em;
 }
 
@@ -2491,6 +2492,7 @@ select option {
 }
 
 [data-still] .turn__sheet {
+  min-height: 0;
   grid-template-rows: minmax(48px, auto);
   grid-auto-rows: minmax(112px, auto);
 }
@@ -2523,6 +2525,7 @@ select option {
   }
 
   .turn__sheet {
+    min-height: 0;
     grid-template-rows: minmax(48px, auto);
     grid-auto-rows: minmax(72px, auto);
   }
