@@ -186,7 +186,7 @@ first = await db.find_one({"plan": "pro"})
 total = await db.count({"plan": "pro"})
 
 result = await db.bulk_upsert([{"id": 1, "plan": "team"}, {"id": 3, "name": "Eve"}])
-# {"inserted": 1, "updated": 1} if only id 1 existed
+# {"inserted": 1, "updated": 1} when id 1 exists and id 3 does not
 
 # Multi-tab inside an existing spreadsheet
 orders_schema = Schema("orders", [
@@ -206,7 +206,7 @@ const first = await db.findOne({ plan: "pro" });
 const total = await db.count({ plan: "pro" });
 
 const result = await db.bulkUpsert([{ id: 1, plan: "team" }, { id: 3, name: "Eve" }]);
-// { inserted: 1, updated: 1 } if only id 1 existed
+// { inserted: 1, updated: 1 } when id 1 exists and id 3 does not
 
 // Multi-tab inside an existing spreadsheet
 const ordersSchema = defineSchema({
@@ -219,7 +219,7 @@ const tabId = await orders.ensureTab();           // adds the tab + headers if m
 
 `get()` and `find_one()` / `findOne()` return the first match, or `None` / `null` if there is none. `count()` without a filter counts every row.
 
-Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. JavaScript reads the tab once and checks uniqueness against both existing rows and the batch before writing. It updates existing rows first, then appends new ones. Each request carries up to 500 cell ranges or 500 appended rows. The same limits apply to `update()` and `bulkInsert()`. If a later request fails, earlier writes can remain.
+Batch upsert uses the primary key unless you pass `key`. The last input for each key wins. Both clients check uniqueness against the existing rows and the batch before writing, update existing rows first, then append new ones. JavaScript splits large writes into requests of up to 500 cell ranges or 500 new rows, also for `update()` and `bulkInsert()`. Python sends all updates in one request and all new rows in another. If a later request fails, earlier writes can remain.
 
 ## Manage tabs and spreadsheets
 
@@ -235,7 +235,7 @@ await orders.renameSheet("Production DB");
 
 Renaming changes the spreadsheet title and leaves tab names alone. **Deleting the spreadsheet removes every tab.** Use `await db.delete_sheet(confirm=True)` or `await db.deleteSheet({ confirm: true })` only for a disposable file.
 
-If the Drive API is turned off in your Google Cloud project, GSAB can't delete the file, so it clears the current tab below the header instead. JavaScript does the same when Google refuses the deletion.
+If the Drive API is turned off in your Google Cloud project, GSAB can't delete the file, so it clears the current tab below the header instead. JavaScript also does this when you may not delete the file, for example as an editor who doesn't own it. The call still succeeds.
 
 ## Join two tabs (Python, Beta)
 

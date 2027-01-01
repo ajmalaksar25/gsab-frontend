@@ -52,7 +52,7 @@ A missing or malformed key raises `EncryptionError`. JavaScript checks the key w
 
 ## Filter and query encrypted fields
 
-Use `read()` to filter and sort on decrypted values. JavaScript also uses these values for validation, uniqueness checks, upserts, polling and caches. On an encrypted sheet it hides the validator's error message to avoid exposing row data.
+Use `read()` to filter and sort on decrypted values. Uniqueness checks, upserts and polling use decrypted values too, as do validators and caches in JavaScript. On an encrypted sheet, JavaScript hides the validator's error message to avoid exposing row data. Python's `DuplicateKeyError` message includes the duplicate value, so keep it out of your logs.
 
 ```python
 rows = await db.read({"email": {"$contains": "@example.com"}}, sort="email")
@@ -62,6 +62,8 @@ rows = await db.read({"email": {"$contains": "@example.com"}}, sort="email")
 const rows = await db.read({ email: { $contains: "@example.com" } }, { sort: "email" });
 ```
 
-In JavaScript, `select("email").run()` decrypts the selected column. `where()` and `orderBy()` reject encrypted fields. Raw `query()` returns ciphertext. The React hook `useQuery` decrypts columns whose labels match encrypted fields before comparing rows. Keep private values out of query text sent to Google.
+Google only sees the encrypted text, so don't filter or sort by an encrypted field in `select()` or `query()`. JavaScript's `where()` and `orderBy()` raise `ValidationError`. Python's `where()` and `order_by()` accept the field but compare the encrypted text, so the result is wrong or empty. Use `read()` instead, and keep private values out of query text.
+
+Results are decrypted in `select()` in both languages, in Python's `query()` and in the React hook `useQuery`, for columns whose labels match encrypted fields. JavaScript's `query()` returns the encrypted text.
 
 Anyone with access to the sheet or a CSV export can see the unencrypted fields and the encrypted tokens. Column names, row counts, empty cells, approximate value lengths and [Fernet timestamps](https://cryptography.io/en/latest/fernet/) remain visible.

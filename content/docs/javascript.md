@@ -13,17 +13,6 @@ Use `gsab-js` to read a public sheet or sign in to read private sheets and write
 npm install gsab-js
 ```
 
-## Entry points
-
-| Import from | What you get |
-|---|---|
-| `gsab-js` | `connect`, [schemas](/docs/schemas), [CRUD](/docs/crud), [queries](/docs/querying), caches and web authentication helpers |
-| `gsab-js/auth` | Just the web authentication helpers, including `refreshTokenAuth`, `serviceAccountAuth` and `gisAuth` |
-| `gsab-js/node` | `loopbackAuth`, `deployEnv`, policy file helpers and the web authentication helpers |
-| `gsab-js/react` | `useSheet` and `useQuery` for React 18 or later, an optional peer dependency |
-
-The core and `gsab-js/auth` use `fetch` and Web Crypto with no runtime packages. The core never loads React. For shared features, see [encrypted fields](/docs/encryption), [native charts](/docs/charts) and [edit-conflict checks](/docs/crud#catch-conflicting-edits). `watch()`, `createCache()`, `useSheet()` and `useQuery()` are experimental.
-
 ## Read a public sheet — no auth, no API key
 
 Save this as `index.html`. Run `python -m http.server 3030` in the same folder and open `http://localhost:3030`. Google blocks reads from a local `file:` URL.
@@ -56,6 +45,17 @@ for await (const change of db.watch({ key: "id", interval: 2000 })) {
 
 Without a schema, a link to a tab (`#gid=…`) opens that tab, for reads and writes. A plain id, or a
 link without a `gid`, opens the first one. With a schema, its name picks the tab.
+
+## Entry points
+
+| Import from | What you get |
+|---|---|
+| `gsab-js` | `connect`, [schemas](/docs/schemas), [CRUD](/docs/crud), [queries](/docs/querying), caches and web authentication helpers |
+| `gsab-js/auth` | Just the web authentication helpers, including `refreshTokenAuth`, `serviceAccountAuth` and `gisAuth` |
+| `gsab-js/node` | `loopbackAuth`, `deployEnv`, policy file helpers and the web authentication helpers |
+| `gsab-js/react` | `useSheet` and `useQuery` for React 18 or later, an optional peer dependency |
+
+The core and `gsab-js/auth` use `fetch` and Web Crypto with no runtime packages. The core never loads React. For shared features, see [encrypted fields](/docs/encryption), [native charts](/docs/charts) and [edit-conflict checks](/docs/crud#catch-conflicting-edits). `watch()`, `createCache()`, `useSheet()` and `useQuery()` are experimental.
 
 ## Reactive cache
 
@@ -212,7 +212,7 @@ The validator method `validator["~standard"].validate()` can return a result or 
 
 ## Deploying (Vercel / serverless / CI)
 
-Run this on your own computer to get a long-lived refresh token for a server, Edge function or CI job.
+Run this on your own computer to get a long-lived refresh token for a server, Edge function or CI job. It needs the same OAuth client as [Writes (Node)](#writes-node), so run `gsab auth login` first.
 
 ```bash
 npx gsab-js env
@@ -244,7 +244,7 @@ The [live demo](/demo) reads a public sheet in the browser and uses `refreshToke
 
 ## Edge runtimes & browser sign-in
 
-For Cloudflare Workers, Vercel Edge, Deno Deploy, Bun or Node, use a refresh token or a service account. Share the spreadsheet with the service account's `client_email` and grant it the access it needs. The key alone gives it no access to your private files.
+For Cloudflare Workers, Vercel Edge, Deno Deploy, Bun or Node, use a refresh token or a service account. Share the spreadsheet with the service account's `client_email` and grant it the access it needs. The key alone gives it no access to your private files. In Node, `serviceAccountAuth()` without a `key` reads `GSAB_SERVICE_ACCOUNT_JSON` from the environment. The `env` object below is what Cloudflare Workers passes to your handler.
 
 ```js
 import { connect } from "gsab-js";
@@ -257,7 +257,7 @@ const auth = serviceAccountAuth({
 const serverDb = connect({ spreadsheetId, auth }).sheet(schema);
 ```
 
-`key` accepts a JSON string or object. It defaults to `process.env.GSAB_SERVICE_ACCOUNT_JSON` where available. The Sheets scope shown is the default. The helper signs an RS256 JWT with Web Crypto and exchanges it for a token using `fetch`.
+`key` accepts a JSON string or object. The Sheets scope shown is the default. The helper signs an RS256 JWT with Web Crypto and exchanges it for a token using `fetch`.
 
 For browser writes, register your page's origin under **Authorized JavaScript origins** for a Web OAuth client in Google Cloud Console. Load the Google Identity Services script before calling `gisAuth()`. Request the first token in a click handler so the browser can open the sign-in window.
 
