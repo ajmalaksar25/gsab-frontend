@@ -79,7 +79,7 @@ const rows = await sheets.sheet().read();
 
 One choice covers Python and Node, as long as you sign in to both with the same Google account and OAuth client. They use the same client by default, and Node asks you to sign in once.
 
-To reach every sheet in your account without choosing, sign in with `gsab auth login --full`, or pass `{ scopes: FULL_SCOPES }` (from `gsab-js/node`) to `loopbackAuth()`. See [Authentication](/docs/authentication).
+To reach every sheet in your account without choosing (and every other file in your Drive), sign in with `gsab auth login --full`, or pass `{ scopes: FULL_SCOPES }` (from `gsab-js/node`) to `loopbackAuth()`. See [Authentication](/docs/authentication).
 
 For a **public** sheet, the JavaScript client can skip auth entirely: `connect(urlOrId).sheet().read()` runs directly in a browser.
 

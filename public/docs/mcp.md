@@ -119,7 +119,7 @@ Anyone with the link can open the sheet in Google Sheets and see the updated row
 
 Paste the sheet's link into the chat and say what you need. If GSAB cannot reach that sheet yet, the agent calls `open_sheet`, and Google's own file window opens in your browser. Choose the sheet there, and the agent carries on. This adds only the sheet you choose. The agent can edit it if your Google account can.
 
-If no window opens, run `gsab open` with the sheet's link in a terminal. To give the agent every sheet in your account instead, sign in with `gsab auth login --full` (see [Authentication](/docs/authentication)).
+If no window opens, run `gsab open` with the sheet's link in a terminal. To give the agent every sheet and file in your Drive instead, sign in with `gsab auth login --full` (see [Authentication](/docs/authentication)).
 
 ## Tools
 
