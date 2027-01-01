@@ -139,9 +139,9 @@ function makeJsSnippet(id, query, gid = "") {
 }
 
 function CopySnippetButton({ text }) {
-  const [copied, copy] = useCopy();
+  const [copied, copy] = useCopy(text);
   return (
-    <button type="button" className="snippet-copy" onClick={() => copy(text)}>
+    <button type="button" className="snippet-copy" onClick={copy}>
       {copied || "Copy"}
     </button>
   );
@@ -207,12 +207,14 @@ export default function SheetPlayground() {
   const [queryStatus, setQueryStatus] = useState("idle");
   const [queryError, setQueryError] = useState("");
   const requestSeq = useRef(0);
+  const requested = useRef(null);
   const querySeq = useRef(0);
   const controls = useRef(null);
   const near = useNearViewport(controls);
 
   async function loadSheet(value) {
     const seq = ++requestSeq.current;
+    requested.current = value;
     querySeq.current += 1;
     setStatus("loading");
     setError("");
@@ -245,7 +247,7 @@ export default function SheetPlayground() {
   }
 
   async function openSheet(value) {
-    if (status === "loading") return;
+    if (status === "loading" && value === requested.current) return;
     const news = await loadSheet(value);
     if (news) say(news);
   }

@@ -7,7 +7,7 @@ import { useCopy } from "../lib/use-copy";
 
 export default function CopyPageButton({ slug, title, markdown }) {
   const [open, setOpen] = useState(false);
-  const [copied, copy] = useCopy();
+  const [copied, copy] = useCopy(markdown);
   const ref = useRef(null);
   const toggleRef = useRef(null);
 
@@ -37,7 +37,7 @@ export default function CopyPageButton({ slug, title, markdown }) {
 
   return (
     <div className="copypage" ref={ref}>
-      <button type="button" onClick={() => copy(markdown)}>
+      <button type="button" onClick={copy}>
         <span className="copypage__label" data-widest="Copy page">{copied || "Copy page"}</span>
       </button>
       <button
@@ -55,7 +55,7 @@ export default function CopyPageButton({ slug, title, markdown }) {
           <button
             type="button"
             onClick={() => {
-              copy(markdown);
+              copy();
               close();
             }}
           >

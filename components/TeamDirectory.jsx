@@ -138,6 +138,7 @@ export default function TeamDirectory() {
   const undoRef = useRef(null);
   const queue = useRef(Promise.resolve());
   const unreachable = Boolean(error);
+  const live = !loading && !unreachable;
   const wasUnreachable = useRef(false);
 
   useEffect(() => {
@@ -252,9 +253,9 @@ export default function TeamDirectory() {
             ) : (
               <div className="row team__row" role="row">
                 <span className="team__id" role="cell">{String(r.id)}</span>
-                <Cell name="name" value={String(r.name ?? "")} live={!loading} />
-                <Cell name="email" value={String(r.email ?? "")} live={!loading} />
-                <Cell name="role" value={String(r.role ?? "member")} live={!loading}>
+                <Cell name="name" value={String(r.name ?? "")} live={live} />
+                <Cell name="email" value={String(r.email ?? "")} live={live} />
+                <Cell name="role" value={String(r.role ?? "member")} live={live}>
                   <Choice
                     aria-label={`Role for ${rowLabel(r)}`}
                     value={String(r.role ?? "member")}
@@ -262,7 +263,7 @@ export default function TeamDirectory() {
                     onSave={(role) => call("PATCH", { id: r.id, role }, r.id, `${rowLabel(r)}: role ${role}.`)}
                   />
                 </Cell>
-                <Cell name="status" value={String(r.status ?? "active")} live={!loading}>
+                <Cell name="status" value={String(r.status ?? "active")} live={live}>
                   <Choice
                     aria-label={`Status for ${rowLabel(r)}`}
                     className={`is-${String(r.status)}`}

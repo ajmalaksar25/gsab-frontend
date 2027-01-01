@@ -32,16 +32,15 @@ export default function InstallSwitcher() {
   const [language, setLanguage] = useLanguage();
   const [mcp, setMcp] = useState(false);
   const idx = mcp ? 2 : language === "JavaScript" ? 1 : 0;
-  const [copied, copy, setCopied] = useCopy();
   const baseId = useId().replace(/:/g, "");
   const refs = useRef([]);
   const option = OPTIONS[idx];
+  const [copied, copy] = useCopy(option.command);
 
   function select(i) {
     const { language } = OPTIONS[i];
     setMcp(!language);
     if (language) setLanguage(language);
-    setCopied("");
   }
 
   function onKeyDown(event, i) {
@@ -86,7 +85,7 @@ export default function InstallSwitcher() {
           <code>{option.command}</code>
           <span>{option.note}</span>
         </div>
-        <button type="button" className="install-switch__copy" onClick={() => copy(option.command)} aria-label={`Copy ${option.label} install command`}>
+        <button type="button" className="install-switch__copy" onClick={copy} aria-label={`Copy ${option.label} install command`}>
           {copied || "Copy"}
         </button>
       </div>

@@ -60,12 +60,19 @@ export default function TurnSheet({ children }) {
       ask();
     };
     fit();
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    reduced.addEventListener("change", fit);
+    // Text size and reduced motion change the sheet without a resize event.
+    let fitting = 0;
+    const size = new ResizeObserver(() => {
+      cancelAnimationFrame(fitting);
+      fitting = requestAnimationFrame(fit);
+    });
+    size.observe(sheet);
+    size.observe(sheet.previousElementSibling);
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", fit);
     return () => {
-      reduced.removeEventListener("change", fit);
+      size.disconnect();
+      cancelAnimationFrame(fitting);
       cancelAnimationFrame(frame);
       removeEventListener("scroll", ask);
       removeEventListener("resize", fit);

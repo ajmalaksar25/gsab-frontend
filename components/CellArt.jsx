@@ -30,6 +30,7 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
   const ref = useRef(null);
   const endTurns = useRef(null);
   const paint = useRef(null);
+  const touched = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -154,6 +155,7 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
         if (paint.current !== null) set(cell, paint.current);
       }}
       onPointerDown={(event) => {
+        touched.current = event.pointerType !== "mouse";
         if (event.pointerType !== "mouse" || event.button !== 0) return;
         const cell = cellAt(event);
         paint.current = !shown.some((c) => c.x === cell.x && c.y === cell.y);
@@ -167,8 +169,8 @@ export default function CellArt({ lines, cols, rows, layers = 9, className = "",
         setHover(null);
       }}
       onClick={(event) => {
-        // Touch fills on tap, so a finger that scrolls never paints.
-        if (event.nativeEvent.pointerType === "mouse") return;
+        // Touch fills on tap, so a finger that scrolls never paints. Safari calls that click a mouse.
+        if (!touched.current) return;
         const cell = cellAt(event);
         set(cell, !shown.some((c) => c.x === cell.x && c.y === cell.y));
       }}

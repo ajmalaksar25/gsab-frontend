@@ -1680,10 +1680,13 @@ select option {
   font-weight: 500;
 }
 
+/* A short command stays on one line; one longer than the line wraps. */
 .top p code,
 .clause code,
 .agent p code {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .doc-md :is(p, li) code {
@@ -1816,7 +1819,7 @@ select option {
 
 .docpage__pager {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.625rem), 1fr));
   border-block: 1px solid var(--grid-2);
 }
 
@@ -2451,6 +2454,12 @@ select option {
 /* The count wraps to a second line here, so its space is kept while the sheet loads. */
 @media (max-width: 420px) {
   .team-bar p:first-child {
+    min-height: 2lh;
+  }
+}
+
+@media (max-width: 380px) {
+  .result__head p {
     min-height: 2lh;
   }
 }

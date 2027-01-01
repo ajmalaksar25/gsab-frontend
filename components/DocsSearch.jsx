@@ -191,7 +191,7 @@ export default function DocsSearch() {
                   id={`docs-search-option-${i}`}
                   key={result.item.href}
                   className={`docs-search__result${i === active ? " is-active" : ""}`}
-                  onMouseEnter={() => setActive(i)}
+                  onMouseMove={() => setActive(i)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(result)}
                 >
