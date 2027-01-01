@@ -12,9 +12,9 @@ npm install gsab-js
 > the reactive cache, React hooks (`useSheet` + `useQuery`), Node & Edge CRUD, zero-dependency
 > Web Crypto auth (`serviceAccountAuth` + `refreshTokenAuth` + `gisAuth`), end-to-end
 > TypeScript inference (`defineSchema` + Standard Schema v1), `AccessPolicy`, `bulkUpsert`,
-> multi-tab (`addTab` / `ensureTab`), and the injection-safe `select()` query builder.
-> Field-level **encryption** and native **charts** remain Python-only for now (declaring
-> `encrypted: true` in `gsab-js` throws `ValidationError` rather than writing plaintext).
+> multi-tab (`addTab` / `ensureTab`), the injection-safe `select()` query builder,
+> [native charts](/docs/charts), [encrypted fields](/docs/encryption) and
+> [edit-conflict checks](/docs/crud#catch-conflicting-edits).
 > `watch()`, `createCache()`, `useSheet()` and `useQuery()` are Experimental — the API may change.
 > There's also a bundled
 > [agent skill](https://github.com/ajmalaksar25/gsab-js#teach-your-coding-agent) for your
@@ -32,7 +32,7 @@ Save this as `index.html`. Run `python -m http.server 3030` in the same folder a
   <title>GSAB team</title>
   <pre id="team"></pre>
   <script type="module">
-    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.5.0/dist/index.js";
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.6.0/dist/index.js";
 
     const db = connect("1BMBNi1bfavrJEeYt_86yuxE-ImBC5-UXyCG-8OqF65g").sheet();
     const rows = await db.read();
@@ -122,6 +122,10 @@ await db.update({ id: 1 }, { plan: "free" });   // writes ONLY the changed cells
 await db.delete({ id: 1 });                     // needs a condition; deleteAll() takes every row
 const url = await db.share("reader");
 ```
+
+This reaches the sheets GSAB created and the ones you choose. To use a sheet you already have, run
+[`gsab open`](/docs/connecting#use-an-existing-spreadsheet) with its link once, then pass that link as
+`spreadsheetId`.
 
 Validation, primary keys, defaults and the `GSABError` hierarchy match the Python library, and
 `update()`/`upsert()` are cell-targeted — concurrent edits to *different fields* of the same

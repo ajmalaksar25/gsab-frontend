@@ -1,6 +1,6 @@
 # Charts
 
-Charts are Python-only. `chart()` embeds a native Google chart in the sheet, with no extra dependencies. For plots in Python, pass `to_dataframe()` to matplotlib or Plotly.
+`chart()` adds a native Google chart to the sheet, with no extra dependencies. For plots in Python, pass `to_dataframe()` to matplotlib or Plotly.
 
 The first and last examples chart a sheet with `brand` and `price_eur` columns, the second one with `month`, `revenue` and `cost`.
 
@@ -9,7 +9,12 @@ chart_id = await db.chart(x="brand", y="price_eur", kind="COLUMN", title="Price 
 chart_id = await db.chart(x="month", y=["revenue", "cost"], kind="LINE")
 ```
 
-`kind`: `COLUMN`, `BAR`, `LINE`, `AREA`, `SCATTER`, `COMBO`, `STEPPED_AREA`, `PIE`. `y` may be a single field or a list. Returns the new chart's id.
+```js
+await db.chart({ x: "brand", y: "price_eur", kind: "column", title: "Price by brand" });
+const chartId = await db.chart({ x: "month", y: ["revenue", "cost"], kind: "line" });
+```
+
+`kind`: `COLUMN` (default), `BAR`, `LINE`, `AREA`, `SCATTER`, `COMBO`, `STEPPED_AREA`, `PIE`, in upper or lower case. `y` takes one field or a list; a pie chart takes one. A combo chart draws the first `y` field as columns and the others as lines. Encrypted fields are refused. Each call adds a new chart and returns its id.
 
 To plot in Python, install `pip install "gsab[pandas]" plotly`:
 

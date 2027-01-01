@@ -63,7 +63,7 @@ await db.insert({ id: 1, meta: { tags: ["a", "b"], count: 3 } });
 (await db.read({ id: 1 }))[0].meta;      // -> { tags: ["a", "b"], count: 3 }
 ```
 
-**Field options:** `required`, `unique`, `primary_key` (`primaryKey` in JS), `default`, `min_length` / `max_length` (`minLength` / `maxLength`), `pattern`, `min_value` / `max_value` (`minValue` / `maxValue`), `encrypted` (Python, needs a [key](/docs/encryption)), and custom `validation_rules` in Python. Validation runs on every write.
+**Field options:** `required`, `unique`, `primary_key` (`primaryKey` in JS), `default`, `min_length` / `max_length` (`minLength` / `maxLength`), `pattern`, `min_value` / `max_value` (`minValue` / `maxValue`), `encrypted` (needs a [key](/docs/encryption)), and custom `validation_rules` in Python. Validation runs on every write.
 
 ## Keys & uniqueness
 

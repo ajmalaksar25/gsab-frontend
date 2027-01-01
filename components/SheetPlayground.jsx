@@ -104,7 +104,7 @@ function makePythonSnippet(id, columns, rows, tabName) {
     return `    Field(${JSON.stringify(name)}, FieldType.${type.toUpperCase()}),`;
   });
   return `# pip install gsab
-# For an existing sheet you did not create with GSAB, run: gsab auth login --full
+# Once, to let GSAB use this sheet: gsab open ${JSON.stringify(sheetUrl(id, ""))}
 import asyncio
 from gsab import SheetConnection, SheetManager, Schema, Field, FieldType
 
