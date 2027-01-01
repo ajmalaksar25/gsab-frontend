@@ -1113,7 +1113,7 @@ A missing or malformed key raises `EncryptionError`. JavaScript checks the key w
 
 ## Filter and query encrypted fields
 
-Use `read()` to filter and sort on decrypted values. Uniqueness checks, upserts and polling use decrypted values too, as do validators and caches in JavaScript. On an encrypted sheet, JavaScript hides the validator's error message to avoid exposing row data. Python's `DuplicateKeyError` message includes the duplicate value, so keep it out of your logs.
+Use `read()` to filter and sort on decrypted values. Uniqueness checks, upserts and polling use decrypted values too, as do validators and caches in JavaScript. On an encrypted sheet, JavaScript hides the validator's error message to avoid exposing row data. Python's `DuplicateKeyError` and wrong-type messages leave the value out from 0.14.2. Earlier versions show it, so keep their errors out of your logs.
 
 ```python
 rows = await db.read({"email": {"$contains": "@example.com"}}, sort="email")
@@ -1123,7 +1123,7 @@ rows = await db.read({"email": {"$contains": "@example.com"}}, sort="email")
 const rows = await db.read({ email: { $contains: "@example.com" } }, { sort: "email" });
 ```
 
-Google only sees the encrypted text, so don't filter or sort by an encrypted field in `select()` or `query()`. JavaScript's `where()` and `orderBy()` raise `ValidationError`. Python's `where()` and `order_by()` accept the field but compare the encrypted text, so the result is wrong or empty. Use `read()` instead, and keep private values out of query text.
+Google only sees the encrypted text, so don't filter or sort by an encrypted field in `select()` or `query()`. The builder's `where()`, `order_by()` and `orderBy()` raise `ValidationError`, except for Python's `is_null` and `is_not_null` tests. Python before 0.14.2 accepts the field and returns a wrong or empty result. Use `read()` instead, and keep private values out of query text.
 
 Results are decrypted in `select()` in both languages, in Python's `query()` and in the React hook `useQuery`, for columns whose labels match encrypted fields. JavaScript's `query()` returns the encrypted text.
 
@@ -1580,7 +1580,7 @@ Save this as `index.html`. Run `python -m http.server 3030` in the same folder a
   <title>GSAB team</title>
   <pre id="team"></pre>
   <script type="module">
-    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.6.0/dist/index.js";
+    import { connect } from "https://cdn.jsdelivr.net/npm/gsab-js@0.6.1/dist/index.js";
 
     const db = connect("1BMBNi1bfavrJEeYt_86yuxE-ImBC5-UXyCG-8OqF65g").sheet();
     const rows = await db.read();
