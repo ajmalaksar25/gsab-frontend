@@ -3,16 +3,19 @@
 import { useId, useRef, useState } from "react";
 
 import { useCopy } from "../lib/use-copy";
+import { useLanguage } from "../lib/use-language";
 
 const OPTIONS = [
   {
     id: "python",
+    language: "Python",
     label: "Python",
     command: "pip install gsab",
     note: "Core library + CLI",
   },
   {
     id: "js",
+    language: "JavaScript",
     label: "JS",
     command: "npm install gsab-js",
     note: "Browser, Node and Edge",
@@ -26,14 +29,18 @@ const OPTIONS = [
 ];
 
 export default function InstallSwitcher() {
-  const [idx, setIdx] = useState(0);
+  const [language, setLanguage] = useLanguage();
+  const [mcp, setMcp] = useState(false);
+  const idx = mcp ? 2 : language === "JavaScript" ? 1 : 0;
   const [copied, copy, setCopied] = useCopy();
   const baseId = useId().replace(/:/g, "");
   const refs = useRef([]);
   const option = OPTIONS[idx];
 
   function select(i) {
-    setIdx(i);
+    const { language } = OPTIONS[i];
+    setMcp(!language);
+    if (language) setLanguage(language);
     setCopied("");
   }
 

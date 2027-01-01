@@ -193,7 +193,7 @@ a:hover,
   font-variation-settings: var(--voice-people);
   font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
+  text-align: center;
   transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
@@ -412,6 +412,7 @@ kbd {
 }
 
 .sheet {
+  overflow-wrap: anywhere;
   counter-reset: row;
   background: linear-gradient(var(--front-2), var(--front-2)) 0 0 / var(--gutter) 100% no-repeat;
 }
@@ -859,9 +860,14 @@ kbd {
   max-width: 46ch;
 }
 
+.lang-tabs {
+  container-type: inline-size;
+}
+
 .lang-tabs__bar,
 .install-switch__tabs {
   display: flex;
+  flex-wrap: wrap;
 }
 
 .lang-tab,
@@ -906,6 +912,17 @@ kbd {
   position: relative;
 }
 
+/* Reserve the saved example's height before the tab controls hydrate. */
+[data-code="JavaScript"] [data-initial-code="Python"],
+[data-code="Python"] [data-initial-code="JavaScript"] {
+  display: none;
+}
+
+[data-code="JavaScript"] [data-initial-code="JavaScript"],
+[data-code="Python"] [data-initial-code="Python"] {
+  display: block;
+}
+
 .code-copy,
 .install-switch__copy,
 .snippet-copy,
@@ -936,11 +953,28 @@ kbd {
 }
 
 .code-file > p {
-  padding-right: 88px;
+  padding-right: 5.5rem;
 }
 
 .lang-tabs .code-file .code-copy {
   top: 16px;
+  bottom: auto;
+}
+
+@container (width < 18rem) {
+  .lang-tabs__bar {
+    margin-bottom: max(44px, 1.75rem);
+  }
+
+  .lang-tab,
+  .install-switch__tab {
+    padding-inline: 8px;
+  }
+
+  .lang-tabs .code-copy {
+    top: auto;
+    bottom: 100%;
+  }
 }
 
 .code-copy:hover,
@@ -1172,7 +1206,7 @@ select option {
 
 .add {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(160px, 0.5fr) auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(max(160px, 8rem), 0.5fr) auto;
   box-shadow: inset 0 0 0 2px var(--people);
 }
 
@@ -1208,6 +1242,22 @@ select option {
   align-items: end;
   gap: 24px var(--gap);
   padding: clamp(56px, 8vw, 112px) var(--pad) 40px;
+}
+
+.playground__inputrow .btn {
+  display: grid;
+}
+
+.playground__inputrow .btn span {
+  grid-area: 1 / 1;
+}
+
+.playground__inputrow .btn span:not(:last-child) {
+  visibility: hidden;
+}
+
+.result[aria-busy="true"] td {
+  color: transparent;
 }
 
 .playground__controls {
@@ -1757,6 +1807,8 @@ select option {
   position: relative;
   display: flex;
   align-self: stretch;
+  margin-left: auto;
+  min-height: 44px;
 }
 
 .copypage > button {
@@ -2261,6 +2313,48 @@ select option {
 
   .foot__by {
     grid-column: 1;
+  }
+}
+
+@media (max-width: 14.99em) {
+  body {
+    --tabs: calc(2 * max(44px, 1.6rem) + env(safe-area-inset-bottom));
+  }
+
+  .tabs,
+  .docpage__top {
+    flex-wrap: wrap;
+  }
+
+  .tabs a {
+    flex-basis: 50%;
+  }
+
+  .tabs .is-active::after {
+    right: 0;
+  }
+
+  .top h1 {
+    hyphens: auto;
+  }
+
+  .add {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .add select {
+    border-bottom: 1px solid var(--grid);
+  }
+
+  .team__row > .team__role,
+  .team__row > .team__status {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .btn,
+  .agent p code {
+    white-space: normal;
   }
 }
 

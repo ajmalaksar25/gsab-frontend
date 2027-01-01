@@ -4,13 +4,15 @@ import { memo, useEffect, useRef, useState } from "react";
 import { connect, parseSheetId } from "gsab-js";
 
 import { columnLetter } from "../lib/cells";
-import { DEMO_SHEET_ID, DEMO_SHEET_URL } from "../lib/demo-shared";
+import { DEMO_SHEET_ID, DEMO_SHEET_URL, SEED_ROWS } from "../lib/demo-shared";
 import { focusIfScrolling } from "../lib/focus-if-scrolling";
 import { JS_VERSION } from "../lib/links";
 import { say } from "../lib/say";
 import { useCopy } from "../lib/use-copy";
+import { useNearViewport } from "../lib/use-pause-when-hidden";
 
 const MAX_ROWS_SHOWN = 12;
+const DEMO_LETTERS = Object.fromEntries(Object.keys(SEED_ROWS[0]).map((name, i) => [name, columnLetter(i)]));
 const SHARING = "Make sure sharing is set to “Anyone with the link” (viewer is enough).";
 
 function columnsFromRows(rows) {
@@ -206,6 +208,8 @@ export default function SheetPlayground() {
   const [queryError, setQueryError] = useState("");
   const requestSeq = useRef(0);
   const querySeq = useRef(0);
+  const controls = useRef(null);
+  const near = useNearViewport(controls);
 
   async function loadSheet(value) {
     const seq = ++requestSeq.current;
@@ -269,8 +273,10 @@ export default function SheetPlayground() {
   }
 
   useEffect(() => {
-    loadSheet(DEMO_SHEET_URL);
-  }, []);
+    if (near && !requestSeq.current && input === DEMO_SHEET_URL) loadSheet(DEMO_SHEET_URL);
+  }, [near, input]);
+
+  const pending = !sheet && !error && input === DEMO_SHEET_URL;
 
   return (
     <section className="playground" aria-labelledby="playground-title">
@@ -281,6 +287,7 @@ export default function SheetPlayground() {
           straight from Google Sheets in your browser: no proxy, no API key, no sign-in.
         </p>
         <form
+          ref={controls}
           className="playground__controls"
           onSubmit={(event) => {
             event.preventDefault();
@@ -298,7 +305,8 @@ export default function SheetPlayground() {
               spellCheck="false"
             />
             <button type="submit" className="btn" aria-disabled={status === "loading"}>
-              {status === "loading" ? "Reading…" : "Read sheet"}
+              <span>Read sheet</span>
+              {status === "loading" && <span>Reading…</span>}
             </button>
           </div>
           <div className="playground__quick">
@@ -312,8 +320,8 @@ export default function SheetPlayground() {
             >
               Use the live demo sheet
             </button>
-            {sheet && (
-              <a href={sheetUrl(sheet.id, sheet.gid)} target="_blank" rel="noreferrer">
+            {(sheet || pending) && (
+              <a href={sheet ? sheetUrl(sheet.id, sheet.gid) : DEMO_SHEET_URL} target="_blank" rel="noreferrer">
                 Open this sheet ↗
               </a>
             )}
@@ -327,20 +335,24 @@ export default function SheetPlayground() {
         </div>
       )}
 
+      {(pending || status === "ready") && (
+        <section className="row result" aria-labelledby="playground-read-title" data-fx="await db.read()" aria-busy={pending}>
+          <div className="result__head">
+            <h3 id="playground-read-title">read()</h3>
+            <p>{pending ? "Reading…" : `${sheet.rows.length} rows, ${sheet.columnCount} columns, read in your browser`}</p>
+          </div>
+          <div className="result__body" inert={pending}>
+            <ResultTable
+              rows={sheet?.rows ?? SEED_ROWS}
+              letters={sheet?.letters ?? DEMO_LETTERS}
+              empty="The sheet read successfully, but it has no data rows."
+            />
+          </div>
+        </section>
+      )}
+
       {status === "ready" && (
         <>
-          <section className="row result" aria-labelledby="playground-read-title" data-fx="await db.read()">
-            <div className="result__head">
-              <h3 id="playground-read-title">read()</h3>
-              <p>
-                {sheet.rows.length} rows, {sheet.columnCount} columns, read in your browser
-              </p>
-            </div>
-            <div className="result__body">
-              <ResultTable rows={sheet.rows} letters={sheet.letters} empty="The sheet read successfully, but it has no data rows." />
-            </div>
-          </section>
-
           <section className="row result" aria-labelledby="playground-query-title" data-fx={`await db.query(${JSON.stringify(query)})`}>
             <div className="result__head">
               <h3 id="playground-query-title">query()</h3>

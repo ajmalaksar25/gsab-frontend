@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { SEED_ROWS } from "../lib/demo-shared";
+import { useNearViewport } from "../lib/use-pause-when-hidden";
 
 const TeamFeed = dynamic(() => import("./TeamFeed"), { ssr: false });
 // Shares of the scroll through this section: the front holds, the rows turn, the back holds.
@@ -22,11 +23,13 @@ export default function TurnSheet({ children }) {
   const data = [...rows].sort((a, b) => Number(a.id) - Number(b.id)).slice(0, 5);
   const ids = data.map((row) => row.id).join();
   const ref = useRef(null);
+  const sheetRef = useRef(null);
+  const near = useNearViewport(sheetRef);
 
   useEffect(() => {
     const el = ref.current;
     const stage = el.querySelector(".turn__stage");
-    const sheet = el.querySelector(".turn__sheet");
+    const sheet = sheetRef.current;
     let frame = 0;
     const draw = () => {
       frame = 0;
@@ -63,13 +66,13 @@ export default function TurnSheet({ children }) {
 
   return (
     <section className="turn" ref={ref} data-fx='useSheet(db, { key: "id" })'>
-      <TeamFeed section={ref} onRows={setRows} />
+      {near && <TeamFeed section={ref} onRows={setRows} />}
       <div className="turn__stage">
         <div className="row turn__intro">
           {children}
           <Link href="/demo">Edit it in the demo</Link>
         </div>
-        <div className="turn__sheet" role="table" aria-label="Team Directory, a public Google Sheet">
+        <div ref={sheetRef} className="turn__sheet" role="table" aria-label="Team Directory, a public Google Sheet">
           <div className="turn__row turn__row--head" role="row">
             <div className="turn__face turn__front">
               <span className="turn__id" role="columnheader">id</span>

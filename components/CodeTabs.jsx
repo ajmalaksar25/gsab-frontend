@@ -1,50 +1,21 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 
-const KEY = "gsab-lang";
-const EVT = "gsab-lang-change";
+import { useLanguage } from "../lib/use-language";
 
 export default function CodeTabs({ tabs, panels }) {
-  const [idx, setIdx] = useState(0);
+  const [language, select] = useLanguage();
+  const idx = Math.max(0, tabs.findIndex((tab) => tab.label === language));
   const baseId = useId().replace(/:/g, "");
   const buttonRefs = useRef([]);
-
-  useEffect(() => {
-    const apply = () => {
-      let pref = null;
-      try {
-        pref = window.localStorage.getItem(KEY);
-      } catch {
-        // Storage can be unavailable in private or locked-down browsing modes.
-      }
-      const i = tabs.findIndex((t) => t.label === pref);
-      if (i >= 0) setIdx(i);
-    };
-    apply();
-    window.addEventListener(EVT, apply);
-    window.addEventListener("storage", apply);
-    return () => {
-      window.removeEventListener(EVT, apply);
-      window.removeEventListener("storage", apply);
-    };
-  }, [tabs]);
-
-  const pick = (i) => {
-    setIdx(i);
-    try {
-      window.localStorage.setItem(KEY, tabs[i].label);
-    } catch {
-    }
-    window.dispatchEvent(new Event(EVT));
-  };
 
   const onTabKeyDown = (event, i) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     const delta = event.key === "ArrowRight" ? 1 : -1;
     const next = (i + delta + tabs.length) % tabs.length;
-    pick(next);
+    select(tabs[next].label);
     buttonRefs.current[next]?.focus();
   };
 
@@ -64,7 +35,7 @@ export default function CodeTabs({ tabs, panels }) {
       aria-controls={panelId(i)}
       tabIndex={i === idx ? 0 : -1}
       className={`lang-tab${i === idx ? " is-active" : ""}`}
-      onClick={() => pick(i)}
+      onClick={() => select(t.label)}
       onKeyDown={(e) => onTabKeyDown(e, i)}
     >
       {t.label}
@@ -77,6 +48,7 @@ export default function CodeTabs({ tabs, panels }) {
       role="tabpanel"
       id={panelId(i)}
       aria-labelledby={tabId(i)}
+      data-initial-code={language === undefined ? tabs[i].label : undefined}
       hidden={i !== idx}
     >
       {p}
