@@ -1,12 +1,55 @@
 # Authentication
 
-**Easy mode (default).** One browser sign-in with the minimal, non-sensitive `drive.file` scope. GSAB can then create and manage the sheets it owns — no Google Cloud project required from your users.
+Write to a Google Sheet from Python after one browser sign-in, without creating your own Google Cloud project or service account.
+
+GSAB still uses the Google Sheets API and OAuth underneath. The `gsab` package on PyPI ships with a bundled Desktop OAuth client, so you do not have to set up a Cloud project, consent screen, or client credentials yourself.
+
+```bash
+pip install gsab
+```
+
+```python
+import asyncio
+from gsab import Field, FieldType, Schema, SheetConnection, SheetManager
+
+schema = Schema("notes", [
+    Field("id", FieldType.INTEGER, primary_key=True),
+    Field("text", FieldType.STRING),
+])
+
+async def main():
+    db = SheetManager(SheetConnection(interactive=True), schema)
+    sheet_id = await db.create_sheet("My Notes")
+    await db.insert({"id": 1, "text": "Hello from Python"})
+    rows = await db.read()
+    print(sheet_id, rows)
+
+asyncio.run(main())
+```
+
+If GSAB finds no credentials, `SheetConnection(interactive=True)` opens your browser to sign in and caches the token. Later runs reuse it. If Google rejects the saved login, run `gsab auth login` again.
+
+## Default scope and existing sheets
+
+By default, GSAB requests only the minimal, non-sensitive `drive.file` scope. With it, GSAB reaches the sheets it created.
+
+To read or write an existing spreadsheet that GSAB did not create, sign in with `--full` to request access to all your spreadsheets and Drive files, then pass the spreadsheet id to `SheetManager` (or set `db.sheet_id`). See [Use an existing spreadsheet](/docs/connecting#use-an-existing-spreadsheet).
+
+```bash
+gsab auth login --full
+```
+
+## Sign in from the CLI
+
+**Easy mode (default).** Sign in once in your browser with the `drive.file` scope. No Google Cloud project is required from your users, and your Python code can then use plain `SheetConnection()`.
 
 ```bash
 gsab auth login
 ```
 
-**DIY mode.** `-c` selects your OAuth client and keeps the default `drive.file` scope. `--full` requests access to all your spreadsheets and Drive files. Use both flags for wider access with your own client.
+Pass `--no-browser` if you want the CLI to print the sign-in URL instead of opening a browser.
+
+**DIY mode.** `-c` (`--client-secrets`) selects your own OAuth client JSON and keeps the default `drive.file` scope. `--full` requests access to all your spreadsheets and Drive files. Use both flags together for wider access with your own client.
 
 ```bash
 gsab auth login -c client_secret.json
@@ -21,14 +64,16 @@ gsab auth status      # which credential sources are available
 gsab auth logout      # remove the cached token
 ```
 
-**Non-interactive.** The resolver checks these in order: a service account, then a cached login token, then gcloud ADC. Point at a service account with an environment variable:
+## Non-interactive auth
+
+When you run on a server or in CI, the resolver checks these sources in order: a service account, then a cached login token, then gcloud ADC. Point at a service account with an environment variable:
 
 ```bash
 export GSAB_SERVICE_ACCOUNT=/path/to/service-account.json
 # (GOOGLE_APPLICATION_CREDENTIALS is also honoured)
 ```
 
-In code, credentials resolve automatically — or do it yourself:
+In code, credentials resolve automatically, or you can resolve them yourself:
 
 ```python
 from gsab import resolve_credentials
@@ -36,12 +81,16 @@ from gsab import resolve_credentials
 creds = resolve_credentials()        # service account / cached token / ADC
 ```
 
-Tokens are stored in your OS keychain (keyring), with a 0600-file fallback.
+## Token storage and macOS Keychain
 
-**macOS: stop the Keychain password prompt.** If every `gsab` command re-asks for your Keychain password, that's macOS prompting because the CLI binary isn't in the keychain item's ACL. Either click **"Always Allow"** when prompted, or skip the keychain entirely and use the token file:
+Tokens are stored in your OS keychain (keyring), with a `0600`-file fallback.
+
+**macOS: stop the Keychain password prompt.** If every `gsab` command re-asks for your Keychain password, that is macOS prompting because the CLI binary is not in the keychain item's ACL. Either click **"Always Allow"** when prompted, or skip the keychain and use the token file:
 
 ```bash
 export GSAB_NO_KEYRING=1   # store the token in a 0600 file instead of the Keychain
 ```
 
-**Staying up to date.** The CLI prints a one-line notice (to stderr) when a newer `gsab` is on PyPI — checked at most once a day, cached, and never blocking. Silence it with `GSAB_NO_UPDATE_CHECK=1`.
+## Staying up to date
+
+The CLI prints a one-line notice to `stderr` when a newer `gsab` is on PyPI. It checks at most once a day, caches the result, uses a 1.5-second timeout, and never fails a command (it is skipped for `gsab mcp`). Silence it with `GSAB_NO_UPDATE_CHECK=1`.

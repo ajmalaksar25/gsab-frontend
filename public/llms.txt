@@ -13,7 +13,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 ## Docs
 - [Introduction](https://gsab.ajmalaksar.com/docs/introduction.md): Use Google Sheets as a typed database from Python or JavaScript. Run the quickstart or test in memory with no Google account.
 - [Install](https://gsab.ajmalaksar.com/docs/install.md): Install gsab for Python (with optional pandas, MCP and TUI extras) via pip, or gsab-js for JavaScript and TypeScript via npm.
-- [Authentication](https://gsab.ajmalaksar.com/docs/authentication.md): Sign in once with the minimal drive.file scope — no Cloud project needed. DIY and service-account modes too.
+- [Authentication](https://gsab.ajmalaksar.com/docs/authentication.md): Write to Google Sheets from Python after one browser sign-in, without your own Google Cloud project. Uses Google's API and OAuth underneath.
 - [Schemas](https://gsab.ajmalaksar.com/docs/schemas.md): Declare a tab's typed columns, validation rules, keys and uniqueness.
 - [Connecting](https://gsab.ajmalaksar.com/docs/connecting.md): Connect Python or JavaScript to Google Sheets using a cached login, service accounts, refresh tokens, existing sheet ids, or no-auth public reads.
 - [CRUD](https://gsab.ajmalaksar.com/docs/crud.md): Async create, read, update, delete — plus bulk insert and upsert.
@@ -23,7 +23,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 - [Field encryption](https://gsab.ajmalaksar.com/docs/encryption.md): Encrypt sensitive Google Sheets fields with Fernet before writing and decrypt them on read. Python-only.
 - [Errors & exceptions](https://gsab.ajmalaksar.com/docs/errors.md): Handle GSABError exceptions in Python and JavaScript, including auth, permission, validation, duplicate key, and Google Sheets rate-limit retries.
 - [CLI reference](https://gsab.ajmalaksar.com/docs/cli.md): The gsab command — auth, MCP, TUI, scaffolding and utilities from your shell.
-- [MCP server](https://gsab.ajmalaksar.com/docs/mcp.md): Use your Google Sheet as a database from any MCP client — Claude, Codex, Cursor, Zed and more.
+- [MCP server](https://gsab.ajmalaksar.com/docs/mcp.md): Run a Google Sheets MCP server for Claude Code, Codex, and Cursor. Give your agent a sheet your team can open, with access controls and no Cloud project.
 - [Access control](https://gsab.ajmalaksar.com/docs/access-control.md): AccessPolicy — guardrails for what the library, the MCP server, the TUI, or an AI agent may do.
 - [Servers & CI](https://gsab.ajmalaksar.com/docs/servers.md): Authenticate Google Sheets in headless servers and CI with a Python service account or serviceAccountAuth and refreshTokenAuth in gsab-js.
 - [JavaScript / TypeScript client](https://gsab.ajmalaksar.com/docs/javascript.md): gsab-js on npm — no-auth browser reads, Node CRUD, a reactive cache, and a React hook.
