@@ -53,7 +53,7 @@ export default async function Changelog() {
       <SiteHeader />
       <main className="sheet changelog" id="main-content">
         <header className="row top">
-          <h1>Changelog</h1>
+          <h1>GSAB changelog</h1>
           <div>
             <p>
               Every release, newest first. Update with <code>pip install -U gsab</code> or{" "}
