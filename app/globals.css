@@ -920,6 +920,7 @@ kbd {
 }
 
 .lang-tab.is-active,
+.lang-tab:has(:checked),
 .install-switch__tab.is-active {
   background: var(--ink);
   border-color: var(--ink);
@@ -1516,6 +1517,85 @@ select option {
 
 .clause p + p {
   margin-top: 16px;
+}
+
+.changelog .top p + p {
+  margin-top: 8px;
+}
+
+.changelog__pick {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16px var(--pad);
+  border-width: 0 0 1px;
+}
+
+.changelog__pick .lang-tab {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.changelog__pick .lang-tab:has(:focus-visible) {
+  position: relative;
+  outline: 2px solid var(--people);
+  outline-offset: 2px;
+}
+
+.changelog:has([value="Python"]:checked) .release:not([data-language="Python"]),
+.changelog:has([value="JavaScript"]:checked) .release:not([data-language="JavaScript"]) {
+  display: none;
+}
+
+.release h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.release time {
+  color: var(--ink-3);
+}
+
+.release h3 {
+  margin-top: 28px;
+  font-size: 1.125rem;
+}
+
+.release ul {
+  max-width: 68ch;
+  margin-top: 12px;
+  padding-left: 20px;
+  list-style: square;
+}
+
+.release li {
+  margin-bottom: 8px;
+}
+
+.release code {
+  display: inline;
+}
+
+.release li::marker {
+  color: var(--people);
+}
+
+.release > div > :first-child {
+  margin-top: 0;
+}
+
+.release > div > p:first-child {
+  font-size: 1.125rem;
+}
+
+.release summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--people);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .guide .top .btn {

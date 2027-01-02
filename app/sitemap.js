@@ -3,7 +3,7 @@ import { SITE_URL } from "../lib/links";
 
 export default function sitemap() {
   const lastModified = new Date();
-  const staticPages = ["", "/ai-agents", "/demo", "/privacy", "/terms"].map((path) => ({
+  const staticPages = ["", "/ai-agents", "/changelog", "/demo", "/privacy", "/terms"].map((path) => ({
     url: `${SITE_URL}${path}`,
     lastModified,
   }));
