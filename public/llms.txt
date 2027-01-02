@@ -30,6 +30,7 @@ public sheets, authenticated CRUD in Node, React bindings.
 
 ## More
 - [Connect an AI agent to Google Sheets](https://gsab.ajmalaksar.com/ai-agents): setup and a worked example
+- [Changelog](https://gsab.ajmalaksar.com/changelog): every release for Python and JavaScript
 - [Full docs as one file](https://gsab.ajmalaksar.com/llms-full.txt)
 - [Python package on PyPI](https://pypi.org/project/gsab/)
 - [Python source on GitHub](https://github.com/ajmalaksar25/gsab)

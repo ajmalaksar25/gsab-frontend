@@ -100,6 +100,6 @@ If you need these, use SQLite for a tool on one server, or PostgreSQL for an app
 
 ## Releases and roadmap
 
-The [roadmap](https://github.com/ajmalaksar25/gsab/blob/master/ROADMAP.md) says what is stable, in beta and planned. Changes are listed in the [Python changelog](https://github.com/ajmalaksar25/gsab/blob/master/CHANGELOG.md) and the [JavaScript changelog](https://github.com/ajmalaksar25/gsab-js/blob/master/CHANGELOG.md).
+The [roadmap](https://github.com/ajmalaksar25/gsab/blob/master/ROADMAP.md) says what is stable, in beta and planned. The [changelog](/changelog) lists every release for Python and JavaScript.
 
 GSAB is an independent project under the [MIT license](https://github.com/ajmalaksar25/gsab/blob/master/LICENSE.md). It has no affiliation with Google LLC.

@@ -45,6 +45,7 @@ const llms = [
   "",
   "## More",
   `- [Connect an AI agent to Google Sheets](${SITE_URL}/ai-agents): setup and a worked example`,
+  `- [Changelog](${SITE_URL}/changelog): every release for Python and JavaScript`,
   `- [Full docs as one file](${SITE_URL}/llms-full.txt)`,
   `- [Python package on PyPI](${PYPI})`,
   `- [Python source on GitHub](${GITHUB})`,

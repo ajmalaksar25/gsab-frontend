@@ -22,6 +22,7 @@ export default function SiteFooter() {
           <a href={GITHUB} target="_blank" rel="noreferrer">
             GitHub
           </a>
+          <Link href="/changelog">Changelog</Link>
           <a href={ROADMAP} target="_blank" rel="noreferrer">
             Roadmap
           </a>
